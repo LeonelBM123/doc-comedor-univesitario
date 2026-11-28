@@ -215,7 +215,7 @@ Al ver los indicadores (mensaje 1), el controlador los consulta para la gestión
 
 \subsubsection{6.2.13. Analizar CU-13 Gestionar convocatoria y gestión académica}\label{sec:cap6_analisis_cu13}
 
-En el CU-13, el Administrador DUBSS gestiona las convocatorias mediante \textit{ConvocatoriaView} y \textit{ConvocatoriaController}, que trabajan con las entidades \textit{Convocatoria}, \textit{GestionAcademica} y \textit{ConvocatoriaDocumento}. La Figura~\ref{fig:analisis_cu13} presenta el diagrama de análisis.
+En el CU-13, el Administrador DUBSS gestiona las convocatorias mediante \textit{ConvocatoriaView} y \textit{ConvocatoriaController}, y las gestiones académicas mediante \textit{GestionAcademicaController}; el catálogo de documentos lo provee \textit{TipoDocumentoController}. Los controladores trabajan con las entidades \textit{Convocatoria}, \textit{GestionAcademica}, \textit{ConvocatoriaDocumento} y \textit{TipoDocumento}: al crear o editar se validan las fechas, la gestión y la lista de documentos; abrir y cerrar son acciones separadas que comprueban el estado de la convocatoria y que no haya otra abierta en la misma gestión. Además, una tarea programada del sistema cierra las convocatorias cuya fecha de cierre venció. La Figura~\ref{fig:analisis_cu13} presenta el diagrama de análisis.
 
 \begin{figure}[H]
 \caption{Análisis del CU-13 Gestionar convocatoria y gestión académica}

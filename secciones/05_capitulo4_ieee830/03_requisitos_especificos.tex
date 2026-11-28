@@ -242,10 +242,12 @@ A continuación se detallan los requisitos funcionales identificados para el sis
 \multicolumn{2}{l}{\textbf{Criterios de aceptación}} \\
 \multicolumn{2}{p{12.5cm}}{
 \begin{itemize}
-    \item El Administrador puede registrar una convocatoria con gestión académica, fecha de apertura, fecha de cierre y cupos (por definir con la DUBSS).
-    \item El Administrador puede definir la lista de documentos obligatorios de cada convocatoria.
-    \item El sistema solo permite enviar postulaciones mientras la convocatoria esté abierta.
-    \item Solo puede existir una convocatoria vigente por gestión académica.
+    \item El Administrador puede crear y editar las gestiones académicas (etiqueta única, fecha de inicio y fecha de fin).
+    \item El Administrador puede registrar una convocatoria con gestión académica, fecha de apertura, fecha de cierre, cupos y puntaje mínimo (por definir con la DUBSS) y cantidad de finalistas.
+    \item El Administrador puede definir la lista de documentos requeridos de cada convocatoria, con al menos uno obligatorio.
+    \item El sistema solo permite enviar postulaciones mientras la convocatoria esté abierta, y la cierra automáticamente al vencer su fecha de cierre.
+    \item Solo puede existir una convocatoria abierta por gestión académica.
+    \item Solo se elimina una convocatoria en borrador y sin postulaciones; las demás solo se cierran.
 \end{itemize}
 } \\
 \bottomrule

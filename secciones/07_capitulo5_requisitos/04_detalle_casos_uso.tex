@@ -1031,53 +1031,54 @@
 \bottomrule
 \multicolumn{2}{l}{\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
-\textbf{Propósito} & Permitir al Administrador DUBSS crear, editar, abrir y cerrar las convocatorias de la Beca Comedor, controlando el periodo en que se reciben postulaciones. \\
+\textbf{Propósito} & Permitir al Administrador DUBSS crear, editar, abrir, cerrar y eliminar las convocatorias de la Beca Comedor, y mantener las gestiones académicas a las que pertenecen, para controlar el periodo en que se reciben postulaciones. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS gestiona las convocatorias y las gestiones académicas, definiendo las fechas de apertura y cierre, el número de cupos y la lista de documentos obligatorios. Solo puede recibirse una postulación (CU-02) mientras la convocatoria esté abierta, y cada postulación queda asociada a la gestión vigente. Respalda el RF-08. \\
+\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS gestiona, desde la aplicación web, las convocatorias y las gestiones académicas. Cada convocatoria tiene una gestión académica, una fecha de apertura (rige desde las 00:00) y una de cierre (rige hasta las 23:59, hora de Bolivia), el número de cupos y el puntaje mínimo (por definir con la DUBSS), la cantidad de finalistas que usa el CU-05 (visible solo para el Administrador DUBSS) y la lista de documentos requeridos, con al menos uno obligatorio. Una convocatoria nace en estado «borrador», pasa a «abierta» y luego a «cerrada», sin vuelta atrás; el estado «publicada» lo asigna el CU-22. Solo puede haber una convocatoria abierta por gestión académica, y solo se reciben postulaciones (CU-02) mientras está abierta. El sistema cierra automáticamente las convocatorias cuya fecha de cierre venció. Cada operación queda registrada en la bitácora (CU-25). Respalda el RF-08. \\
 \midrule
 \textbf{Actores} & Administrador DUBSS. \\
 \midrule
 \textbf{Actor Iniciador} & Administrador DUBSS. \\
 \midrule
 \textbf{Precondición} & \vspace{-\baselineskip}\begin{cuvin}
-    \item El Administrador DUBSS está autenticado en el sistema (CU-01).
-    \item El Administrador cuenta con privilegios de administración.
+    \item El Administrador DUBSS está autenticado en el sistema (CU-01) con el rol Administrador DUBSS.
+    \item Para crear una convocatoria existe al menos una gestión académica; si no existe, el Administrador DUBSS la crea desde la opción «Gestiones académicas» (A1).
 \end{cuvin} \\
 \midrule
 \textbf{Proceso} & \textbf{Flujo principal.}
 \begin{cupasos}
-    \item El Administrador accede a la opción «Convocatorias».
-    \item El sistema muestra la lista de convocatorias con su gestión académica, fechas, cupos y estado (programada, abierta o cerrada).
-    \item El Administrador selecciona la acción deseada: crear, editar, abrir, cerrar o consultar una convocatoria.
-    \item Para crear o editar, el Administrador ingresa la gestión académica, la fecha de apertura, la fecha de cierre, el número de cupos (por definir con la DUBSS) y la lista de documentos obligatorios (nombre, tipo y formatos permitidos).
-    \item El sistema valida que la fecha de cierre sea posterior a la de apertura, que no exista otra convocatoria vigente para la misma gestión académica y que se haya definido al menos un documento obligatorio.
-    \item El Administrador confirma la operación.
-    \item El sistema guarda la convocatoria, actualiza su estado y registra la acción en la bitácora (CU-25).
+    \item El Administrador DUBSS accede a la opción «Convocatorias».
+    \item El sistema muestra la lista paginada de convocatorias con su nombre, gestión académica, fechas de apertura y cierre, cupos, puntaje mínimo, cantidad de finalistas y estado, con búsqueda por nombre y filtros por estado y por gestión.
+    \item El Administrador DUBSS selecciona la acción deseada: ver el detalle, crear, editar, abrir, cerrar o eliminar una convocatoria.
+    \item Para crear o editar, el Administrador DUBSS ingresa el nombre, la gestión académica, la fecha de apertura, la fecha de cierre, los cupos, el puntaje mínimo y la cantidad de finalistas (los tres opcionales mientras la DUBSS no los defina) y la lista de documentos requeridos, eligiendo cada tipo de documento del catálogo e indicando si es obligatorio.
+    \item El sistema valida que la fecha de cierre sea posterior a la de apertura, que la gestión académica exista, que no haya tipos de documento repetidos y que al menos un documento sea obligatorio.
+    \item El Administrador DUBSS confirma la operación.
+    \item El sistema guarda la convocatoria (en estado «borrador» si es nueva) y sus documentos requeridos, y registra la acción en la bitácora.
     \item El sistema confirma la operación y muestra la lista actualizada.
 \end{cupasos} \\
  & \textbf{Flujos alternativos.}
 \begin{cuvin}
-    \item A1 (paso 5): si ya existe una convocatoria vigente para la misma gestión académica, el sistema rechaza la operación e informa del conflicto.
-    \item A2 (paso 5): si las fechas son incoherentes (cierre anterior o igual a la apertura) o hay datos obligatorios vacíos, el sistema indica los errores y permite corregirlos.
-    \item A3 (paso 3): al abrir una convocatoria, el sistema cambia su estado a «abierta» y habilita el envío de postulaciones desde esa fecha.
-    \item A4 (paso 3): al cerrar una convocatoria, el sistema cambia su estado a «cerrada», bloquea el envío de nuevas postulaciones y descarta o bloquea los borradores no enviados (CU-17).
-    \item A5 (paso 3): si la fecha de cierre se cumple, el sistema cierra la convocatoria automáticamente.
-    \item A6 (paso 4): si la convocatoria ya tiene postulaciones recibidas, el sistema restringe la edición de los documentos obligatorios y de las fechas de apertura (alcance por definir con la DUBSS) para no afectar las postulaciones existentes.
-    \item A7 (paso 3): el sistema no permite eliminar una convocatoria con postulaciones asociadas; solo permite cerrarla.
+    \item A1 (paso 1): el Administrador DUBSS puede administrar las gestiones académicas desde la opción «Gestiones académicas»: listarlas, crearlas y editarlas indicando una etiqueta única (hasta 50 caracteres), la fecha de inicio y la de fin. Si la etiqueta ya existe, el sistema no guarda (409, ERR\_CV\_12); si la fecha de fin no es posterior a la de inicio, tampoco (400, ERR\_CV\_13). Las gestiones no se eliminan desde este caso de uso.
+    \item A2 (paso 5): si la fecha de cierre es igual o anterior a la de apertura (400, ERR\_CV\_04), ningún documento es obligatorio (400, ERR\_CV\_05) o un tipo de documento está repetido (400, ERR\_CV\_06), el sistema indica el error y no guarda; si la gestión académica o algún tipo de documento no existe, responde 404 (ERR\_CV\_02 o ERR\_CV\_03).
+    \item A3 (paso 3): al abrir una convocatoria en «borrador», el sistema pide confirmación, la pasa a «abierta» y habilita el envío de postulaciones. Si ya hay otra convocatoria abierta en la misma gestión académica, no la abre (409, ERR\_CV\_07).
+    \item A4 (paso 3): al cerrar una convocatoria «abierta», el sistema pide confirmación y la pasa a «cerrada»; desde ese momento no acepta nuevas postulaciones y los borradores no enviados quedan bloqueados (CU-17).
+    \item A5: cuando vence la fecha de cierre de una convocatoria abierta, el sistema la cierra automáticamente (comprueba cada cinco minutos), con los mismos efectos que A4, y lo registra en la bitácora como acción del sistema.
+    \item A6 (paso 4): si la convocatoria ya recibió postulaciones, el sistema no permite cambiar su fecha de apertura ni sus documentos requeridos (409, ERR\_CV\_09); la gestión académica solo puede cambiarse mientras la convocatoria está en «borrador». El alcance definitivo de esta restricción está por definir con la DUBSS.
+    \item A7 (paso 3): el sistema solo permite eliminar una convocatoria en «borrador» y sin postulaciones, mediante un borrado lógico; si tiene postulaciones, no la elimina y solo permite cerrarla (409, ERR\_CV\_10).
+    \item A8 (paso 3): si la operación no corresponde al estado de la convocatoria (abrir una que no está en «borrador», cerrar una que no está «abierta», o editar una «cerrada» o «publicada»), el sistema la rechaza (409, ERR\_CV\_08).
+    \item A9 (paso 3): si la convocatoria no existe o fue eliminada, el sistema responde 404 (ERR\_CV\_01) y vuelve a la lista.
 \end{cuvin} \\
 \midrule
 \textbf{Postcondición} & \vspace{-\baselineskip}\begin{cuvin}
-    \item La convocatoria queda registrada o actualizada con su gestión, fechas, cupos y documentos requeridos.
+    \item La convocatoria queda registrada o actualizada con su gestión académica, fechas, cupos, puntaje mínimo, cantidad de finalistas y documentos requeridos.
     \item El estado de la convocatoria determina si el sistema acepta o no nuevas postulaciones.
-    \item La operación queda registrada en la bitácora.
+    \item La operación (crear, editar, abrir, cerrar, eliminar, cierre automático, crear o editar una gestión académica) queda registrada en la bitácora.
 \end{cuvin} \\
 \midrule
 \textbf{Excepciones} & \vspace{-\baselineskip}\begin{cuvin}
-    \item Autenticación inválida o sesión expirada.
-    \item Falta de permisos suficientes (el usuario no tiene el rol Administrador DUBSS).
-    \item Datos ingresados no válidos o convocatoria duplicada para la gestión.
-    \item Intento de eliminar una convocatoria con postulaciones asociadas.
-    \item Error de conexión con el servidor o la base de datos.
+    \item Sesión inexistente o expirada (401).
+    \item Falta de permisos suficientes: el usuario no tiene el rol Administrador DUBSS (403, ERR\_AUTH\_07).
+    \item Datos no válidos (400), convocatoria, gestión o tipo de documento inexistente (404) u operación en conflicto con el estado o las postulaciones de la convocatoria (409).
+    \item Error de conexión con el servidor o la base de datos (la operación no se guarda y puede reintentarse).
 \end{cuvin} \\
 \end{longtable}
 \endgroup
