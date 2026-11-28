@@ -2012,43 +2012,45 @@
 \bottomrule
 \multicolumn{2}{l}{\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
-\textbf{Propósito} & Permitir al Postulante adjudicado (becado) consultar su historial de asistencia al comedor y el estado vigente de su beca. \\
+\textbf{Propósito} & Permitir al becado consultar el estado de su beca y su historial de asistencia al comedor, para verificar el cumplimiento de los requisitos y conservar su beneficio. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe cómo el becado consulta, desde el portal web o la aplicación móvil, las fechas de asistencia registradas en la gestión vigente y el estado de su beca (vigente, suspendida o dada de baja) con su motivo, de modo que pueda verificar el cumplimiento de los requisitos de asistencia y conservar su beneficio. Es una consulta de solo lectura que utiliza los datos registrados en el CU-10 y en el padrón de becados (CU-23). Respalda el RF-19. \\
+\textbf{Descripción} & Este caso de uso describe cómo el Postulante que resultó becado consulta, desde el portal web o la aplicación móvil, la opción «Mi beca»: el estado de su beca («vigente», «suspendida» o «baja»), la convocatoria, la gestión académica, la fecha de adjudicación y el total de asistencias registradas, junto con el motivo cuando la beca está suspendida o dada de baja (CU-23). Debajo se muestra el historial paginado de las asistencias registradas por el Personal del Comedor (CU-10), con su fecha y hora, filtrable por rango de fechas. Es una consulta de solo lectura: no modifica datos, no se anota en la bitácora y cada persona ve solo su propia beca, identificada por su sesión. El sistema solo guarda las asistencias registradas y no cuenta con un calendario de días de comedor, por lo que no calcula faltas ni porcentajes de cumplimiento. Respalda el RF-19. \\
 \midrule
-\textbf{Actores} & Postulante (becado, es decir, Postulante adjudicado). \\
+\textbf{Actores} & Postulante (becado). \\
 \midrule
 \textbf{Actor Iniciador} & Postulante (becado). \\
 \midrule
 \textbf{Precondición} & \vspace{-\baselineskip}\begin{cuvin}
-    \item El Postulante está autenticado en el sistema (CU-01).
-    \item La postulación del Postulante fue adjudicada y figura en el padrón de becados.
+    \item El Postulante está autenticado en el sistema (CU-01) con el rol Postulante.
+    \item Su postulación fue adjudicada y figura en el padrón de becados (CU-23); si no, ver A1.
 \end{cuvin} \\
 \midrule
 \textbf{Proceso} & \textbf{Flujo principal.}
 \begin{cupasos}
-    \item El becado accede a la opción «Mi beca».
-    \item El sistema verifica que el usuario figure en el padrón de becados de la gestión.
-    \item El sistema muestra el estado de la beca (vigente, suspendida o dada de baja), la gestión académica y la fecha de adjudicación.
-    \item El sistema muestra el historial de asistencia de la gestión vigente: las fechas de asistencia registradas en el comedor y el total acumulado.
+    \item El becado selecciona la opción «Mi beca».
+    \item El sistema verifica que el usuario figure en el padrón de becados; si tiene becas de varias convocatorias, toma la vigente o, si no hay, la más reciente.
+    \item El sistema muestra el estado de la beca, la convocatoria, la gestión académica, la fecha de adjudicación y el total de asistencias; si la beca está suspendida o dada de baja, también el motivo del último movimiento.
+    \item El sistema muestra el historial de asistencia paginado, de la más reciente a la más antigua, con la fecha y la hora de cada registro.
     \item El becado revisa la información y, opcionalmente, filtra el historial por rango de fechas.
 \end{cupasos} \\
  & \textbf{Flujos alternativos.}
 \begin{cuvin}
-    \item A1 (paso 2): si el usuario no figura como becado, el sistema informa que no cuenta con una beca vigente y lo redirige a la consulta del estado de su postulación (CU-04).
-    \item A2 (paso 4): si aún no existen asistencias registradas, el sistema muestra un mensaje informativo.
-    \item A3 (paso 3): si la beca está suspendida o dada de baja, el sistema muestra el estado y el motivo registrado por el Administrador (CU-23); el historial de asistencia se conserva y sigue siendo consultable.
-    \item A4 (paso 1): si el usuario intenta acceder a la información de otro becado, el sistema deniega el acceso.
+    \item A1 (paso 2): si el usuario no figura como becado, el sistema informa que no cuenta con una beca (404, ERR\_MBE\_01) y ofrece consultar el estado de su postulación (CU-04).
+    \item A2 (paso 4): si aún no hay asistencias registradas, o ninguna cae en el rango elegido, el sistema muestra un mensaje informativo.
+    \item A3 (paso 3): si la beca está suspendida o dada de baja, el sistema muestra el estado y el motivo; el historial se conserva y sigue siendo consultable.
+    \item A4 (paso 1): no es posible consultar la información de otro becado, porque la beca es siempre la del usuario de la sesión.
+    \item A5 (paso 5): si la fecha «desde» es posterior a la fecha «hasta», el sistema lo indica y no filtra (400, ERR\_MBE\_02).
+    \item A6 (paso 1): si falla la conexión o el servidor, el sistema informa el error y permite reintentar.
 \end{cuvin} \\
 \midrule
 \textbf{Postcondición} & \vspace{-\baselineskip}\begin{cuvin}
-    \item El becado visualiza su historial de asistencia y el estado de su beca; la consulta no modifica ningún dato del sistema.
+    \item El becado visualiza el estado de su beca y su historial de asistencia; la consulta no modifica ningún dato.
 \end{cuvin} \\
 \midrule
 \textbf{Excepciones} & \vspace{-\baselineskip}\begin{cuvin}
-    \item Autenticación inválida o sesión expirada.
-    \item Falta de permisos suficientes (el usuario solo puede acceder a su propia información).
-    \item Usuario sin beca adjudicada.
+    \item Sesión inexistente o expirada (401): el cliente intenta renovarla y, si no puede, lleva al inicio de sesión (CU-01).
+    \item Falta de permisos suficientes: el usuario no tiene el rol Postulante (403, ERR\_AUTH\_07).
+    \item Usuario sin beca (404) o rango de fechas inválido (400).
     \item Error de conexión con el servidor o la base de datos.
 \end{cuvin} \\
 \end{longtable}
