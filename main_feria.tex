@@ -13,6 +13,30 @@
 \usepackage{multirow} % Modelo Canvas
 \newcommand{\incl}[1]{\input{secciones/#1.tex}}
 
+% NUMERACIÓN AUTOMÁTICA (solo feria) -------------------------------------------
+% Las secciones compartidas traen números escritos a mano que siguen el orden de
+% main.tex. Aquí se eliminan al compilar y LaTeX numera según este documento.
+\def\versionferia{} % activa el texto alternativo en las secciones compartidas
+\ExplSyntaxOn
+\tl_new:N \l__feria_titulo_tl
+\cs_new_protected:Npn \feria_titulo:Nn #1#2
+  {
+    \tl_set:Nn \l__feria_titulo_tl {#2}
+    \regex_replace_once:nnN { \A [0-9]+ (\. [0-9]+)* \. \s } { } \l__feria_titulo_tl
+    \exp_args:NV #1 \l__feria_titulo_tl
+  }
+\clist_map_inline:nn { subsection, subsubsection, paragraph, subparagraph }
+  {
+    \cs_new_eq:cc { feria_orig_#1 } {#1}
+    \exp_args:Nc \RenewDocumentCommand {#1} { m }
+      { \exp_args:Nc \feria_titulo:Nn { feria_orig_#1 } {##1} }
+  }
+\ExplSyntaxOff
+\makeatletter
+\renewcommand*{\@seccntformat}[1]{\csname the#1\endcsname.\hspace{0.5em}}
+\renewcommand*\l@subsection{\@dottedtocline{2}{1.5em}{2.9em}} % espacio para 4.10.
+\makeatother
+
 \begin{document}
 \input{config/caratula_feria.tex}
 \justifying
@@ -24,6 +48,20 @@
 \setcounter{tocdepth}{2}
 \tableofcontents
 
+% ÍNDICE DE TABLAS -------------------------------------------------------------
+\newpage
+\phantomsection
+\renewcommand{\listtablename}{Índice de Tablas}
+\addcontentsline{toc}{section}{Índice de Tablas}
+\listoftables
+
+% ÍNDICE DE FIGURAS ------------------------------------------------------------
+\newpage
+\phantomsection
+\renewcommand{\listfigurename}{Índice de Figuras}
+\addcontentsline{toc}{section}{Índice de Figuras}
+\listoffigures
+
 % RESUMEN / INTRODUCCIÓN -------------------------------------------------------
 \newpage
 \incl{01_introduccion/01_resumen}
@@ -32,6 +70,7 @@
 
 % ANTECEDENTES DEL PROBLEMA ----------------------------------------------------
 \newpage
+\setcounter{secnumdepth}{5} % desde aquí se numera
 \section{Antecedentes del Problema}
 \incl{02_capitulo1_perfil/01_antecedentes}
 \incl{04_capitulo3_empresa/01_empresa_identidad}
@@ -76,6 +115,7 @@
 \incl{03_capitulo2_tecnologias/07_python_ia}
 
 % CONCLUSIONES Y RECOMENDACIONES -----------------------------------------------
+\setcounter{secnumdepth}{0} % conclusiones en adelante sin número
 \incl{11_feria/conclusiones_final}
 
 % BIBLIOGRAFÍA -----------------------------------------------------------------
