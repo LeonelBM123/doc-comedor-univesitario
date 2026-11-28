@@ -181,7 +181,7 @@ Al buscar al becado por su CI (mensaje 1), el controlador obtiene su beca (1.2) 
 
 \subsubsection{6.2.11. Analizar CU-11 Cotejar registro contra respaldo físico}\label{sec:cap6_analisis_cu11}
 
-En el CU-11, el Administrador DUBSS realiza el cotejo mediante \textit{CotejoView} y \textit{CotejoController}, que colaboran con las entidades \textit{PlanillaAsistencia}, \textit{Asistencia} y \textit{CotejoAsistencia}. La Figura~\ref{fig:analisis_cu11} presenta el diagrama de análisis.
+En el CU-11, el Administrador DUBSS realiza el cotejo mediante \textit{CotejoView} y \textit{CotejoController}, que colaboran con las entidades \textit{PlanillaAsistencia}, \textit{Asistencia} y \textit{CotejoAsistencia}. El controlador consulta la planilla y los registros digitales de su periodo, y registra el \textit{CotejoAsistencia} con las cantidades declaradas por el Administrador después de verificar su consistencia; el sistema no lee la planilla física. La Figura~\ref{fig:analisis_cu11} presenta el diagrama de análisis.
 
 \begin{figure}[H]
 \caption{Análisis del CU-11 Cotejar registro contra respaldo físico}

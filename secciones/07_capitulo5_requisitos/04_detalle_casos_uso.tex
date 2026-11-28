@@ -899,9 +899,9 @@
 \bottomrule
 \multicolumn{2}{l}{\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
-\textbf{Propósito} & Permitir al Administrador DUBSS comparar el registro digital de asistencia con la planilla física firmada, para dejar constancia de su coincidencia ante las auditorías. \\
+\textbf{Propósito} & Permitir al Administrador DUBSS cotejar los registros digitales de asistencia contra la planilla física firmada, como control ante las auditorías. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS, durante una auditoría, selecciona una planilla de asistencia generada (CU-09), consulta los registros digitales de asistencia del mismo periodo (CU-10) y los compara con la planilla física firmada por los becados. El resultado del cotejo (número de registros, coincidencias, discrepancias, observaciones y resultado) queda registrado. El cotejo no modifica los registros de asistencia. Extiende el CU-10. Respalda el RF-05. \\
+\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS elige una planilla generada (CU-09) de una convocatoria con resultados publicados, consulta los registros digitales de asistencia (CU-10) de su periodo y los compara manualmente con las firmas de la planilla física. Luego registra lo constatado: total de registros comparados, coincidencias, discrepancias, resultado («conforme» o «con discrepancias») y observaciones, obligatorias si hay discrepancias. El sistema no lee la planilla firmada (no hay lectura automática ni carga de la planilla escaneada): el total y las coincidencias los declara el Administrador DUBSS, y el sistema deduce las discrepancias y el resultado y verifica su consistencia. Se pueden registrar varios cotejos de una misma planilla y se conservan todos; un cotejo no se edita ni se elimina, no modifica asistencias, planillas ni becas, y no notifica a nadie. Extiende al CU-10. Respalda el RF-05. \\
 \midrule
 \textbf{Actores} & Administrador DUBSS. \\
 \midrule
@@ -909,36 +909,42 @@
 \midrule
 \textbf{Precondición} & \vspace{-\baselineskip}\begin{cuvin}
     \item El Administrador DUBSS está autenticado en el sistema (CU-01) con el rol Administrador DUBSS.
-    \item Existe una planilla de asistencia generada para el periodo a cotejar (CU-09).
+    \item Existe una planilla generada para el periodo a cotejar (CU-09).
     \item El Administrador DUBSS dispone de la planilla física firmada correspondiente.
 \end{cuvin} \\
 \midrule
 \textbf{Proceso} & \textbf{Flujo principal.}
 \begin{cupasos}
-    \item El Administrador DUBSS selecciona la opción «Cotejo de asistencia» y la planilla a cotejar.
-    \item El sistema obtiene la planilla y los registros digitales de asistencia de los becados en el periodo de la planilla.
-    \item El sistema muestra, por becado y por día, los registros digitales de asistencia junto con la estructura de la planilla.
+    \item El Administrador DUBSS selecciona la opción «Cotejo de asistencia»; el sistema muestra las convocatorias con resultados publicados y las planillas de la primera, con la más reciente elegida.
+    \item El Administrador DUBSS elige la convocatoria y la planilla a cotejar.
+    \item El sistema obtiene la planilla y los registros digitales de asistencia de sus becados en su periodo, y muestra los totales y la lista paginada de registros (becado, carrera, fecha y hora).
     \item El Administrador DUBSS compara los registros digitales con las firmas de la planilla física.
-    \item El Administrador DUBSS registra el resultado del cotejo: total de registros, coincidencias, discrepancias, observaciones y resultado (conforme o con discrepancias).
-    \item El sistema registra el cotejo con el usuario que lo realiza y la fecha, y deja constancia en la bitácora.
-    \item El sistema confirma el registro del cotejo.
+    \item El Administrador DUBSS ingresa el total de registros comparados y cuántos coinciden; el sistema deduce las discrepancias y el resultado.
+    \item El Administrador DUBSS agrega las observaciones y selecciona «Guardar cotejo».
+    \item El sistema valida lo ingresado, registra el cotejo con el usuario y la fecha del día y lo anota en la bitácora, en una misma operación.
+    \item El sistema confirma el registro, limpia el formulario y agrega el cotejo al historial de cotejos de la planilla.
 \end{cupasos} \\
  & \textbf{Flujos alternativos.}
 \begin{cuvin}
-    \item A1 (paso 2): si no existen registros digitales en el periodo de la planilla, el sistema lo informa.
-    \item A2 (paso 5): si el resultado es «con discrepancias», el sistema exige registrar observaciones.
-    \item A3 (paso 6): si la planilla ya fue cotejada, el sistema registra el nuevo cotejo y conserva los anteriores.
+    \item A1 (paso 3): si no hay registros digitales en el periodo de la planilla, el sistema lo informa y permite registrar el cotejo igualmente.
+    \item A2 (paso 5): si el resultado es «con discrepancias», el sistema exige observaciones y no permite guardar sin ellas.
+    \item A3 (paso 8): si la planilla ya fue cotejada, el sistema registra el nuevo cotejo y conserva los anteriores.
+    \item A4 (paso 1): si ninguna convocatoria tiene resultados publicados, el sistema lo informa y no muestra el formulario; si la convocatoria no tiene planillas, lo informa y remite a la opción «Planillas» (CU-09).
+    \item A5 (pasos 2 y 3): si la planilla no existe o fue eliminada, el sistema responde 404 (ERR\_COT\_01) y vuelve a la selección de planilla.
+    \item A6 (paso 7): si las coincidencias y las discrepancias no suman el total (400, ERR\_COT\_02), el resultado no corresponde a las discrepancias (400, ERR\_COT\_03) o hay discrepancias sin observaciones (400, ERR\_COT\_04), el sistema lo indica y no guarda nada; también rechaza campos vacíos, negativos o fuera de rango (400, ERR\_SYS\_01).
+    \item A7 (paso 7): si falla la conexión o el servidor, el sistema informa el error, no registra nada y permite reintentar.
 \end{cuvin} \\
 \midrule
 \textbf{Postcondición} & \vspace{-\baselineskip}\begin{cuvin}
-    \item El cotejo queda registrado con su resultado, responsable y fecha, y la acción queda en la bitácora.
-    \item Los registros de asistencia digital no se modifican.
+    \item El cotejo queda registrado con sus cantidades, resultado, observaciones, responsable y fecha, y anotado en la bitácora (sin las observaciones ni datos personales).
+    \item Los registros de asistencia digital, la planilla y las becas no se modifican.
 \end{cuvin} \\
 \midrule
 \textbf{Excepciones} & \vspace{-\baselineskip}\begin{cuvin}
-    \item Autenticación inválida o sesión expirada.
-    \item Falta de permisos suficientes (el usuario no tiene el rol Administrador DUBSS).
-    \item Datos del cotejo incompletos o inválidos.
+    \item Sesión inexistente o expirada (401) o usuario sin el rol Administrador DUBSS (403, ERR\_AUTH\_07).
+    \item Planilla inexistente (404).
+    \item Datos del cotejo inconsistentes o fuera de rango (400).
+    \item Intento de editar o eliminar un cotejo (405).
     \item Error de conexión con el servidor o la base de datos.
 \end{cuvin} \\
 \end{longtable}
