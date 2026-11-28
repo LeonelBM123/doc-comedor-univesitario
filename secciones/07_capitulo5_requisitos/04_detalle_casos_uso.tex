@@ -1892,9 +1892,9 @@
 \bottomrule
 \multicolumn{2}{l}{\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
-\textbf{Propósito} & Mantener actualizado el padrón de becados vigentes de la gestión, registrando bajas, suspensiones y reemplazos, del cual dependen las planillas de asistencia. \\
+\textbf{Propósito} & Mantener actualizado el padrón de becados vigentes de la gestión, dando de alta a los adjudicados y registrando bajas, suspensiones y reemplazos, del cual dependen las planillas de asistencia. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS consulta el padrón de becados de una convocatoria y registra sobre él las bajas, suspensiones y reemplazos que ocurren durante la gestión. Cada cambio actualiza el estado de la beca y queda registrado como un movimiento con su motivo, responsable y fecha. En un reemplazo, el cupo liberado se asigna al siguiente postulante priorizado. Los cambios se reflejan en las planillas de asistencia generadas posteriormente (CU-09). Respalda el RF-18. \\
+\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS, una vez publicados los resultados de una convocatoria (CU-22), da de alta como becados a sus adjudicados (CU-05), consulta el padrón y registra sobre él las bajas, suspensiones y reemplazos que ocurren durante la gestión. Cada cambio actualiza el estado de la beca («vigente», «suspendida» o «baja») y queda registrado como un movimiento con su motivo, responsable y fecha, y en la bitácora (CU-25). En un reemplazo, el cupo liberado se asigna al siguiente finalista disponible de la lista priorizada, que recibe una beca vigente sin adjudicación propia. Los cambios se reflejan en las planillas de asistencia generadas posteriormente (CU-09), que consideran solo las becas vigentes. Este caso de uso no decide quién se adjudica, no cambia el estado de las postulaciones ni registra la asistencia (CU-10). Respalda el RF-18. \\
 \midrule
 \textbf{Actores} & Administrador DUBSS. \\
 \midrule
@@ -1902,18 +1902,26 @@
 \midrule
 \textbf{Precondición} & \vspace{-\baselineskip}\begin{cuvin}
     \item El Administrador DUBSS está autenticado en el sistema (CU-01) con el rol Administrador DUBSS.
-    \item Los resultados de adjudicación de la convocatoria fueron publicados (CU-22) y existen becas registradas.
+    \item Los resultados de adjudicación de la convocatoria fueron publicados (CU-22).
+    \item Para los flujos B y C, la beca ya fue dada de alta (flujo D).
 \end{cuvin} \\
 \midrule
-\textbf{Proceso} & \textbf{Flujo principal A: consultar el padrón.}
+\textbf{Proceso} & \textbf{Flujo principal D: dar de alta a los adjudicados.}
+\begin{cupasos}
+    \item El Administrador DUBSS selecciona la opción «Padrón de becados» y una convocatoria con resultados publicados.
+    \item El sistema muestra el resumen de la convocatoria (adjudicados, pendientes de alta, vigentes, suspendidas y bajas) y ofrece «Dar de alta» con la cantidad de adjudicados que aún no figuran en el padrón.
+    \item El Administrador DUBSS confirma.
+    \item El sistema crea una beca vigente por cada adjudicado que aún no la tiene, con fecha de inicio igual a la de publicación de los resultados, y deja constancia en la bitácora.
+\end{cupasos} \\
+ & \textbf{Flujo principal A: consultar el padrón.}
 \begin{cupasos}
     \item El Administrador DUBSS selecciona la opción «Padrón de becados» y la convocatoria.
-    \item El sistema muestra las becas de la convocatoria con el nombre, CI y carrera del becado y el estado de la beca (vigente, suspendida o baja).
+    \item El sistema muestra la lista paginada de becas de la convocatoria con el nombre, CI y carrera del becado y el estado de la beca, con búsqueda por nombre o CI y filtro por estado.
 \end{cupasos} \\
  & \textbf{Flujo principal B: dar de baja o suspender una beca.}
 \begin{cupasos}
     \item El Administrador DUBSS selecciona una beca vigente y la opción «Dar de baja» o «Suspender».
-    \item El sistema solicita el motivo.
+    \item El sistema solicita el motivo (obligatorio, hasta 500 caracteres).
     \item El Administrador DUBSS registra el motivo y confirma.
     \item El sistema actualiza el estado de la beca a «baja» o «suspendida», según corresponda.
     \item El sistema registra el movimiento (tipo, motivo, usuario y fecha) y deja constancia en la bitácora.
@@ -1921,29 +1929,34 @@
  & \textbf{Flujo principal C: reemplazar un cupo liberado.}
 \begin{cupasos}
     \item El Administrador DUBSS selecciona una beca dada de baja y la opción «Reemplazar».
-    \item El sistema muestra al siguiente postulante de la lista priorizada disponible para ocupar el cupo.
+    \item El sistema muestra al siguiente postulante disponible: el finalista de mejor posición cuya última auditoría es «validado», con puntaje total igual o mayor al mínimo, postulación «calificada» y sin beca en la convocatoria.
     \item El Administrador DUBSS confirma el reemplazo.
-    \item El sistema crea una nueva beca vigente para el postulante reemplazante.
+    \item El sistema verifica que el postulante confirmado siga siendo el siguiente disponible y crea una nueva beca vigente para él, con fecha de inicio igual a la del día.
     \item El sistema registra el movimiento de reemplazo, vinculando la beca liberada con la beca reemplazante, y deja constancia en la bitácora.
 \end{cupasos} \\
  & \textbf{Flujos alternativos.}
 \begin{cuvin}
-    \item A1 (flujo B, paso 3): si no se registra el motivo, el sistema no permite completar la operación.
-    \item A2 (flujo B, paso 1): si la beca no está vigente, el sistema no permite darla de baja ni suspenderla.
-    \item A3 (flujo C, paso 1): si la beca seleccionada no ha sido dada de baja, el sistema no permite el reemplazo.
-    \item A4 (flujo C, paso 2): si no existe un postulante disponible para ocupar el cupo, el sistema lo informa y no realiza el reemplazo.
-    \item A5 (flujos B y C): si el Administrador DUBSS cancela la operación, el padrón no se modifica.
+    \item A1 (flujo B, paso 3): si no se registra el motivo, el sistema no permite completar la operación (400, ERR\_SYS\_01).
+    \item A2 (flujo B, paso 1): si la beca no está vigente, el sistema no permite darla de baja ni suspenderla (409, ERR\_BEC\_05).
+    \item A3 (flujo C, paso 1): si la beca seleccionada no fue dada de baja, el sistema no permite el reemplazo (409, ERR\_BEC\_06); si su cupo ya fue reemplazado, tampoco, porque un cupo se reemplaza una sola vez (409, ERR\_BEC\_09).
+    \item A4 (flujo C, paso 2): si no existe un postulante disponible para ocupar el cupo, el sistema lo informa y no realiza el reemplazo (409, ERR\_BEC\_07).
+    \item A5 (flujo C, paso 4): si otra operación ocupó el lugar del postulante confirmado entre la consulta y la confirmación, el sistema no realiza el reemplazo y pide volver a consultar el candidato (409, ERR\_BEC\_08).
+    \item A6 (flujos B, C y D): si el Administrador DUBSS cancela la operación, el padrón no se modifica.
+    \item A7 (flujos A y D, paso 1): si los resultados de la convocatoria todavía no fueron publicados, el sistema lo informa y no permite dar de alta ni mostrar el padrón (409, ERR\_BEC\_03).
+    \item A8 (flujo D, paso 2): si no hay adjudicados pendientes de alta, el sistema lo informa y no crea nada (409, ERR\_BEC\_04); repetir el alta no duplica becas (idempotencia).
+    \item A9 (general): si la convocatoria o la beca no existen, el sistema responde 404 (ERR\_BEC\_02 o ERR\_BEC\_01).
 \end{cuvin} \\
 \midrule
 \textbf{Postcondición} & \vspace{-\baselineskip}\begin{cuvin}
     \item El padrón refleja el estado actualizado de cada beca y cada cambio queda registrado como movimiento y en la bitácora.
-    \item Las planillas de asistencia que se generen posteriormente (CU-09) consideran solo las becas vigentes.
+    \item Las planillas de asistencia que se generen después (CU-09) consideran solo las becas vigentes.
+    \item El estado de las postulaciones no cambia.
 \end{cuvin} \\
 \midrule
 \textbf{Excepciones} & \vspace{-\baselineskip}\begin{cuvin}
-    \item Autenticación inválida o sesión expirada.
-    \item Falta de permisos suficientes (el usuario no tiene el rol Administrador DUBSS).
-    \item Operación no permitida para el estado actual de la beca.
+    \item Sesión inexistente o expirada (401) o usuario sin el rol Administrador DUBSS (403, ERR\_AUTH\_07).
+    \item Motivo no registrado (400).
+    \item Operación no permitida por el estado de la beca, de la convocatoria o por falta de candidato (409).
     \item Error de conexión con el servidor o la base de datos.
 \end{cuvin} \\
 \end{longtable}

@@ -385,7 +385,7 @@ Al ver los resultados (mensaje 1), el controlador lista las adjudicaciones de la
 
 \subsubsection{6.2.23. Analizar CU-23 Gestionar padrón de becados (baja, suspensión, reemplazo)}\label{sec:cap6_analisis_cu23}
 
-En el CU-23, el Administrador DUBSS gestiona el padrón mediante \textit{PadronView} y \textit{PadronController}, que utilizan las entidades \textit{Beca} y \textit{MovimientoBeca}. La Figura~\ref{fig:analisis_cu23} presenta el diagrama de análisis.
+En el CU-23, el Administrador DUBSS gestiona el padrón mediante \textit{PadronView}, que se apoya en \textit{PadronController} para el resumen, el listado y el alta de los adjudicados de una convocatoria, y en \textit{BecaController} para dar de baja, suspender y reemplazar una beca. Ambos utilizan las entidades \textit{Convocatoria}, \textit{Adjudicacion}, \textit{Beca} y \textit{MovimientoBeca}: el alta crea una \textit{Beca} por cada adjudicación sin beca, y cada cambio de estado o reemplazo registra su \textit{MovimientoBeca}. La Figura~\ref{fig:analisis_cu23} presenta el diagrama de análisis.
 
 \begin{figure}[H]
 \caption{Análisis del CU-23 Gestionar padrón de becados (baja, suspensión, reemplazo)}
