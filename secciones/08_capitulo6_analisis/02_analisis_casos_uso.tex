@@ -436,7 +436,7 @@ Al consultar la bitácora (mensaje 1), el controlador lista las acciones registr
 
 \subsubsection{6.2.26. Analizar CU-26 Parametrizar modelo de preselección y reprocesar puntajes}\label{sec:cap6_analisis_cu26}
 
-En el CU-26, el Administrador DUBSS ajusta el modelo de preselección mediante \textit{ModeloPreseleccionView} y \textit{ModeloPreseleccionController}, que colaboran con las entidades \textit{ModeloPreseleccion}, \textit{ParametroModelo}, \textit{LoteReprocesamiento} y \textit{PuntajePostulacion}. El recálculo de puntajes se modela como el mensaje 3.3 del propio controlador. La Figura~\ref{fig:analisis_cu26} presenta el diagrama de análisis.
+En el CU-26, el Administrador DUBSS ajusta el modelo de preselección mediante \textit{ModeloPreseleccionView}, que se apoya en dos controladores: \textit{ModeloPreseleccionController}, que consulta la versión vigente y crea una nueva versión con sus \textit{ParametroModelo}, y \textit{ReprocesamientoController}, que crea el \textit{LoteReprocesamiento} de una convocatoria y consulta su avance. El recálculo se ejecuta en segundo plano y, para cada postulación, reutiliza el servicio de precalificación del CU-03, que registra el nuevo \textit{PuntajePostulacion} vigente y conserva el anterior. La Figura~\ref{fig:analisis_cu26} presenta el diagrama de análisis.
 
 \begin{figure}[H]
 \caption{Análisis del CU-26 Parametrizar modelo de preselección y reprocesar puntajes}

@@ -593,8 +593,8 @@ A continuación se detallan los requisitos funcionales identificados para el sis
 \multicolumn{2}{l}{\textbf{Criterios de aceptación}} \\
 \multicolumn{2}{p{12.5cm}}{
 \begin{itemize}
-    \item El Administrador puede consultar y modificar los criterios y ponderaciones del modelo (por definir con la DUBSS).
-    \item El Administrador puede solicitar el reprocesamiento de los puntajes de una convocatoria.
+    \item El Administrador puede consultar y modificar las ponderaciones de las variables del modelo (valores por definir con la DUBSS), que deben sumar 100; cada cambio se guarda como una nueva versión y se conservan las anteriores.
+    \item El Administrador puede solicitar el reprocesamiento de los puntajes de una convocatoria, que se ejecuta en segundo plano y no se permite si sus resultados ya fueron publicados.
     \item El sistema registra la fecha de cada recálculo y conserva el puntaje anterior para trazabilidad (ver RF-03).
     \item El sistema muestra la lista priorizada actualizada tras el reprocesamiento.
 \end{itemize}
