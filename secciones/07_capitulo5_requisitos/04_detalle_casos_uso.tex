@@ -2089,7 +2089,7 @@
 \endlastfoot
 \textbf{Propósito} & Permitir al Administrador DUBSS consultar el registro de las acciones relevantes realizadas en el sistema, para garantizar la trazabilidad de las decisiones y facilitar las auditorías. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS consulta la bitácora del sistema, en la que se registran automáticamente las acciones relevantes (auditoría, devolución, adjudicación, publicación, cambios en el padrón y cambios de roles) con el usuario, la acción, la entidad o expediente afectado, la fecha y la hora. La bitácora puede filtrarse por usuario, tipo de acción y rango de fechas. Es una consulta de solo lectura: los registros no pueden editarse ni eliminarse. Respalda el RF-20. \\
+\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS consulta la bitácora del sistema, en la que los demás casos de uso registran automáticamente las acciones relevantes (por ejemplo, auditoría, devolución, adjudicación, publicación, gestión de convocatorias, cambios en el padrón, planillas, cotejos, cambios del modelo y cambios de roles) con la fecha y hora, el usuario, la acción, la entidad afectada y la dirección IP. La bitácora puede filtrarse por usuario (nombres, apellidos o correo), tipo de acción y rango de fechas; los filtros se combinan. Es una consulta de solo lectura: los registros no pueden editarse ni eliminarse, y consultar la bitácora no se registra en ella. Respalda el RF-20. \\
 \midrule
 \textbf{Actores} & Administrador DUBSS. \\
 \midrule
@@ -2101,16 +2101,16 @@
 \midrule
 \textbf{Proceso} & \textbf{Flujo principal.}
 \begin{cupasos}
-    \item El Administrador DUBSS selecciona la opción «Bitácora de acciones».
-    \item El sistema muestra los registros de la bitácora ordenados del más reciente al más antiguo y paginados, con la fecha y hora, el usuario, la acción, la entidad o expediente afectado y el detalle de cada registro.
-    \item El Administrador DUBSS ingresa los filtros de búsqueda: usuario, tipo de acción y rango de fechas.
-    \item El sistema muestra los registros que cumplen los filtros.
+    \item El Administrador DUBSS selecciona la opción «Bitácora».
+    \item El sistema muestra la primera página de registros, del más reciente al más antiguo, con la fecha y hora, el usuario, la acción, la entidad afectada y la dirección IP de cada registro.
+    \item Opcionalmente, el Administrador DUBSS ingresa los filtros de búsqueda (usuario, tipo de acción y rango de fechas) y selecciona «Buscar».
+    \item El sistema muestra, paginados, los registros que cumplen todos los filtros.
 \end{cupasos} \\
  & \textbf{Flujos alternativos.}
 \begin{cuvin}
-    \item A1 (paso 4): si ningún registro cumple los filtros, el sistema muestra un mensaje informativo.
-    \item A2 (paso 3): si la fecha final del rango es anterior a la inicial, el sistema lo indica y permite corregirla.
-    \item A3 (paso 2): las acciones ejecutadas por el sistema o por el módulo de IA se muestran sin usuario asociado.
+    \item A1 (pasos 2 y 4): si ningún registro cumple los filtros, el sistema muestra la lista vacía con el mensaje «Sin resultados».
+    \item A2 (paso 3): si la fecha «desde» es posterior a la fecha «hasta», el sistema lo indica y permite corregirla (400, ERR\_BIT\_02).
+    \item A3 (paso 2): las acciones ejecutadas por el sistema (por ejemplo, el cierre automático de una convocatoria) se muestran sin usuario asociado.
 \end{cuvin} \\
 \midrule
 \textbf{Postcondición} & \vspace{-\baselineskip}\begin{cuvin}
@@ -2118,8 +2118,9 @@
 \end{cuvin} \\
 \midrule
 \textbf{Excepciones} & \vspace{-\baselineskip}\begin{cuvin}
-    \item Autenticación inválida o sesión expirada.
-    \item Falta de permisos suficientes (el usuario no tiene el rol Administrador DUBSS).
+    \item Sesión inexistente o expirada (401): el cliente intenta renovarla y, si no puede, lleva al inicio de sesión (CU-01).
+    \item Falta de permisos suficientes: el usuario no tiene el rol Administrador DUBSS (403, ERR\_AUTH\_07).
+    \item Criterio de ordenamiento no admitido (400, ERR\_BIT\_01).
     \item Error de conexión con el servidor o la base de datos.
 \end{cuvin} \\
 \end{longtable}
