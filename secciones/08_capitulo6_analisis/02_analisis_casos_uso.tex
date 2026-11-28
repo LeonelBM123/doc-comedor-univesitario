@@ -147,7 +147,7 @@ Al generar el acta (mensaje 1), el controlador obtiene las adjudicaciones de la 
 
 \subsubsection{6.2.9. Analizar CU-09 Generar planilla de asistencia}\label{sec:cap6_analisis_cu09}
 
-En el CU-09, el Administrador DUBSS genera las planillas mediante \textit{PlanillaView} y \textit{PlanillaController}, que trabajan con las entidades \textit{Beca} y \textit{PlanillaAsistencia}. La generación del documento PDF imprimible se modela como un mensaje del propio controlador (1.3). La Figura~\ref{fig:analisis_cu09} presenta el diagrama de análisis.
+En el CU-09, el Administrador DUBSS genera, consulta y descarga las planillas mediante \textit{PlanillaView} y \textit{PlanillaController}, que trabajan con las entidades \textit{Convocatoria}, \textit{Beca} y \textit{PlanillaAsistencia}. Al generar, el controlador valida el periodo contra la gestión académica, obtiene las becas vigentes, compone el PDF imprimible, lo guarda mediante el servicio de almacenamiento (MinIO) y registra la \textit{PlanillaAsistencia}; la descarga se entrega mediante una dirección temporal firmada. La Figura~\ref{fig:analisis_cu09} presenta el diagrama de análisis.
 
 \begin{figure}[H]
 \caption{Análisis del CU-09 Generar planilla de asistencia}

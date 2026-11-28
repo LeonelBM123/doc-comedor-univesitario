@@ -726,7 +726,7 @@
 \endlastfoot
 \textbf{Propósito} & Generar planillas de asistencia imprimibles, a partir del padrón de becados vigente, que sirvan como respaldo físico del uso del beneficio ante las auditorías. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS genera, para un periodo determinado, la planilla de asistencia de los becados vigentes de la convocatoria. La planilla se genera en formato PDF, lista para su impresión, con los espacios para la firma de cada becado y la fotocopia de su carnet, tal como lo exigen las auditorías; se almacena en MinIO y queda disponible para su consulta y para el cotejo con el registro digital (CU-11). Respalda el RF-05. \\
+\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS genera, para un periodo de hasta 31 días dentro de la gestión académica, la planilla de asistencia de los becados vigentes de una convocatoria con resultados publicados, y cómo consulta y descarga las planillas ya generadas. La planilla se genera como un PDF apaisado, listo para su impresión, con los apellidos y nombres, el CI y la carrera de cada becado, un recuadro para la fotocopia del carnet y una columna de firma por cada día del periodo, tal como lo exigen las auditorías. Antes de generarla puede verse una vista previa marcada «BORRADOR», que no se guarda. La planilla refleja el padrón tal como estaba al generarla; se pueden generar varias por convocatoria y ninguna se edita ni se elimina. Se almacena en MinIO, se registra con su periodo, la cantidad de becados, el responsable y la fecha, y queda en la bitácora junto con cada descarga; queda disponible para el cotejo con el registro digital (CU-11). El formato definitivo (encabezado, rótulos, días hábiles y límite de días) está por definir con la DUBSS. Respalda el RF-05. \\
 \midrule
 \textbf{Actores} & Administrador DUBSS. \\
 \midrule
@@ -734,44 +734,53 @@
 \midrule
 \textbf{Precondición} & \vspace{-\baselineskip}\begin{cuvin}
     \item El Administrador DUBSS está autenticado en el sistema (CU-01) con el rol Administrador DUBSS.
-    \item Existe un padrón de becados vigentes para la convocatoria (CU-23).
+    \item La convocatoria tiene un padrón de becados (CU-23). Para generar hace falta al menos una beca vigente; para consultar o descargar basta con que existan planillas.
 \end{cuvin} \\
 \midrule
 \textbf{Proceso} & \textbf{Flujo principal A: generar una planilla.}
 \begin{cupasos}
-    \item El Administrador DUBSS selecciona la opción «Planillas de asistencia» y la convocatoria correspondiente.
-    \item El sistema solicita el periodo de la planilla (fecha desde y fecha hasta).
-    \item El Administrador DUBSS ingresa el periodo y confirma la generación.
-    \item El sistema valida que la fecha final no sea anterior a la inicial y que el periodo esté comprendido en la gestión académica.
-    \item El sistema obtiene las becas en estado vigente de la convocatoria.
-    \item El sistema genera la planilla en formato PDF con la lista de becados (nombre, CI y carrera) y los espacios para la firma y la fotocopia del carnet de cada uno (formato por definir con la DUBSS).
-    \item El sistema almacena el PDF en MinIO y registra la planilla con su periodo, la ruta del archivo, el usuario que la genera y la fecha de generación.
-    \item El sistema muestra la planilla generada para su descarga e impresión.
+    \item El Administrador DUBSS selecciona la opción «Planillas»; el sistema muestra las convocatorias con resultados publicados, con la primera ya elegida, y la tabla paginada de sus planillas generadas.
+    \item El sistema muestra cuántos becados vigentes entrarían en la planilla y la gestión académica a la que debe ajustarse el periodo.
+    \item El Administrador DUBSS elige la convocatoria, si quiere otra, e ingresa el periodo: fecha desde y fecha hasta.
+    \item Si lo desea, selecciona «Vista previa» y el sistema muestra el documento tal como quedaría, marcado «BORRADOR», sin guardarlo ni registrarlo en la bitácora.
+    \item El Administrador DUBSS selecciona «Generar planilla».
+    \item El sistema valida que la convocatoria exista y que el periodo sea válido: fecha final no anterior a la inicial, dentro de la gestión académica y de 31 días como máximo.
+    \item El sistema obtiene los becados con beca vigente de la convocatoria (apellidos y nombres, CI y carrera), ordenados por apellido y nombre.
+    \item El sistema genera el PDF y lo almacena en MinIO.
+    \item El sistema registra la planilla (convocatoria, periodo, cantidad de becados, ruta del archivo, responsable y fecha) y la anota en la bitácora, en una misma operación.
+    \item El sistema muestra la planilla generada, la agrega a la tabla y permite descargarla e imprimirla.
 \end{cupasos} \\
- & \textbf{Flujo principal B: consultar planillas.}
+ & \textbf{Flujo principal B: consultar y descargar planillas.}
 \begin{cupasos}
-    \item El Administrador DUBSS selecciona la opción «Consultar planillas» de la convocatoria.
-    \item El sistema muestra la lista de planillas generadas con su periodo y fecha de generación, y permite descargar cualquiera de ellas.
+    \item El Administrador DUBSS consulta la tabla de planillas de la convocatoria (periodo, becados, fecha de generación y quién la generó), con la más reciente primero; puede ordenarla y paginarla.
+    \item El Administrador DUBSS selecciona «Descargar» en la planilla que necesita.
+    \item El sistema verifica que la planilla y su archivo existan, registra la descarga en la bitácora y entrega una dirección temporal firmada (vigente cinco minutos) para abrir el PDF.
+    \item El navegador descarga o abre el PDF para imprimirlo.
 \end{cupasos} \\
  & \textbf{Flujos alternativos.}
 \begin{cuvin}
-    \item A1 (flujo A, paso 4): si el periodo es inválido, el sistema lo indica y permite corregirlo.
-    \item A2 (flujo A, paso 5): si la convocatoria no tiene becas vigentes, el sistema no genera la planilla e informa el motivo.
-    \item A3 (flujo A, paso 7): si ocurre un error al almacenar el PDF, el sistema no registra la planilla y permite reintentar.
-    \item A4 (flujo A, paso 5): la planilla refleja el padrón vigente al momento de su generación; los cambios posteriores en el padrón (CU-23) se reflejan en las planillas que se generen después.
+    \item A1 (flujo A, paso 1): si ninguna convocatoria tiene resultados publicados, el sistema lo informa y no muestra el formulario.
+    \item A2 (flujo A, pasos 2 y 7): si la convocatoria no tiene becas vigentes, el sistema lo informa, bloquea «Generar planilla» y «Vista previa» y no genera nada (409, ERR\_PLA\_04).
+    \item A3 (flujo A, pasos 4 y 6): si la fecha final es anterior a la inicial, el sistema lo indica junto al campo y permite corregirlo (400, ERR\_PLA\_01).
+    \item A4 (flujo A, pasos 4 y 6): si el periodo no está comprendido en la gestión académica de la convocatoria, el sistema lo rechaza (400, ERR\_PLA\_02).
+    \item A5 (flujo A, pasos 4 y 6): si el periodo supera los 31 días que caben en la hoja, el sistema lo rechaza y sugiere generar una planilla por mes (400, ERR\_PLA\_03).
+    \item A6 (flujo A, paso 6): si la convocatoria no existe o fue eliminada, el sistema responde 404 (ERR\_PRI\_01) y vuelve a la selección de convocatoria.
+    \item A7 (flujo A, paso 8): si falla la generación del PDF o su almacenamiento en MinIO, el sistema informa el error (500, ERR\_SYS\_00), no registra la planilla ni la bitácora y permite reintentar.
+    \item A8 (flujo B, paso 3): si la planilla no existe, el sistema responde 404 (ERR\_PLA\_05); si está registrada pero su archivo no está en MinIO, responde 404 (ERR\_PLA\_06), avisa que se contacte a soporte y no registra la descarga.
+    \item A9 (flujo A, paso 7): si el padrón cambia entre la vista previa y la generación, la planilla refleja el padrón del momento de generarla y su cantidad de becados lo indica.
 \end{cuvin} \\
 \midrule
 \textbf{Postcondición} & \vspace{-\baselineskip}\begin{cuvin}
-    \item La planilla de asistencia queda almacenada en MinIO y registrada con su periodo, responsable y fecha de generación.
-    \item La planilla queda disponible para su impresión y para el cotejo con el registro digital (CU-11).
+    \item La planilla queda almacenada en MinIO y registrada con su periodo, cantidad de becados, responsable y fecha de generación.
+    \item La generación y cada descarga quedan registradas en la bitácora.
+    \item La planilla queda disponible para su impresión y para el cotejo con el registro digital (CU-11); no cambia el estado de ninguna beca ni notifica a nadie.
 \end{cuvin} \\
 \midrule
 \textbf{Excepciones} & \vspace{-\baselineskip}\begin{cuvin}
-    \item Autenticación inválida o sesión expirada.
-    \item Falta de permisos suficientes (el usuario no tiene el rol Administrador DUBSS).
-    \item Error al generar el documento PDF.
-    \item Error al almacenar el archivo en MinIO.
-    \item Error de conexión con el servidor o la base de datos.
+    \item Sesión inexistente o expirada (401) o usuario sin el rol Administrador DUBSS (403, ERR\_AUTH\_07).
+    \item Periodo no válido (400) o convocatoria sin becas vigentes (409).
+    \item Planilla o archivo inexistente (404).
+    \item Error al generar el PDF o al almacenarlo en MinIO (500).
 \end{cuvin} \\
 \end{longtable}
 \endgroup
