@@ -143,60 +143,60 @@
 \bottomrule
 \multicolumn{2}{l}{\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
-\textbf{Propósito} & Permitir al Postulante completar el formulario socioeconómico, adjuntar su documentación digitalizada y enviar formalmente su postulación a la Beca Comedor de la convocatoria vigente. \\
+\textbf{Propósito} & Permitir al Postulante completar el formulario socioeconómico, adjuntar su documentación digitalizada y enviar formalmente su postulación a la Beca Comedor de la convocatoria abierta. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe cómo el Postulante registra su postulación desde el portal web o la aplicación móvil. Incluye la digitalización y carga de documentos (CU-16), la validación de elegibilidad y duplicados (CU-18) y la precalificación automática con Inteligencia Artificial (CU-03). El CU-17 lo extiende para guardar la postulación como borrador. Respalda el RF-02. \\
+\textbf{Descripción} & Este caso de uso describe cómo el Postulante registra su postulación desde el portal web o la aplicación móvil mediante un asistente de tres pasos: datos del perfil (precargados y de solo lectura), formulario socioeconómico y documentos de respaldo. La postulación se crea en estado «borrador» al iniciar y pasa a «pendiente» al enviarse. El formulario incluye las seis variables socioeconómicas del modelo y las preguntas del formulario socioeconómico oficial de la DUBSS (FORM-DUBS-001). Incluye la digitalización y carga de documentos (CU-16) y la validación de elegibilidad y duplicados (CU-18); una vez confirmado el envío, el sistema solicita en segundo plano la precalificación con Inteligencia Artificial (CU-03), sin que el Postulante tenga que esperarla. El CU-17 lo extiende para guardar la postulación como borrador. Respalda el RF-02. \\
 \midrule
 \textbf{Actores} & Postulante. \\
 \midrule
 \textbf{Actor Iniciador} & Postulante. \\
 \midrule
 \textbf{Precondición} & \vspace{-\baselineskip}\begin{cuvin}
-    \item El Postulante está autenticado en el sistema (CU-01).
-    \item Existe una convocatoria abierta (CU-13) para la gestión académica vigente.
-    \item El Postulante no tiene otra postulación vigente en la misma gestión, salvo que la suya haya sido devuelta para corrección (CU-19).
+    \item El Postulante está autenticado en el sistema (CU-01) con el rol Postulante.
+    \item Existe una convocatoria abierta (CU-13), dentro de sus fechas de apertura y cierre.
+    \item El Postulante no tiene otra postulación vigente en la misma gestión, salvo una postulación devuelta para corrección en esa convocatoria (CU-19).
     \item El Postulante dispone de los documentos obligatorios definidos en la convocatoria.
 \end{cuvin} \\
 \midrule
 \textbf{Proceso} & \textbf{Flujo principal.}
 \begin{cupasos}
     \item El Postulante selecciona la opción «Nueva postulación».
-    \item El sistema verifica que exista una convocatoria abierta y muestra el formulario socioeconómico con los datos del perfil precargados (nombre, CI y carrera).
-    \item El Postulante completa las variables socioeconómicas: ingresos familiares, número de dependientes, procedencia, patrimonio, estado de vulnerabilidad y promedio académico.
-    \item El Postulante digitaliza o adjunta los documentos de respaldo requeridos (se incluye el CU-16).
-    \item El Postulante selecciona «Enviar postulación».
-    \item El sistema verifica que no falte ningún campo ni documento obligatorio y que los datos tengan un formato válido.
-    \item El sistema valida la elegibilidad del Postulante y la inexistencia de duplicados (se incluye el CU-18).
-    \item El sistema registra la postulación con estado «pendiente», asociándola a la convocatoria y gestión académica vigentes, con su fecha y hora de envío.
-    \item El sistema solicita la precalificación de la postulación (se incluye el CU-03).
-    \item El sistema confirma la recepción de la postulación y muestra al Postulante un comprobante con su código de postulación.
+    \item El sistema verifica que exista una convocatoria abierta, valida la elegibilidad y la inexistencia de duplicados (se incluye el CU-18), crea la postulación en estado «borrador» (o recupera la que ya tenía) y muestra el paso 1 con los datos del perfil precargados (nombre, CI y carrera).
+    \item El Postulante pasa al paso 2 y completa las variables socioeconómicas (ingresos familiares, número de dependientes, procedencia, patrimonio, estado de vulnerabilidad y promedio académico) y las preguntas del formulario oficial de la DUBSS: de quién depende económicamente y la ocupación de quien lo sostiene, rango de ingresos, si tiene hijos, grupo familiar (hasta diez integrantes), residencia, tenencia y ambientes de la vivienda, si tiene otro beneficio en la universidad, si tiene discapacidad y un comentario personal.
+    \item El Postulante pasa al paso 3 y digitaliza o adjunta los documentos de respaldo requeridos (se incluye el CU-16).
+    \item El Postulante selecciona «Enviar postulación» y confirma el aviso de que, una vez enviada, no podrá editarla.
+    \item El sistema verifica que no falte ningún campo ni documento obligatorio y que los datos tengan un formato, rango y opción válidos.
+    \item El sistema vuelve a validar la elegibilidad del Postulante, que la convocatoria siga abierta y la inexistencia de duplicados (se incluye el CU-18).
+    \item El sistema guarda las respuestas, cambia la postulación a «pendiente» con su fecha y hora de envío, cuenta el envío y registra el cambio en el historial de la postulación.
+    \item El sistema confirma la recepción y muestra al Postulante un comprobante con el código de la postulación, la convocatoria, la gestión, la fecha de envío y el estado.
+    \item Confirmado el envío, el sistema solicita en segundo plano la precalificación de la postulación (se incluye el CU-03).
 \end{cupasos} \\
  & \textbf{Flujos alternativos.}
 \begin{cuvin}
-    \item A1 (paso 1): si no existe una convocatoria abierta, el sistema impide iniciar la postulación e informa las fechas de la próxima convocatoria, si están definidas.
-    \item A2 (pasos 3 y 4): si el Postulante desea continuar más tarde, puede guardar su avance como borrador (CU-17).
-    \item A3 (paso 6): si faltan campos o documentos obligatorios, el sistema resalta lo faltante y no permite enviar la postulación.
-    \item A4 (paso 7): si el Postulante no es elegible o ya tiene una postulación vigente en la gestión, el sistema rechaza el envío e informa el motivo.
-    \item A5 (paso 1): si el Postulante tiene una postulación en estado «devuelta», el sistema le permite abrirla, corregirla y reenviarla; esta no se considera duplicada y se conserva el historial de devoluciones y reenvíos.
-    \item A6 (paso 5): si el Postulante presiona repetidamente el botón de envío o la petición llega duplicada, el sistema la procesa una sola vez (idempotencia).
-    \item A7 (paso 9): si el módulo de IA no responde, la postulación queda registrada con estado «pendiente» y la precalificación se reintenta automáticamente; el Postulante no pierde su envío.
-    \item A8 (pasos 2 a 5): si la convocatoria se cierra mientras el Postulante completa el formulario, el sistema no acepta el envío e informa que el plazo finalizó.
+    \item A1 (paso 2): si no existe una convocatoria abierta, el sistema impide iniciar la postulación e informa las fechas de la próxima convocatoria, si existe (409, ERR\_ENV\_01).
+    \item A2 (pasos 3 y 4): si el Postulante desea continuar más tarde, puede guardar su avance como borrador (CU-17); los documentos ya subidos se conservan.
+    \item A3 (paso 6): si faltan campos o documentos obligatorios, el sistema no envía la postulación e indica exactamente qué falta (400, ERR\_ENV\_04); si un dato tiene un formato, rango u opción inválidos, también la rechaza (400, ERR\_ENV\_05).
+    \item A4 (pasos 2 y 7): si el Postulante no es elegible o ya tiene una postulación vigente en la gestión, el sistema rechaza la operación e informa el motivo (403, ERR\_VAL\_02 o 409, ERR\_VAL\_01).
+    \item A5 (paso 1): si el Postulante tiene una postulación «devuelta» en la convocatoria abierta (CU-19), «Nueva postulación» la abre con sus respuestas para corregirla; al reenviarla vuelve a «pendiente», cuenta un envío más y el historial registra el motivo «Reenvío tras corregir». No se considera duplicada.
+    \item A6 (paso 5): si el Postulante presiona repetidamente el botón de envío o la petición llega duplicada, el sistema la procesa una sola vez y la petición repetida recibe el mismo comprobante, sin crear otra postulación, historial ni puntaje (idempotencia).
+    \item A7 (paso 10): si el módulo de IA no responde, la postulación queda en «pendiente» y la precalificación se reintenta automáticamente cada cinco minutos; el Postulante no pierde su envío.
+    \item A8 (pasos 2 a 5): si la convocatoria se cierra mientras el Postulante completa el formulario, el sistema no acepta el envío e informa que el plazo finalizó (409, ERR\_VAL\_03).
+    \item A9 (paso 5): si la postulación no existe o pertenece a otro usuario, el sistema responde 404 (ERR\_ENV\_02); si ya no está en «borrador» ni «devuelta» y no fue enviada antes, rechaza el envío (409, ERR\_ENV\_03).
 \end{cuvin} \\
 \midrule
 \textbf{Postcondición} & \vspace{-\baselineskip}\begin{cuvin}
-    \item La postulación queda almacenada con estado «pendiente» (o «calificada» una vez ejecutado el CU-03), asociada al Postulante, a la convocatoria y a la gestión académica.
-    \item Los documentos adjuntos quedan almacenados en MinIO y vinculados a la postulación.
+    \item La postulación queda almacenada con estado «pendiente» (o «calificada» una vez ejecutado el CU-03), con su fecha de envío, asociada al Postulante, a la convocatoria y a la gestión académica.
+    \item Las respuestas socioeconómicas quedan guardadas y los documentos, almacenados en MinIO y vinculados a la postulación.
+    \item El cambio de estado queda en el historial de la postulación; el envío no se anota en la bitácora.
     \item El Postulante puede consultar el estado de su postulación (CU-04).
 \end{cuvin} \\
 \midrule
 \textbf{Excepciones} & \vspace{-\baselineskip}\begin{cuvin}
-    \item Autenticación inválida o sesión expirada.
-    \item Falta de permisos suficientes (el usuario no tiene el rol Postulante).
-    \item Datos ingresados no válidos o campos obligatorios incompletos.
-    \item Convocatoria cerrada o inexistente.
-    \item Postulación duplicada o Postulante no elegible.
-    \item Error al almacenar los archivos en MinIO.
-    \item Error de conexión con el servidor o la base de datos durante el envío.
+    \item Sesión inexistente o expirada (401).
+    \item Falta de permisos suficientes: el usuario no tiene el rol Postulante (403, ERR\_AUTH\_07).
+    \item Datos no válidos o campos y documentos obligatorios incompletos (400).
+    \item Convocatoria cerrada o inexistente, postulación duplicada o Postulante no elegible (409 o 403).
+    \item Error de conexión con el servidor o la base de datos durante el envío (el Postulante puede reintentar sin perder lo escrito).
 \end{cuvin} \\
 \end{longtable}
 \endgroup

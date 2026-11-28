@@ -28,7 +28,7 @@ El registro (mensaje 1) verifica que el CI, el registro universitario y el corre
 
 \subsubsection{6.2.2. Analizar CU-02 Enviar postulación a Beca Comedor}\label{sec:cap6_analisis_cu02}
 
-El CU-02 es iniciado por el Postulante a través de \textit{PostulacionView}, que se comunica con \textit{PostulacionController}. Este controlador utiliza las entidades \textit{Convocatoria}, \textit{Postulacion} y \textit{RespuestaSocioeconomica}. La digitalización de documentos, la validación de elegibilidad y la precalificación se resuelven en los casos de uso incluidos (CU-16, CU-18 y CU-03), por lo que no se repiten en este diagrama. La Figura~\ref{fig:analisis_cu02} presenta el diagrama de análisis.
+El CU-02 es iniciado por el Postulante a través de \textit{PostulacionView}, que se comunica con \textit{EnvioPostulacionController} en dos momentos: al iniciar, para crear o recuperar la postulación en borrador, y al enviar (o reenviar una postulación devuelta). Este controlador utiliza las entidades \textit{Convocatoria}, \textit{Postulacion}, \textit{RespuestaSocioeconomica} y \textit{PostulacionHistorial}: guarda las respuestas, cambia la postulación a pendiente y deja la fila en el historial. Confirmado el envío, solicita la precalificación en segundo plano. La digitalización de documentos, la validación de elegibilidad y la precalificación se resuelven en los casos de uso incluidos (CU-16, CU-18 y CU-03), por lo que no se repiten en este diagrama. La Figura~\ref{fig:analisis_cu02} presenta el diagrama de análisis.
 
 \begin{figure}[H]
 \caption{Análisis del CU-02 Enviar postulación a Beca Comedor}
