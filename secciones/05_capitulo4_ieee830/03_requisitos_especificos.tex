@@ -110,9 +110,9 @@ A continuación se detallan los requisitos funcionales identificados para el sis
 \multicolumn{2}{l}{\textbf{Criterios de aceptación}} \\
 \multicolumn{2}{p{12.5cm}}{
 \begin{itemize}
-    \item El sistema calcula un puntaje de vulnerabilidad para cada postulación dentro de un tiempo razonable tras su envío.
-    \item El sistema procesa automáticamente la totalidad de las postulaciones recibidas, sin requerir revisión manual previa.
-    \item El sistema registra el puntaje obtenido y la fecha de cálculo, permitiendo su trazabilidad posterior.
+    \item El sistema calcula, en segundo plano tras el envío, un puntaje de vulnerabilidad de 0 a 70 puntos para cada postulación, en un máximo de 5 segundos por cálculo en condiciones normales.
+    \item El sistema procesa automáticamente la totalidad de las postulaciones recibidas, sin requerir revisión manual previa, y reintenta las que no pudieron calcularse.
+    \item El sistema registra el puntaje obtenido, la fecha de cálculo, la versión del modelo y el aporte de cada variable, permitiendo su trazabilidad posterior.
 \end{itemize}
 } \\
 \bottomrule

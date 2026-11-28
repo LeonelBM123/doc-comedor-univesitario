@@ -232,48 +232,52 @@
 \bottomrule
 \multicolumn{2}{l}{\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
-\textbf{Propósito} & Calcular automáticamente, mediante un modelo de Inteligencia Artificial, el puntaje de vulnerabilidad de cada postulación recibida, para ordenar objetivamente a los postulantes según su nivel de necesidad. \\
+\textbf{Propósito} & Calcular automáticamente el puntaje de vulnerabilidad socioeconómica de cada postulación enviada mediante el módulo de Inteligencia Artificial, para ordenar a los postulantes según su necesidad sin revisarlos uno por uno. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe cómo el sistema precalifica cada postulación enviada, enviando sus variables socioeconómicas y académicas al módulo de IA (desarrollado en Python y consumido mediante API) y registrando el puntaje obtenido junto con su fecha de cálculo. El puntaje permite construir la lista priorizada que usa el Administrador DUBSS para auditar únicamente a los finalistas (CU-06). Es incluido por el CU-02 y extendido por el CU-26, que permite reprocesar los puntajes. Respalda el RF-03. \\
+\textbf{Descripción} & Este caso de uso describe cómo el sistema precalifica cada postulación enviada. Una vez confirmado el envío (CU-02), y en segundo plano para no hacer esperar al Postulante, el sistema envía al módulo de IA (desarrollado en Python y consumido mediante API) las respuestas socioeconómicas de la postulación junto con la versión vigente del modelo y sus ponderaciones. El módulo calcula un puntaje ponderado y explicable de 0 a 70 puntos, con el aporte de cada variable; los 30 puntos restantes corresponden al rendimiento académico que registra el auditor (CU-07), para un total de 100. Puntúan las variables de necesidad económica y familiar: ingresos familiares, dependientes, procedencia, patrimonio, estado de vulnerabilidad, dependencia económica, ocupación de quien sostiene al postulante, discapacidad, hijos y, con peso cero por defecto, el promedio académico. Las ponderaciones las define la DUBSS en el CU-26; las vigentes son un criterio inicial adoptado por el equipo, por validar con la DUBSS. El módulo no recibe el nombre, el CI ni el contacto del Postulante ni lee los documentos adjuntos. El sistema registra el puntaje como vigente, con su fecha de cálculo y la versión del modelo, y conserva los anteriores como historial. Es incluido por el CU-02 y extendido por el CU-26, que permite reprocesar los puntajes. Respalda el RF-03. \\
 \midrule
-\textbf{Actores} & Postulante. \\
+\textbf{Actores} & Sistema (actor iniciador) y Módulo de IA (actor secundario). \\
 \midrule
-\textbf{Actor Iniciador} & Postulante (a través del CU-02, al enviar su postulación; el sistema ejecuta la precalificación mediante el módulo de IA). \\
+\textbf{Actor Iniciador} & Sistema, al confirmarse el envío de una postulación (CU-02) o al solicitarse un reprocesamiento (CU-26). \\
 \midrule
 \textbf{Precondición} & \vspace{-\baselineskip}\begin{cuvin}
     \item La postulación fue enviada, superó la validación de elegibilidad y duplicados (CU-18) y se encuentra en estado «pendiente».
-    \item El módulo de IA está disponible y tiene cargados los parámetros vigentes del modelo (criterios y ponderaciones por definir con la DUBSS).
-    \item La postulación contiene las variables requeridas por el modelo: ingresos familiares, dependientes, procedencia, carrera, patrimonio, estado de vulnerabilidad y promedio académico.
+    \item La postulación tiene completas las respuestas que exige el modelo; la carrera se envía, pero no puntúa.
+    \item El módulo de IA está disponible. Si todavía no existe ninguna versión del modelo guardada (CU-26), el módulo aplica sus ponderaciones por defecto (versión v1.0).
 \end{cuvin} \\
 \midrule
 \textbf{Proceso} & \textbf{Flujo principal.}
 \begin{cupasos}
-    \item El sistema (backend) detecta una postulación pendiente de precalificar y prepara el conjunto de variables socioeconómicas y académicas declaradas.
+    \item El Postulante envía su postulación y el sistema le confirma la recepción (CU-02).
+    \item En segundo plano, el sistema prepara las respuestas socioeconómicas de la postulación y la versión vigente del modelo con sus ponderaciones.
     \item El sistema envía la solicitud de cálculo al módulo de IA mediante la API.
-    \item El módulo de IA valida que los datos recibidos estén completos y sean consistentes.
-    \item El módulo de IA aplica el modelo con los parámetros vigentes y calcula el puntaje de vulnerabilidad.
-    \item El módulo de IA devuelve el puntaje al sistema.
-    \item El sistema registra el puntaje junto con la fecha y hora de cálculo y la versión de los parámetros utilizados, conservando los puntajes anteriores si existieran.
-    \item El sistema actualiza el estado de la postulación a «calificada» e incorpora la postulación a la lista priorizada.
+    \item El módulo de IA valida que los datos recibidos estén completos y sean coherentes.
+    \item El módulo de IA aplica las ponderaciones y calcula el puntaje de vulnerabilidad, de 0 a 70, con el aporte de cada variable.
+    \item El módulo de IA devuelve el puntaje, la versión del modelo utilizada y el detalle por variable.
+    \item El sistema comprueba que la versión del modelo esté registrada y que el puntaje esté en el rango, y registra el puntaje como vigente con la fecha y hora de cálculo y la versión del modelo, conservando los puntajes anteriores como historial.
+    \item El sistema actualiza el estado de la postulación a «calificada», lo registra en su historial y la incorpora a la lista priorizada (CU-06).
 \end{cupasos} \\
  & \textbf{Flujos alternativos.}
 \begin{cuvin}
-    \item A1 (paso 3): si los datos están incompletos o son inconsistentes, el módulo de IA no calcula el puntaje; el sistema registra el error y deja la postulación marcada para revisión.
-    \item A2 (paso 2): si el módulo de IA no está disponible o excede el tiempo de espera, el sistema registra el fallo, mantiene la postulación en estado «pendiente» y reintenta el cálculo automáticamente.
-    \item A3 (paso 1): si la solicitud proviene del reprocesamiento (CU-26), el sistema calcula un nuevo puntaje con los parámetros actualizados y conserva el puntaje anterior para trazabilidad.
-    \item A4 (paso 1): si se recibe una solicitud duplicada para la misma postulación y la misma versión de parámetros, el sistema no genera un segundo puntaje (idempotencia).
-    \item A5 (paso 1): ante picos de envíos (por ejemplo, al cierre de la convocatoria), el sistema encola las solicitudes y las procesa en orden, de modo que la totalidad de las postulaciones (hasta 20,000 por gestión) sea procesada sin intervención manual.
+    \item A1 (paso 4): si los datos están incompletos o son incoherentes (por ejemplo, un promedio fuera de 0 a 100), el módulo de IA no calcula el puntaje; el sistema registra el motivo y la postulación sigue en «pendiente». Tras tres rechazos queda marcada para revisión y el reintento automático deja de tomarla; reenviar la postulación reinicia la cuenta. El tratamiento de estas postulaciones está por definir con la DUBSS.
+    \item A2 (paso 3): si el módulo de IA no está disponible o excede el tiempo de espera de cinco segundos, el sistema registra el fallo, mantiene la postulación en «pendiente» y reintenta automáticamente cada cinco minutos, de las más antiguas a las más recientes.
+    \item A3 (paso 2): si la solicitud proviene del reprocesamiento (CU-26), el sistema calcula el puntaje con la versión pedida; el nuevo pasa a ser el vigente, el anterior queda en el historial y la postulación sigue «calificada».
+    \item A4 (paso 3): si se recibe una solicitud repetida para una postulación que ya está «calificada», el sistema no genera un segundo puntaje (idempotencia).
+    \item A5 (paso 3): ante picos de envíos (por ejemplo, al cierre de la convocatoria, hasta 20,000 por gestión), el sistema encola las solicitudes y las procesa en orden sin frenar a quien envía; si la cola se llena, la postulación sigue en «pendiente» y el reintento de A2 la recoge, de modo que ninguna se pierde.
+    \item A6 (paso 7): si el módulo de IA responde con una versión de modelo no registrada o con un puntaje fuera de rango, el sistema no registra nada, lo anota en el registro de errores y la postulación sigue en «pendiente».
+    \item A7 (paso 5): si la postulación no trae algunos datos del formulario oficial de la DUBSS (porque se envió antes de que el formulario los pidiera), esas variables no entran al cálculo y el módulo reparte la ponderación entre las que sí tienen dato; el detalle lo indica.
 \end{cuvin} \\
 \midrule
 \textbf{Postcondición} & \vspace{-\baselineskip}\begin{cuvin}
-    \item Cada postulación procesada tiene un puntaje de vulnerabilidad registrado con su fecha de cálculo, lo que permite su trazabilidad.
-    \item La postulación queda en estado «calificada» y disponible en la lista priorizada (CU-06).
+    \item Cada postulación procesada tiene un único puntaje de vulnerabilidad vigente, con su fecha de cálculo, la versión del modelo y el aporte de cada variable, lo que permite su trazabilidad.
+    \item La postulación queda en estado «calificada» y disponible en la lista priorizada (CU-06); el Administrador DUBSS puede consultar el detalle del cálculo desde ella.
+    \item Las postulaciones que no se pudieron calcular siguen en «pendiente» y se reintentan.
 \end{cuvin} \\
 \midrule
 \textbf{Excepciones} & \vspace{-\baselineskip}\begin{cuvin}
     \item Módulo de IA no disponible o tiempo de espera agotado (el cálculo individual debe completarse en un máximo de 5 segundos en condiciones normales).
-    \item Datos de la postulación incompletos o inconsistentes.
-    \item Error en la comunicación entre el backend y el módulo de IA.
+    \item Datos de la postulación incompletos o incoherentes, rechazados por el módulo de IA.
+    \item Respuesta del módulo de IA con una versión de modelo no registrada o un puntaje fuera de rango.
     \item Error de conexión con la base de datos al registrar el puntaje.
 \end{cuvin} \\
 \end{longtable}
