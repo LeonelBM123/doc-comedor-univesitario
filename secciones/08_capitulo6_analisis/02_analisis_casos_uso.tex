@@ -300,7 +300,7 @@ Al guardar el borrador (mensaje 1), el controlador verifica que la convocatoria 
 
 \subsubsection{6.2.18. Analizar CU-18 Validar elegibilidad y duplicados}\label{sec:cap6_analisis_cu18}
 
-El CU-18 es incluido por el CU-02: se ejecuta cuando el Postulante envía su postulación a través de \textit{PostulacionView}. El controlador \textit{ValidacionController} colabora con las entidades \textit{Postulante}, \textit{Convocatoria} y \textit{Postulacion}. La Figura~\ref{fig:analisis_cu18} presenta el diagrama de análisis.
+El CU-18 es incluido por el CU-02: se ejecuta cuando el Postulante inicia o envía su postulación a través de \textit{PostulacionView}. No tiene controlador propio ni ruta HTTP: la lógica la resuelve \textit{ValidacionPostulacionService}, que el servicio de envío del CU-02 invoca dentro de su misma operación. Este servicio consulta las entidades \textit{Postulante}, \textit{Convocatoria} y \textit{Postulacion} (todas las postulaciones del postulante en la gestión) y devuelve el resultado de la validación o rechaza la solicitud con el motivo correspondiente; no modifica ningún dato. La Figura~\ref{fig:analisis_cu18} presenta el diagrama de análisis.
 
 \begin{figure}[H]
 \caption{Análisis del CU-18 Validar elegibilidad y duplicados}

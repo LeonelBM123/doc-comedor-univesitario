@@ -1447,48 +1447,51 @@
 \bottomrule
 \multicolumn{2}{l}{\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
-\textbf{Propósito} & Verificar, al momento de recibir una postulación, que el postulante cumple las condiciones de elegibilidad y que no existe otra postulación vigente suya en la misma gestión. \\
+\textbf{Propósito} & Verificar, al iniciar y al enviar una postulación, que el postulante cumple las condiciones de elegibilidad, que la convocatoria acepta postulaciones y que no existe otra postulación vigente suya en la misma gestión académica. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe la validación automática que ejecuta el sistema cuando el Postulante envía su postulación: comprueba las condiciones de elegibilidad definidas por la DUBSS y la unicidad de la postulación por postulante y gestión. Evita registros duplicados o inválidos que distorsionen la priorización y la adjudicación. Es incluido por el CU-02. Respalda el RF-13. \\
+\textbf{Descripción} & Este caso de uso describe la validación automática que ejecuta el sistema, sin pantalla propia, cada vez que el Postulante inicia o envía su postulación (CU-02). La identidad del Postulante se toma siempre de su sesión. Se considera vigente cualquier postulación ya enviada (todo estado distinto de «borrador») en cualquier convocatoria de la misma gestión; un borrador no es duplicado y una postulación «devuelta» de la misma convocatoria tampoco, porque es la que se reenvía. La validación solo consulta datos: no crea ni modifica registros y no se anota en la bitácora, por lo que repetirla da el mismo resultado. Las condiciones de elegibilidad están por definir con la DUBSS; por ahora se comprueba que la cuenta sea de un postulante y esté activa. Es incluido por el CU-02. Respalda el RF-13. \\
 \midrule
 \textbf{Actores} & Postulante. \\
 \midrule
-\textbf{Actor Iniciador} & Postulante (a través del CU-02, al enviar su postulación; el sistema ejecuta la validación). \\
+\textbf{Actor Iniciador} & Postulante (a través del CU-02, al iniciar o enviar su postulación; el sistema ejecuta la validación). \\
 \midrule
 \textbf{Precondición} & \vspace{-\baselineskip}\begin{cuvin}
-    \item El Postulante envió su postulación con los campos y documentos obligatorios completos (CU-02).
-    \item Existe una convocatoria abierta a la que se asocia la postulación.
-    \item Las condiciones de elegibilidad están configuradas en el sistema (por definir con la DUBSS).
+    \item El Postulante está autenticado en el sistema (CU-01) con el rol Postulante.
+    \item El Postulante inicia o envía una postulación a una convocatoria (CU-02).
 \end{cuvin} \\
 \midrule
 \textbf{Proceso} & \textbf{Flujo principal.}
 \begin{cupasos}
-    \item El sistema recibe la solicitud de validación con la identidad del Postulante y la convocatoria de destino.
-    \item El sistema consulta las postulaciones existentes del Postulante en la misma gestión académica.
-    \item El sistema verifica que no exista otra postulación vigente del Postulante en la convocatoria.
-    \item El sistema verifica las condiciones de elegibilidad (por ejemplo, la condición de estudiante de la UAGRM según su CI y perfil; reglas por definir con la DUBSS).
-    \item El sistema devuelve al CU-02 el resultado «válida».
+    \item El sistema recibe la solicitud de validación con la identidad del Postulante, tomada de su sesión, y la convocatoria de destino.
+    \item El sistema busca la convocatoria y los datos de postulante de la cuenta.
+    \item El sistema verifica las condiciones de elegibilidad: que la cuenta sea de un postulante y esté activa (las demás condiciones, por definir con la DUBSS).
+    \item El sistema verifica que la convocatoria esté «abierta» y que la fecha actual esté entre su apertura y su cierre.
+    \item El sistema consulta las postulaciones del Postulante en todas las convocatorias de la misma gestión académica y verifica que no exista otra postulación vigente.
+    \item El sistema devuelve al CU-02 el resultado «válida» y, si corresponde, la postulación devuelta que se va a reenviar.
     \item El CU-02 continúa con el registro de la postulación.
 \end{cupasos} \\
  & \textbf{Flujos alternativos.}
 \begin{cuvin}
-    \item A1 (paso 3): si ya existe otra postulación vigente del Postulante en la gestión, el sistema devuelve el resultado «duplicada» y el CU-02 rechaza el envío e informa el motivo.
-    \item A2 (paso 4): si el Postulante no cumple alguna condición de elegibilidad, el sistema devuelve el resultado «no elegible» con el motivo específico, y el CU-02 rechaza el envío.
-    \item A3 (paso 3): si se trata del reenvío de una postulación devuelta (CU-19), el sistema no la considera duplicada y la vincula con la postulación original, conservando el historial.
-    \item A4 (paso 3): si se recibe una solicitud duplicada, el sistema devuelve el mismo resultado sin generar registros adicionales (idempotencia).
-    \item A5 (paso 2): si el servicio de validación no está disponible, el sistema no acepta la postulación e informa al Postulante que reintente.
+    \item A1 (paso 5): si ya existe otra postulación vigente del Postulante en la gestión, el sistema la rechaza como duplicada (409, ERR\_VAL\_01) e informa la gestión, el estado y la fecha de envío de la postulación existente; el CU-02 no acepta el envío.
+    \item A2 (paso 3): si la cuenta no tiene datos de postulante o no está activa, el sistema la rechaza como no elegible (403, ERR\_VAL\_02) y el CU-02 no acepta el envío.
+    \item A3 (paso 5): si la postulación existente de la misma convocatoria está «devuelta» (CU-19), el sistema no la considera duplicada: la reconoce como la postulación original que se reenvía, con su historial, sin crear otra. Un borrador (CU-17) tampoco se considera duplicado.
+    \item A4 (paso 1): si se recibe una solicitud repetida, el sistema devuelve el mismo resultado sin crear ni modificar registros (idempotencia).
+    \item A5 (paso 2): si la base de datos no está disponible, el sistema no acepta la postulación y responde con el error genérico (500, ERR\_SYS\_00) para que el Postulante reintente.
+    \item A6 (paso 2): si la convocatoria no existe o fue eliminada, el sistema responde 404 (ERR\_CV\_01).
+    \item A7 (paso 4): si la convocatoria no está «abierta» o la fecha actual está fuera de su periodo, el sistema rechaza la postulación (409, ERR\_VAL\_03).
 \end{cuvin} \\
 \midrule
 \textbf{Postcondición} & \vspace{-\baselineskip}\begin{cuvin}
     \item El sistema determina si la postulación es válida y, en caso afirmativo, el CU-02 puede registrarla.
     \item Si la postulación es rechazada, no se crea ningún registro y el Postulante recibe el motivo del rechazo.
+    \item La validación no modifica el estado de la base de datos.
 \end{cuvin} \\
 \midrule
 \textbf{Excepciones} & \vspace{-\baselineskip}\begin{cuvin}
-    \item Postulación duplicada en la misma gestión.
-    \item Postulante no elegible según las condiciones establecidas.
-    \item Servicio de validación no disponible.
-    \item Error de conexión con el servidor o la base de datos.
+    \item Sesión inexistente o expirada (401).
+    \item Postulación duplicada en la misma gestión (409, ERR\_VAL\_01).
+    \item Cuenta no elegible (403, ERR\_VAL\_02) o convocatoria fuera de periodo (409, ERR\_VAL\_03).
+    \item Error de conexión con la base de datos (500, ERR\_SYS\_00).
 \end{cuvin} \\
 \end{longtable}
 \endgroup
