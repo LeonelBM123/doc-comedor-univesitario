@@ -325,7 +325,7 @@ A continuación se detallan los requisitos funcionales identificados para el sis
 \multicolumn{2}{p{12.5cm}}{
 \begin{itemize}
     \item El Postulante puede capturar un documento con la cámara del dispositivo móvil o adjuntar un archivo desde la web.
-    \item El sistema valida el formato y el tamaño del archivo (formatos y tamaño máximo por definir con la DUBSS) y rechaza los no permitidos con un mensaje de error.
+    \item El sistema valida el formato por el contenido real del archivo y su tamaño (valores iniciales configurables: PDF, JPEG y PNG hasta 5~MB y hasta cinco archivos por documento; definitivos por definir con la DUBSS) y rechaza los no permitidos con un mensaje de error.
     \item El sistema muestra una vista previa y permite reemplazar o eliminar un documento antes de enviar la postulación.
     \item El sistema almacena los archivos en MinIO asociados a la postulación.
 \end{itemize}

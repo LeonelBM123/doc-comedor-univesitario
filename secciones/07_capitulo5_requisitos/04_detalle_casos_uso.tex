@@ -1283,52 +1283,54 @@
 \endlastfoot
 \textbf{Propósito} & Permitir al Postulante digitalizar sus documentos con la cámara del teléfono, o cargarlos desde un archivo en la web, y asociarlos a su postulación como respaldo de los datos declarados. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe cómo el Postulante captura o adjunta cada documento requerido por la convocatoria, valida su formato y tamaño, revisa una vista previa y lo asocia a su postulación, almacenándolo en MinIO. Es incluido por el CU-02 y también se utiliza al completar un borrador (CU-17). Permite evitar la presentación de carpetas físicas en la etapa inicial. Respalda el RF-11. \\
+\textbf{Descripción} & Este caso de uso describe cómo el Postulante captura o adjunta cada documento requerido por la convocatoria, revisa una vista previa (en la aplicación móvil puede recortarlo o girarlo) y lo asocia a su postulación. El sistema valida el formato por el contenido real del archivo, no por su extensión, y su tamaño; los valores vigentes son PDF, JPEG y PNG, hasta 5~MB por archivo y hasta cinco archivos por tipo de documento, configurables y por definir con la DUBSS. Los archivos se almacenan en MinIO (Amazon S3 en producción) y la base de datos guarda solo su ruta, tipo y tamaño; son privados y solo se abren mediante una dirección temporal firmada. Solo se adjuntan, reemplazan o eliminan documentos de una postulación en «borrador» o «devuelta» con la convocatoria abierta. Es incluido por el CU-02 y también se utiliza al completar un borrador (CU-17) o corregir una postulación devuelta (CU-19). Permite evitar la presentación de carpetas físicas en la etapa inicial. Respalda el RF-11. \\
 \midrule
 \textbf{Actores} & Postulante. \\
 \midrule
 \textbf{Actor Iniciador} & Postulante. \\
 \midrule
 \textbf{Precondición} & \vspace{-\baselineskip}\begin{cuvin}
-    \item El Postulante está autenticado en el sistema (CU-01).
-    \item El Postulante se encuentra completando una postulación o un borrador, con la convocatoria abierta.
-    \item La convocatoria tiene definida la lista de documentos requeridos.
-    \item En la aplicación móvil, el Postulante otorgó el permiso de uso de la cámara.
+    \item El Postulante está autenticado en el sistema (CU-01) con el rol Postulante.
+    \item El Postulante tiene una postulación en «borrador» o «devuelta» (CU-02, CU-17, CU-19) a una convocatoria abierta.
+    \item La convocatoria tiene definida la lista de documentos requeridos (CU-13).
+    \item En la aplicación móvil, el Postulante otorgó el permiso de uso de la cámara (si no, ver A1).
 \end{cuvin} \\
 \midrule
 \textbf{Proceso} & \textbf{Flujo principal.}
 \begin{cupasos}
-    \item El sistema muestra la lista de documentos requeridos por la convocatoria, indicando cuáles están pendientes y cuáles ya fueron adjuntados.
+    \item El sistema muestra la lista de documentos requeridos por la convocatoria, indicando cuáles son obligatorios u opcionales, cuáles están pendientes y cuáles ya fueron adjuntados, con sus archivos (tamaño y fecha).
     \item El Postulante selecciona el documento que desea adjuntar.
-    \item En la aplicación móvil, el Postulante captura el documento con la cámara del dispositivo; en el portal web, selecciona un archivo de su equipo.
-    \item El sistema valida el formato y el tamaño del archivo (formatos y tamaño máximo por definir con la DUBSS).
-    \item El sistema muestra una vista previa del documento.
-    \item El Postulante confirma el documento, o bien lo reemplaza, lo vuelve a capturar o lo elimina.
-    \item El sistema almacena el archivo en MinIO y registra el documento adjunto (tipo y archivo) asociado a la postulación.
+    \item En la aplicación móvil, el Postulante captura el documento con la cámara del dispositivo o lo elige de la galería o como PDF; en el portal web, selecciona un archivo de su equipo.
+    \item El sistema muestra una vista previa del documento; en la aplicación móvil el Postulante puede recortarlo o girarlo, o repetir la foto.
+    \item El Postulante confirma el documento.
+    \item El sistema valida que la postulación le pertenezca y siga en «borrador» o «devuelta», que la convocatoria siga abierta, que el tipo de documento figure en la lista y no se haya alcanzado el máximo de archivos, y el formato y el tamaño del archivo.
+    \item El sistema almacena el archivo y registra el documento adjunto (tipo y archivo) asociado a la postulación.
     \item El sistema actualiza la lista de documentos con el estado «adjuntado».
 \end{cupasos} \\
  & \textbf{Flujos alternativos.}
 \begin{cuvin}
     \item A1 (paso 3): si el Postulante no otorga el permiso de la cámara, el sistema le ofrece seleccionar el documento desde la galería o los archivos del dispositivo.
-    \item A2 (paso 4): si el formato no es permitido o el tamaño excede el máximo, el sistema rechaza el archivo y muestra un mensaje de error.
-    \item A3 (paso 6): el Postulante puede reemplazar o eliminar un documento ya adjuntado, siempre que la postulación no haya sido enviada o se encuentre devuelta (CU-19).
-    \item A4 (paso 7): si falla la carga por problemas de conexión, el sistema permite reintentar sin perder los demás documentos ya adjuntados.
-    \item A5 (paso 3): el Postulante puede adjuntar más de un archivo o página para un mismo documento (cantidad máxima por definir).
+    \item A2 (paso 6): si no llega ningún archivo, el tamaño excede el máximo o el formato no está permitido (o el contenido no corresponde al formato declarado), el sistema rechaza el archivo, no guarda nada e informa el motivo (400, ERR\_DOC\_01, ERR\_DOC\_02 o ERR\_DOC\_03).
+    \item A3 (paso 1): el Postulante puede reemplazar o eliminar un documento ya adjuntado; el reemplazo deja el nuevo archivo y retira el anterior sin tocar los demás, y la eliminación es lógica. Si la postulación ya fue enviada y no está devuelta, el sistema no lo permite (409, ERR\_DOC\_06).
+    \item A4 (paso 7): si falla la carga por la conexión o el almacenamiento no responde, el sistema no deja ningún documento registrado sin su archivo (500) y el Postulante puede reintentar sin perder los demás documentos.
+    \item A5 (paso 3): el Postulante puede adjuntar más de un archivo o página para un mismo documento; si ya alcanzó el máximo por tipo, el sistema lo rechaza (409, ERR\_DOC\_08).
     \item A6 (general): si al enviar la postulación faltan documentos obligatorios, el CU-02 no permite el envío e indica los documentos faltantes.
+    \item A7 (paso 6): si la postulación no existe o es de otra persona, el sistema responde 404 (ERR\_DOC\_04); si el tipo de documento no figura en la lista de la convocatoria, 404 (ERR\_DOC\_05); si el documento por reemplazar o eliminar no existe, 404 (ERR\_DOC\_09).
+    \item A8 (paso 6): si la convocatoria ya no está abierta, el sistema rechaza la carga (409, ERR\_DOC\_07).
+    \item A9 (paso 1): en el portal web, el Postulante puede abrir un documento adjunto; el sistema lo entrega mediante una dirección temporal firmada de cinco minutos.
 \end{cuvin} \\
 \midrule
 \textbf{Postcondición} & \vspace{-\baselineskip}\begin{cuvin}
-    \item Los documentos adjuntados quedan almacenados en MinIO y vinculados a la postulación (o al borrador).
+    \item Los documentos adjuntados quedan almacenados en MinIO y vinculados a la postulación.
     \item La lista de documentos requeridos refleja cuáles fueron cargados y cuáles faltan.
 \end{cuvin} \\
 \midrule
 \textbf{Excepciones} & \vspace{-\baselineskip}\begin{cuvin}
-    \item Autenticación inválida o sesión expirada.
-    \item Permiso de cámara denegado.
-    \item Formato o tamaño de archivo no permitido.
-    \item Error al almacenar el archivo en MinIO.
-    \item Convocatoria cerrada durante la carga de documentos.
-    \item Error de conexión con el servidor.
+    \item Sesión inexistente o expirada (401) o usuario sin el rol Postulante (403, ERR\_AUTH\_07).
+    \item Permiso de cámara denegado (ver A1).
+    \item Archivo vacío, formato o tamaño no permitido (400).
+    \item Postulación enviada, convocatoria cerrada o máximo de archivos alcanzado (409).
+    \item Error al almacenar el archivo o de conexión con el servidor (500).
 \end{cuvin} \\
 \end{longtable}
 \endgroup

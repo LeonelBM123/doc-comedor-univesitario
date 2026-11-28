@@ -266,7 +266,7 @@ La solicitud de recuperación (mensaje 1) consulta al usuario por su correo (1.2
 
 \subsubsection{6.2.16. Analizar CU-16 Digitalizar y adjuntar documentos}\label{sec:cap6_analisis_cu16}
 
-En el CU-16, el Postulante adjunta los documentos de respaldo mediante \textit{DocumentoView} y \textit{DocumentoController}, que utilizan las entidades \textit{ConvocatoriaDocumento} y \textit{DocumentoAdjunto}. La Figura~\ref{fig:analisis_cu16} presenta el diagrama de análisis.
+En el CU-16, el Postulante adjunta los documentos de respaldo mediante \textit{DocumentoView} y \textit{DocumentosPostulacionController}, que consulta las entidades \textit{Postulacion}, \textit{ConvocatoriaDocumento} y \textit{DocumentoAdjunto} para mostrar los documentos requeridos con su estado. Al adjuntar, el controlador valida la postulación, la convocatoria, el tipo de documento y el archivo; guarda el archivo mediante el servicio de almacenamiento (MinIO) y registra el \textit{DocumentoAdjunto}; también permite reemplazarlo, eliminarlo y abrirlo con una dirección temporal firmada. La Figura~\ref{fig:analisis_cu16} presenta el diagrama de análisis.
 
 \begin{figure}[H]
 \caption{Análisis del CU-16 Digitalizar y adjuntar documentos}
