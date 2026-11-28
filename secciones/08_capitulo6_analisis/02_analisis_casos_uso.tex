@@ -283,7 +283,7 @@ Primero se listan los documentos requeridos por la convocatoria y los ya adjunta
 
 \subsubsection{6.2.17. Analizar CU-17 Guardar borrador de postulación}\label{sec:cap6_analisis_cu17}
 
-En el CU-17, el Postulante guarda y retoma su postulación incompleta mediante \textit{BorradorView} y \textit{BorradorController}, que trabajan con las entidades \textit{Convocatoria}, \textit{Postulacion} y \textit{RespuestaSocioeconomica}. La Figura~\ref{fig:analisis_cu17} presenta el diagrama de análisis.
+En el CU-17, el Postulante guarda y retoma su postulación incompleta mediante \textit{BorradorView} y \textit{BorradorPostulacionController}, que trabajan con las entidades \textit{Convocatoria}, \textit{Postulacion} y \textit{RespuestaSocioeconomica}. El borrador no es un objeto aparte: es la propia \textit{Postulacion} en estado borrador, creada por el CU-02; guardar reemplaza su \textit{RespuestaSocioeconomica} y registra la hora del último guardado, sin cambiar el estado, y la consulta «Mi borrador» calcula cuántos campos y documentos obligatorios faltan. La Figura~\ref{fig:analisis_cu17} presenta el diagrama de análisis.
 
 \begin{figure}[H]
 \caption{Análisis del CU-17 Guardar borrador de postulación}

@@ -1368,51 +1368,53 @@
 \endlastfoot
 \textbf{Propósito} & Permitir al Postulante guardar su postulación incompleta como borrador y retomarla posteriormente sin perder lo ya ingresado. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe cómo el Postulante guarda el avance del formulario socioeconómico y de los documentos adjuntos, sin necesidad de completar los campos obligatorios, y cómo lo retoma después para completarlo y enviarlo. Un borrador no es una postulación enviada, por lo que no se procesa con el módulo de IA ni cuenta como postulación vigente. Extiende al CU-02. Respalda el RF-12. \\
+\textbf{Descripción} & Este caso de uso describe cómo el Postulante guarda el avance del formulario socioeconómico sin necesidad de completar los campos ni los documentos obligatorios, y cómo lo retoma después para completarlo y enviarlo. El borrador es la misma postulación que el CU-02 crea en estado «borrador» al iniciar; guardar reemplaza las respuestas por lo escrito hasta ese momento, registra la hora del último guardado y no cambia el estado de la postulación. Los documentos se conservan solos al adjuntarlos (CU-16). Una postulación «devuelta» también puede guardarse mientras se corrige. Un borrador no es una postulación enviada: no se procesa con el módulo de IA, no cuenta como postulación vigente (CU-18) y no se anota en la bitácora. Al cerrarse la convocatoria, el borrador queda bloqueado. Extiende al CU-02. Respalda el RF-12. \\
 \midrule
 \textbf{Actores} & Postulante. \\
 \midrule
 \textbf{Actor Iniciador} & Postulante. \\
 \midrule
 \textbf{Precondición} & \vspace{-\baselineskip}\begin{cuvin}
-    \item El Postulante está autenticado en el sistema (CU-01).
-    \item Existe una convocatoria abierta (CU-13).
-    \item El Postulante no tiene una postulación vigente ya enviada en la misma gestión.
+    \item El Postulante está autenticado en el sistema (CU-01) con el rol Postulante.
+    \item Existe una convocatoria abierta, dentro de sus fechas (CU-13).
+    \item El Postulante abrió «Nueva postulación» (CU-02), de modo que su postulación existe en estado «borrador» (o «devuelta»).
+    \item El Postulante no tiene una postulación vigente ya enviada en la misma gestión (CU-18).
 \end{cuvin} \\
 \midrule
 \textbf{Proceso} & \textbf{Flujo principal A: guardar borrador.}
 \begin{cupasos}
-    \item Durante el llenado del formulario (CU-02), el Postulante selecciona «Guardar borrador».
-    \item El sistema verifica que la convocatoria continúe abierta.
-    \item El sistema guarda los datos ingresados hasta ese momento y las referencias a los documentos ya adjuntados, sin exigir los campos ni documentos obligatorios.
+    \item Durante el llenado del formulario (CU-02), en el paso de datos socioeconómicos o en el de documentos, el Postulante selecciona «Guardar borrador».
+    \item El sistema verifica que la convocatoria continúe abierta y que el Postulante pueda seguir postulando (CU-18).
+    \item El sistema valida el valor de los campos que contienen datos, sin exigir los obligatorios, y guarda lo escrito hasta ese momento; los campos vacíos quedan vacíos y los documentos ya adjuntados siguen vinculados a la postulación.
     \item El sistema registra la fecha y hora del último guardado.
-    \item El sistema confirma que el borrador fue guardado.
+    \item El sistema confirma «Borrador guardado» con la hora, y el Postulante sigue en el mismo paso.
 \end{cupasos} \\
  & \textbf{Flujo principal B: retomar borrador.}
 \begin{cupasos}
-    \item El Postulante accede a la opción «Mi borrador» o «Nueva postulación».
-    \item El sistema detecta el borrador y lo muestra con los datos y documentos previamente guardados.
+    \item El Postulante abre «Nueva postulación» o selecciona «Continuar» en la tarjeta «Borrador» de «Mis postulaciones», que muestra la convocatoria, la última modificación, cuántos campos y documentos obligatorios faltan y el aviso de que se conserva hasta el cierre.
+    \item El sistema muestra el formulario con los datos guardados, la hora del último guardado y los documentos adjuntados.
     \item El Postulante continúa completando el formulario y puede guardar el borrador nuevamente o enviar la postulación (CU-02).
 \end{cupasos} \\
  & \textbf{Flujos alternativos.}
 \begin{cuvin}
-    \item A1 (flujo A, paso 2): si la convocatoria ya está cerrada, el sistema no permite guardar ni editar el borrador e informa que el plazo finalizó.
-    \item A2 (flujo A, paso 3): si algún campo contiene un valor con formato inválido (por ejemplo, texto en un campo numérico), el sistema lo señala y no guarda ese valor.
-    \item A3 (flujo A, paso 3): si falla la conexión, el sistema informa que no se guardó el borrador y permite reintentar.
-    \item A4 (flujo B, paso 2): si no existe un borrador, el sistema inicia una postulación nueva.
-    \item A5 (flujo B, paso 3): al enviarse la postulación, el borrador se convierte en postulación y deja de existir como borrador.
-    \item A6 (general): al cerrar la convocatoria, el sistema descarta o bloquea los borradores no enviados (CU-13).
+    \item A1 (flujo A, paso 2): si la convocatoria ya está cerrada, el sistema no permite guardar ni editar el borrador e informa que el plazo finalizó (409, ERR\_VAL\_03); si el Postulante ya no es elegible o ya tiene una postulación vigente en la gestión, rechaza la operación con el motivo (403, ERR\_VAL\_02 o 409, ERR\_VAL\_01).
+    \item A2 (flujo A, paso 3): si algún campo contiene un valor inválido (por ejemplo, texto en un campo numérico, un número fuera de rango o una opción inexistente), el sistema señala cada campo con su motivo y no guarda nada de esa petición (400, ERR\_ENV\_05); los campos vacíos no son error.
+    \item A3 (flujo A, paso 3): si falla la conexión, el sistema informa que no se guardó el borrador y permite reintentar sin perder lo escrito.
+    \item A4 (flujo B, paso 2): si no existe un borrador, «Nueva postulación» crea una postulación nueva en blanco (CU-02) y «Mis postulaciones» no muestra la tarjeta del borrador.
+    \item A5 (flujo B, paso 3): al enviarse la postulación, el borrador pasa a «pendiente» (CU-02) y deja de mostrarse como borrador.
+    \item A6 (general): al cerrar la convocatoria (CU-13), los borradores no enviados quedan bloqueados: no se pueden guardar ni enviar y dejan de mostrarse; no se eliminan.
+    \item A7 (flujo A, paso 2): si la postulación no existe o es de otro usuario, el sistema responde 404 (ERR\_ENV\_02); si ya fue enviada o está en otro estado, rechaza el guardado (409, ERR\_ENV\_03).
 \end{cuvin} \\
 \midrule
 \textbf{Postcondición} & \vspace{-\baselineskip}\begin{cuvin}
     \item El borrador queda guardado con su fecha de último guardado y puede retomarse mientras la convocatoria esté abierta.
-    \item El borrador no se considera enviado, no se procesa con el módulo de IA y no modifica el estado de ninguna postulación.
+    \item El borrador no se considera enviado, no se procesa con el módulo de IA y no modifica el estado de la postulación ni deja fila en su historial.
 \end{cuvin} \\
 \midrule
 \textbf{Excepciones} & \vspace{-\baselineskip}\begin{cuvin}
-    \item Autenticación inválida o sesión expirada.
-    \item Convocatoria cerrada.
-    \item Datos con formato inválido.
+    \item Sesión inexistente o expirada (401) o usuario sin el rol Postulante (403, ERR\_AUTH\_07).
+    \item Convocatoria cerrada (409, ERR\_VAL\_03).
+    \item Datos con formato o rango inválido (400, ERR\_ENV\_05).
     \item Error de conexión con el servidor o la base de datos.
 \end{cuvin} \\
 \end{longtable}
