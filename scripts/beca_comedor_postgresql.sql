@@ -2,9 +2,10 @@
 -- Sistema de Postulacion y Preseleccion de la Beca Comedor (DUBSS - UAGRM)
 -- Script de creacion de la base de datos - PostgreSQL 18
 -- Generado a partir del diseno logico de la base de datos (32 tablas).
--- Las 24 tablas ya implementadas replican exactamente las migraciones Flyway del backend
--- (projects/backend/comedor-uagrm-core/src/main/resources/db/migration); las 8 restantes
--- (nota_academica, parametro_modelo, lote_reprocesamiento, beca, movimiento_beca, planilla_asistencia, asistencia, cotejo_asistencia) siguen el diseno y se crearan en sus casos de uso.
+-- Las 31 tablas implementadas replican exactamente las migraciones Flyway del backend
+-- (projects/backend/comedor-uagrm-core/src/main/resources/db/migration, hasta V20261123100000);
+-- la restante (nota_academica) sigue el diseno: el backend no la crea porque el rendimiento
+-- academico lo registra el auditor como puntaje en auditoria_expediente (CU-07).
 -- =============================================================================
 
 -- Requiere PostgreSQL 18 o superior (funcion uuidv7()).
@@ -175,6 +176,8 @@ CREATE TABLE postulacion (
     estado                    estado_postulacion NOT NULL,
     fecha_envio               timestamptz,
     numero_envios             smallint NOT NULL DEFAULT 0,
+    intentos_precalificacion  smallint NOT NULL DEFAULT 0,
+    precalificacion_revision_en timestamptz,
     creado_en                 timestamptz NOT NULL DEFAULT now(),
     actualizado_en            timestamptz NOT NULL DEFAULT now(),
     eliminado_en              timestamptz,
@@ -194,7 +197,13 @@ CREATE TABLE respuesta_socioeconomica (
     creado_en                 timestamptz NOT NULL DEFAULT now(),
     actualizado_en            timestamptz NOT NULL DEFAULT now(),
     eliminado_en              timestamptz,
-    CONSTRAINT pk_respuesta_socioeconomica PRIMARY KEY (postulacion_id)
+    CONSTRAINT pk_respuesta_socioeconomica PRIMARY KEY (postulacion_id),
+    CONSTRAINT ck_respuesta_socioeconomica_ingresos
+        CHECK (ingresos_familiares IS NULL OR ingresos_familiares >= 0),
+    CONSTRAINT ck_respuesta_socioeconomica_dependientes
+        CHECK (dependientes IS NULL OR dependientes >= 0),
+    CONSTRAINT ck_respuesta_socioeconomica_promedio
+        CHECK (promedio_academico IS NULL OR promedio_academico BETWEEN 0 AND 100)
 );
 
 CREATE TABLE nota_academica (
@@ -258,14 +267,15 @@ CREATE TABLE modelo_preseleccion (
 CREATE TABLE parametro_modelo (
     id                        bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
     modelo_id                 bigint NOT NULL REFERENCES modelo_preseleccion(id) ON DELETE RESTRICT,
-    clave                     varchar(100) NOT NULL,
-    ponderacion               numeric,
+    clave                     varchar(60) NOT NULL,
+    ponderacion               numeric(5,2) NOT NULL,
     valor                     jsonb,
     codigo_parametro_modelo   uuid NOT NULL DEFAULT uuidv7() UNIQUE,
     creado_en                 timestamptz NOT NULL DEFAULT now(),
     actualizado_en            timestamptz NOT NULL DEFAULT now(),
     eliminado_en              timestamptz,
-    CONSTRAINT pk_parametro_modelo PRIMARY KEY (id)
+    CONSTRAINT pk_parametro_modelo PRIMARY KEY (id),
+    CONSTRAINT ck_parametro_modelo_ponderacion CHECK (ponderacion BETWEEN 0 AND 100)
 );
 
 CREATE TABLE puntaje_postulacion (
@@ -289,8 +299,10 @@ CREATE TABLE lote_reprocesamiento (
     convocatoria_id           bigint NOT NULL REFERENCES convocatoria(id) ON DELETE RESTRICT,
     modelo_id                 bigint NOT NULL REFERENCES modelo_preseleccion(id) ON DELETE RESTRICT,
     solicitado_por            bigint NOT NULL REFERENCES usuario(id) ON DELETE RESTRICT,
-    estado                    varchar(20) NOT NULL DEFAULT 'PENDIENTE',
-    total_postulaciones       integer NOT NULL DEFAULT 0,
+    estado                    varchar(20) NOT NULL,
+    total_postulaciones       integer NOT NULL,
+    procesadas                integer NOT NULL DEFAULT 0,
+    fallidas                  integer NOT NULL DEFAULT 0,
     iniciado_en               timestamptz,
     terminado_en              timestamptz,
     codigo_lote_reprocesamiento uuid NOT NULL DEFAULT uuidv7() UNIQUE,
@@ -298,9 +310,10 @@ CREATE TABLE lote_reprocesamiento (
     actualizado_en            timestamptz NOT NULL DEFAULT now(),
     eliminado_en              timestamptz,
     CONSTRAINT pk_lote_reprocesamiento PRIMARY KEY (id),
-    CONSTRAINT ck_lote_reprocesamiento_1
+    CONSTRAINT ck_lote_reprocesamiento_estado
         CHECK (estado IN ('PENDIENTE', 'EN_PROCESO', 'COMPLETADO', 'FALLIDO')),
-    CONSTRAINT ck_lote_reprocesamiento_2 CHECK (total_postulaciones >= 0)
+    CONSTRAINT ck_lote_reprocesamiento_total
+        CHECK (total_postulaciones >= 0 AND procesadas >= 0 AND fallidas >= 0)
 );
 
 -- P4 - Auditoria y adjudicacion
@@ -426,7 +439,7 @@ CREATE TABLE dispositivo_fcm (
 
 CREATE TABLE beca (
     id                        bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
-    adjudicacion_id           bigint NOT NULL REFERENCES adjudicacion(id) ON DELETE RESTRICT,
+    adjudicacion_id           bigint REFERENCES adjudicacion(id) ON DELETE RESTRICT,
     postulante_id             bigint NOT NULL REFERENCES postulante(usuario_id) ON DELETE RESTRICT,
     convocatoria_id           bigint NOT NULL REFERENCES convocatoria(id) ON DELETE RESTRICT,
     estado                    estado_beca NOT NULL DEFAULT 'VIGENTE',
@@ -437,7 +450,7 @@ CREATE TABLE beca (
     actualizado_en            timestamptz NOT NULL DEFAULT now(),
     eliminado_en              timestamptz,
     CONSTRAINT pk_beca PRIMARY KEY (id),
-    CONSTRAINT ck_beca_1 CHECK (fecha_fin IS NULL OR fecha_fin >= fecha_inicio)
+    CONSTRAINT ck_beca_fechas CHECK (fecha_fin IS NULL OR fecha_fin >= fecha_inicio)
 );
 
 CREATE TABLE movimiento_beca (
@@ -447,13 +460,13 @@ CREATE TABLE movimiento_beca (
     motivo                    text NOT NULL,
     beca_reemplazante_id      bigint REFERENCES beca(id) ON DELETE RESTRICT,
     registrado_por            bigint NOT NULL REFERENCES usuario(id) ON DELETE RESTRICT,
-    fecha                     date NOT NULL DEFAULT CURRENT_DATE,
+    fecha                     date NOT NULL,
     codigo_movimiento_beca    uuid NOT NULL DEFAULT uuidv7() UNIQUE,
     creado_en                 timestamptz NOT NULL DEFAULT now(),
     actualizado_en            timestamptz NOT NULL DEFAULT now(),
     eliminado_en              timestamptz,
     CONSTRAINT pk_movimiento_beca PRIMARY KEY (id),
-    CONSTRAINT ck_movimiento_beca_1
+    CONSTRAINT ck_movimiento_beca_reemplazante
         CHECK ((tipo = 'REEMPLAZO') = (beca_reemplazante_id IS NOT NULL))
 );
 
@@ -462,6 +475,7 @@ CREATE TABLE planilla_asistencia (
     convocatoria_id           bigint NOT NULL REFERENCES convocatoria(id) ON DELETE RESTRICT,
     fecha_desde               date NOT NULL,
     fecha_hasta               date NOT NULL,
+    total_becados             integer NOT NULL,
     storage_path              varchar(500) NOT NULL,
     generada_por              bigint NOT NULL REFERENCES usuario(id) ON DELETE RESTRICT,
     generada_en               timestamptz NOT NULL DEFAULT now(),
@@ -470,7 +484,8 @@ CREATE TABLE planilla_asistencia (
     actualizado_en            timestamptz NOT NULL DEFAULT now(),
     eliminado_en              timestamptz,
     CONSTRAINT pk_planilla_asistencia PRIMARY KEY (id),
-    CONSTRAINT ck_planilla_asistencia_1 CHECK (fecha_hasta >= fecha_desde)
+    CONSTRAINT ck_planilla_asistencia_periodo CHECK (fecha_hasta >= fecha_desde),
+    CONSTRAINT ck_planilla_asistencia_total CHECK (total_becados > 0)
 );
 
 CREATE TABLE asistencia (
@@ -490,7 +505,7 @@ CREATE TABLE cotejo_asistencia (
     id                        bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
     planilla_id               bigint NOT NULL REFERENCES planilla_asistencia(id) ON DELETE RESTRICT,
     realizado_por             bigint NOT NULL REFERENCES usuario(id) ON DELETE RESTRICT,
-    fecha_cotejo              date NOT NULL DEFAULT CURRENT_DATE,
+    fecha_cotejo              date NOT NULL,
     total_registros           integer NOT NULL,
     coincidencias             integer NOT NULL,
     discrepancias             integer NOT NULL,
@@ -501,11 +516,13 @@ CREATE TABLE cotejo_asistencia (
     actualizado_en            timestamptz NOT NULL DEFAULT now(),
     eliminado_en              timestamptz,
     CONSTRAINT pk_cotejo_asistencia PRIMARY KEY (id),
-    CONSTRAINT ck_cotejo_asistencia_1 CHECK (total_registros >= 0),
-    CONSTRAINT ck_cotejo_asistencia_2 CHECK (coincidencias >= 0),
-    CONSTRAINT ck_cotejo_asistencia_3 CHECK (discrepancias >= 0),
-    CONSTRAINT ck_cotejo_asistencia_4
-        CHECK (resultado IN ('CONFORME', 'CON_DISCREPANCIAS'))
+    CONSTRAINT ck_cotejo_asistencia_cantidades
+        CHECK (total_registros >= 0 AND coincidencias >= 0 AND discrepancias >= 0
+               AND coincidencias + discrepancias = total_registros),
+    CONSTRAINT ck_cotejo_asistencia_resultado CHECK (
+        (resultado = 'CONFORME' AND discrepancias = 0)
+        OR (resultado = 'CON_DISCREPANCIAS' AND discrepancias > 0
+            AND observaciones IS NOT NULL AND btrim(observaciones) <> ''))
 );
 
 -- P6 - Reportes y trazabilidad
@@ -663,24 +680,59 @@ CREATE UNIQUE INDEX uq_dispositivo_fcm_token
 CREATE INDEX ix_bitacora_usuario_id
     ON bitacora (usuario_id);
 
+-- P3 y P5 (migraciones V20261115 a V20261120)
+CREATE UNIQUE INDEX uq_parametro_modelo_clave
+    ON parametro_modelo (modelo_id, clave)
+    WHERE (eliminado_en IS NULL);
+CREATE UNIQUE INDEX uq_lote_reprocesamiento_en_curso
+    ON lote_reprocesamiento (convocatoria_id)
+    WHERE ((estado IN ('PENDIENTE', 'EN_PROCESO')) AND (eliminado_en IS NULL));
+CREATE INDEX ix_lote_reprocesamiento_convocatoria_id
+    ON lote_reprocesamiento (convocatoria_id)
+    WHERE (eliminado_en IS NULL);
+CREATE UNIQUE INDEX uq_beca_postulante_convocatoria
+    ON beca (postulante_id, convocatoria_id)
+    WHERE (eliminado_en IS NULL);
+CREATE UNIQUE INDEX uq_beca_adjudicacion
+    ON beca (adjudicacion_id)
+    WHERE ((adjudicacion_id IS NOT NULL) AND (eliminado_en IS NULL));
+CREATE INDEX ix_beca_convocatoria_estado
+    ON beca (convocatoria_id, estado)
+    WHERE (eliminado_en IS NULL);
+CREATE UNIQUE INDEX uq_movimiento_beca_reemplazo
+    ON movimiento_beca (beca_id)
+    WHERE ((tipo = 'REEMPLAZO') AND (eliminado_en IS NULL));
+CREATE INDEX ix_movimiento_beca_beca
+    ON movimiento_beca (beca_id)
+    WHERE (eliminado_en IS NULL);
+CREATE INDEX ix_movimiento_beca_registrado_por
+    ON movimiento_beca (registrado_por)
+    WHERE (eliminado_en IS NULL);
+CREATE INDEX ix_planilla_asistencia_convocatoria
+    ON planilla_asistencia (convocatoria_id, generada_en DESC)
+    WHERE (eliminado_en IS NULL);
+CREATE INDEX ix_planilla_asistencia_generada_por
+    ON planilla_asistencia (generada_por)
+    WHERE (eliminado_en IS NULL);
+CREATE UNIQUE INDEX uq_asistencia_beca_fecha
+    ON asistencia (beca_id, fecha)
+    WHERE (eliminado_en IS NULL);
+CREATE INDEX ix_asistencia_fecha
+    ON asistencia (fecha)
+    WHERE (eliminado_en IS NULL);
+CREATE INDEX ix_asistencia_registrado_por
+    ON asistencia (registrado_por)
+    WHERE (eliminado_en IS NULL);
+CREATE INDEX ix_cotejo_asistencia_planilla
+    ON cotejo_asistencia (planilla_id, creado_en DESC)
+    WHERE (eliminado_en IS NULL);
+CREATE INDEX ix_cotejo_asistencia_realizado_por
+    ON cotejo_asistencia (realizado_por)
+    WHERE (eliminado_en IS NULL);
+
 -- Indices de las tablas pendientes (segun el diseno)
 CREATE UNIQUE INDEX uq_nota_postulacion_periodo
     ON nota_academica (postulacion_id, periodo)
-    WHERE eliminado_en IS NULL;
-CREATE UNIQUE INDEX uq_parametro_modelo_clave
-    ON parametro_modelo (modelo_id, clave)
-    WHERE eliminado_en IS NULL;
-CREATE UNIQUE INDEX uq_beca_adjudicacion
-    ON beca (adjudicacion_id)
-    WHERE eliminado_en IS NULL;
-CREATE UNIQUE INDEX uq_asistencia_beca_fecha
-    ON asistencia (beca_id, fecha)
-    WHERE eliminado_en IS NULL;
-CREATE INDEX ix_beca_convocatoria_estado
-    ON beca (convocatoria_id, estado)
-    WHERE eliminado_en IS NULL;
-CREATE INDEX ix_beca_postulante
-    ON beca (postulante_id)
     WHERE eliminado_en IS NULL;
 
 -- -----------------------------------------------------------------------------
@@ -704,7 +756,7 @@ $$;
 -- -----------------------------------------------------------------------------
 -- 7. Vista materializada de indicadores BI (CU-12), una fila por (convocatoria, mes).
 --    Se refresca por lote cada noche: REFRESH MATERIALIZED VIEW CONCURRENTLY mv_indicadores_convocatoria;
---    (igual a la migracion V20261114100000; la asistencia se agrega con el CU-10)
+--    (igual a la migracion V20261114100000; la asistencia esta en las vistas de 7b)
 -- -----------------------------------------------------------------------------
 CREATE MATERIALIZED VIEW mv_indicadores_convocatoria AS
 SELECT d.convocatoria_id,
@@ -758,6 +810,157 @@ WITH DATA;
 CREATE UNIQUE INDEX uq_mv_indicadores_convocatoria_mes ON mv_indicadores_convocatoria (convocatoria_id, mes);
 -- La consulta del dashboard filtra por gestion.
 CREATE INDEX ix_mv_indicadores_convocatoria_gestion ON mv_indicadores_convocatoria (gestion_id);
+
+-- -----------------------------------------------------------------------------
+-- 7b. Vistas materializadas del dashboard BI con asistencia y becas (CU-12, CU-10, CU-23).
+--     Igual a la migracion V20261123100000; se refrescan por lote junto con la anterior.
+-- -----------------------------------------------------------------------------
+CREATE MATERIALIZED VIEW mv_bi_asistencia_dia AS
+WITH dias AS (
+    SELECT b.convocatoria_id, a.fecha, count(*) AS asistieron
+    FROM asistencia a
+    JOIN beca b ON b.id = a.beca_id AND b.eliminado_en IS NULL
+    WHERE a.eliminado_en IS NULL
+    GROUP BY b.convocatoria_id, a.fecha
+)
+SELECT d.convocatoria_id,
+       c.gestion_id,
+       d.fecha,
+       CAST(d.asistieron AS integer) AS asistieron,
+       CAST(greatest(d.asistieron, (
+           SELECT count(*) FROM beca b
+           WHERE b.convocatoria_id = d.convocatoria_id AND b.eliminado_en IS NULL
+             AND b.fecha_inicio <= d.fecha AND (b.fecha_fin IS NULL OR b.fecha_fin >= d.fecha)
+       )) AS integer) AS esperados,
+       now() AS calculado_en
+FROM dias d
+JOIN convocatoria c ON c.id = d.convocatoria_id AND c.eliminado_en IS NULL
+WITH DATA;
+
+CREATE UNIQUE INDEX uq_mv_bi_asistencia_dia ON mv_bi_asistencia_dia (convocatoria_id, fecha);
+CREATE INDEX ix_mv_bi_asistencia_dia_gestion ON mv_bi_asistencia_dia (gestion_id);
+
+CREATE MATERIALIZED VIEW mv_bi_convocatoria AS
+SELECT c.id AS convocatoria_id,
+       c.gestion_id,
+       c.nombre,
+       c.fecha_apertura,
+       c.cupos,
+       CAST(coalesce(p.recibidas, 0) AS integer)       AS recibidas,
+       CAST(coalesce(p.precalificadas, 0) AS integer)  AS precalificadas,
+       p.puntaje_promedio,
+       CAST(coalesce(f.finalistas, 0) AS integer)      AS finalistas,
+       CAST(coalesce(a.adjudicadas, 0) AS integer)     AS adjudicadas,
+       CAST(coalesce(b.vigentes, 0) AS integer)        AS becas_vigentes,
+       CAST(coalesce(b.suspendidas, 0) AS integer)     AS becas_suspendidas,
+       CAST(coalesce(b.bajas, 0) AS integer)           AS becas_baja,
+       CAST(coalesce(r.reemplazos, 0) AS integer)      AS reemplazos,
+       CAST(coalesce(rg.en_riesgo, 0) AS integer)      AS becas_en_riesgo,
+       now()                                           AS calculado_en
+FROM convocatoria c
+LEFT JOIN (
+    SELECT po.convocatoria_id,
+           count(*) AS recibidas,
+           count(*) FILTER (WHERE pu.id IS NOT NULL) AS precalificadas,
+           round(avg(pu.puntaje_total), 2) AS puntaje_promedio
+    FROM postulacion po
+    LEFT JOIN puntaje_postulacion pu
+           ON pu.postulacion_id = po.id AND pu.vigente AND pu.eliminado_en IS NULL
+    WHERE po.fecha_envio IS NOT NULL AND po.eliminado_en IS NULL
+    GROUP BY po.convocatoria_id
+) p ON p.convocatoria_id = c.id
+LEFT JOIN (
+    SELECT po.convocatoria_id, count(*) AS finalistas
+    FROM finalista fi
+    JOIN postulacion po ON po.id = fi.postulacion_id AND po.eliminado_en IS NULL
+    WHERE fi.eliminado_en IS NULL
+    GROUP BY po.convocatoria_id
+) f ON f.convocatoria_id = c.id
+LEFT JOIN (
+    SELECT po.convocatoria_id, count(*) AS adjudicadas
+    FROM adjudicacion ad
+    JOIN postulacion po ON po.id = ad.postulacion_id AND po.eliminado_en IS NULL
+    WHERE ad.resultado = 'ADJUDICADA' AND ad.eliminado_en IS NULL
+      AND EXISTS (SELECT 1 FROM publicacion_resultado pr
+                  WHERE pr.convocatoria_id = po.convocatoria_id AND pr.eliminado_en IS NULL)
+    GROUP BY po.convocatoria_id
+) a ON a.convocatoria_id = c.id
+LEFT JOIN (
+    SELECT convocatoria_id,
+           count(*) FILTER (WHERE estado = 'VIGENTE')    AS vigentes,
+           count(*) FILTER (WHERE estado = 'SUSPENDIDA') AS suspendidas,
+           count(*) FILTER (WHERE estado = 'BAJA')       AS bajas
+    FROM beca
+    WHERE eliminado_en IS NULL
+    GROUP BY convocatoria_id
+) b ON b.convocatoria_id = c.id
+LEFT JOIN (
+    SELECT be.convocatoria_id, count(*) AS reemplazos
+    FROM movimiento_beca m
+    JOIN beca be ON be.id = m.beca_id AND be.eliminado_en IS NULL
+    WHERE m.tipo = 'REEMPLAZO' AND m.eliminado_en IS NULL
+    GROUP BY be.convocatoria_id
+) r ON r.convocatoria_id = c.id
+LEFT JOIN (
+    SELECT t.convocatoria_id, count(*) AS en_riesgo
+    FROM (
+        SELECT be.convocatoria_id, be.id,
+               (SELECT count(*) FROM mv_bi_asistencia_dia d
+                WHERE d.convocatoria_id = be.convocatoria_id AND d.fecha >= be.fecha_inicio
+                  AND (be.fecha_fin IS NULL OR d.fecha <= be.fecha_fin)) AS dias_servicio,
+               (SELECT count(*) FROM asistencia a
+                WHERE a.beca_id = be.id AND a.eliminado_en IS NULL) AS asistencias
+        FROM beca be
+        WHERE be.estado = 'VIGENTE' AND be.eliminado_en IS NULL
+    ) t
+    WHERE t.dias_servicio >= 5 AND t.asistencias < 0.6 * t.dias_servicio
+    GROUP BY t.convocatoria_id
+) rg ON rg.convocatoria_id = c.id
+WHERE c.eliminado_en IS NULL
+WITH DATA;
+
+CREATE UNIQUE INDEX uq_mv_bi_convocatoria ON mv_bi_convocatoria (convocatoria_id);
+CREATE INDEX ix_mv_bi_convocatoria_gestion ON mv_bi_convocatoria (gestion_id);
+
+CREATE MATERIALIZED VIEW mv_bi_carrera_convocatoria AS
+SELECT po.convocatoria_id,
+       c.gestion_id,
+       ca.id AS carrera_id,
+       ca.facultad,
+       ca.nombre AS carrera,
+       CAST(count(*) AS integer) AS postulaciones,
+       CAST(count(*) FILTER (WHERE ad.id IS NOT NULL AND EXISTS (
+           SELECT 1 FROM publicacion_resultado pr
+           WHERE pr.convocatoria_id = po.convocatoria_id AND pr.eliminado_en IS NULL)) AS integer) AS adjudicadas,
+       now() AS calculado_en
+FROM postulacion po
+JOIN convocatoria c ON c.id = po.convocatoria_id AND c.eliminado_en IS NULL
+JOIN postulante pt ON pt.usuario_id = po.postulante_id AND pt.eliminado_en IS NULL
+JOIN carrera ca ON ca.id = pt.carrera_id
+LEFT JOIN adjudicacion ad
+       ON ad.postulacion_id = po.id AND ad.resultado = 'ADJUDICADA' AND ad.eliminado_en IS NULL
+WHERE po.fecha_envio IS NOT NULL AND po.eliminado_en IS NULL
+GROUP BY po.convocatoria_id, c.gestion_id, ca.id, ca.facultad, ca.nombre
+WITH DATA;
+
+CREATE UNIQUE INDEX uq_mv_bi_carrera_convocatoria ON mv_bi_carrera_convocatoria (convocatoria_id, carrera_id);
+CREATE INDEX ix_mv_bi_carrera_convocatoria_gestion ON mv_bi_carrera_convocatoria (gestion_id);
+
+CREATE MATERIALIZED VIEW mv_bi_puntaje_convocatoria AS
+SELECT po.convocatoria_id,
+       c.gestion_id,
+       CAST(least(floor(pu.puntaje_total / 10), 6) AS integer) AS tramo,
+       CAST(count(*) AS integer) AS cantidad,
+       now() AS calculado_en
+FROM postulacion po
+JOIN convocatoria c ON c.id = po.convocatoria_id AND c.eliminado_en IS NULL
+JOIN puntaje_postulacion pu ON pu.postulacion_id = po.id AND pu.vigente AND pu.eliminado_en IS NULL
+WHERE po.fecha_envio IS NOT NULL AND po.eliminado_en IS NULL
+GROUP BY po.convocatoria_id, c.gestion_id, 3
+WITH DATA;
+
+CREATE UNIQUE INDEX uq_mv_bi_puntaje_convocatoria ON mv_bi_puntaje_convocatoria (convocatoria_id, tramo);
+CREATE INDEX ix_mv_bi_puntaje_convocatoria_gestion ON mv_bi_puntaje_convocatoria (gestion_id);
 
 -- -----------------------------------------------------------------------------
 -- 8. Datos iniciales del catalogo de roles

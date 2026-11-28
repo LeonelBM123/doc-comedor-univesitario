@@ -238,6 +238,8 @@ Regla: **una sola convocatoria vigente por gestión** → índice único parcial
 | estado | enum `estado_postulacion` | NN | ver §4 |
 | fecha_envio | timestamptz | NULL mientras sea borrador | |
 | numero_envios | smallint | NN, default 0 | se incrementa en cada reenvío tras *devuelta* |
+| intentos_precalificacion | smallint | NN, default 0 | rechazos del módulo IA (CU-03); se reinicia al reenviar |
+| precalificacion_revision_en | timestamptz | NULL | se marca al tercer rechazo: la postulación sigue `pendiente` y el reintento automático deja de tomarla (CU-03, A1) |
 
 - `UNIQUE (postulante_id, convocatoria_id)` → implementa CU-18 (duplicados) y la regla «una postulación por postulante y gestión». Una postulación *devuelta* **se reenvía sobre la misma fila** (no se crea otra); el detalle queda en `postulacion_historial`.
 - CU-17 (borrador): estado `borrador` (ver pregunta abierta Q1). Un borrador no se envía al módulo IA.
@@ -252,8 +254,10 @@ Regla: **una sola convocatoria vigente por gestión** → índice único parcial
 | procedencia | varchar(150) | |
 | patrimonio | varchar(255) | descripción o categoría **[por definir]** |
 | estado_vulnerabilidad | varchar(50) | categoría declarada **[catálogo por definir]** |
-| promedio_academico | numeric(5,2) | **[escala por definir]**; el rango 0–100 se valida en el servicio (la tabla aún no lleva `CHECK`, se agrega con el CU-02) |
-| datos_extra | jsonb | variables adicionales sin migrar el esquema |
+| promedio_academico | numeric(5,2) | **[escala por definir]**; `CHECK` 0–100 (nulo permitido mientras es borrador) |
+| datos_extra | jsonb | preguntas del formulario oficial de la DUBSS (FORM-DUBS-001): dependencia económica, ocupación, rango de ingresos, hijos, grupo familiar, vivienda, otro beneficio, discapacidad y comentario |
+
+`CHECK` de rango (migración V20261119): `ingresos_familiares >= 0`, `dependientes >= 0` y `promedio_academico` entre 0 y 100, todos admitiendo nulo para el borrador (CU-17).
 
 **`nota_academica`** (entidad del modelo de dominio): `id`, `postulacion_id` FK, `periodo`, `promedio`. `UNIQUE (postulacion_id, periodo)`.
 
@@ -311,7 +315,7 @@ erDiagram
 ```
 
 **`modelo_preseleccion`**: `id`, `version` (`varchar(50)`, UQ), `descripcion`, `activo` (boolean; solo uno `true` → índice único parcial), `creado_por`.
-**`parametro_modelo`** (CU-26): `id`, `modelo_id` FK, `clave`, `ponderacion` numeric, `valor` jsonb. `UNIQUE (modelo_id, clave)`. Contenido **[criterios y ponderaciones por definir con la DUBSS]**.
+**`parametro_modelo`** (CU-26): `id`, `modelo_id` FK, `clave` varchar(60), `ponderacion` numeric(5,2) NN con `CHECK` entre 0 y 100, `valor` jsonb. `UNIQUE (modelo_id, clave)`. Una fila por cada una de las diez variables del modelo; las ponderaciones de una versión suman 100 (lo valida el servicio). Valores **[por definir con la DUBSS]**; la migración V20261121 siembra la versión `v1.0` con el criterio inicial del equipo.
 
 **`puntaje_postulacion`** (CU-03) — **historial de puntajes** (RF-03, RF-21: se conserva el anterior)
 
@@ -327,7 +331,7 @@ erDiagram
 
 > **Decisión (cierra Q3):** la IA aporta hasta **70 puntos** (`puntaje_total` 0–70) y el auditor registra a mano hasta **30 puntos** de rendimiento académico en `auditoria_expediente.puntaje_academico` (CU-07). El total (máx. 100) **no se guarda**: se calcula como IA + académico de la última auditoría.
 
-**`lote_reprocesamiento`** (CU-26): `id`, `convocatoria_id` FK, `modelo_id` FK, `solicitado_por` FK→usuario, `estado` (`PENDIENTE`, `EN_PROCESO`, `COMPLETADO`, `FALLIDO`), `total_postulaciones`, `iniciado_en`, `terminado_en`. El procesamiento masivo es **en lote** (no bloquea el envío; el puntaje individual debe estar en ≤ 5 s, RNF-03).
+**`lote_reprocesamiento`** (CU-26): `id`, `convocatoria_id` FK, `modelo_id` FK, `solicitado_por` FK→usuario, `estado` (`PENDIENTE`, `EN_PROCESO`, `COMPLETADO`, `FALLIDO`), `total_postulaciones`, `procesadas` y `fallidas` (avance, default 0), `iniciado_en`, `terminado_en`. Índice único parcial `uq_lote_reprocesamiento_en_curso (convocatoria_id) WHERE estado IN ('PENDIENTE','EN_PROCESO')`: un solo reprocesamiento en curso por convocatoria. El procesamiento masivo es **en lote** (no bloquea el envío; el puntaje individual debe estar en ≤ 5 s, RNF-03).
 
 ---
 
@@ -440,15 +444,17 @@ erDiagram
 | Columna | Tipo | Restricciones | Nota |
 |---|---|---|---|
 | id | bigint | PK | |
-| adjudicacion_id | bigint | FK, UQ, NN | solo adjudicaciones con resultado `ADJUDICADA` |
+| adjudicacion_id | bigint | FK, NULL, UQ cuando existe | la del alta de un adjudicado (`ADJUDICADA`); **nula en la beca de un reemplazo**, que no tiene adjudicación propia (CU-23) |
 | postulante_id | bigint | FK, NN | desnormalizado para consultas del becado (CU-24) |
 | convocatoria_id | bigint | FK, NN | |
 | estado | enum `estado_beca` | NN | `VIGENTE`, `SUSPENDIDA`, `BAJA` |
-| fecha_inicio / fecha_fin | date | | |
+| fecha_inicio / fecha_fin | date | `CHECK fecha_fin >= fecha_inicio` | inicio: día de publicación de resultados (alta) o día del reemplazo |
 
-**`movimiento_beca`** (CU-23: baja, suspensión, reemplazo): `id`, `beca_id` FK, `tipo` (`BAJA`, `SUSPENSION`, `REACTIVACION`, `REEMPLAZO`), `motivo` text NN, `beca_reemplazante_id` FK→beca (solo en `REEMPLAZO`: la beca que ocupa el cupo liberado), `registrado_por` FK→usuario, `fecha`. El **padrón vigente** es `beca WHERE estado = 'VIGENTE'`.
+Índices: `uq_beca_postulante_convocatoria` (una beca por postulante y convocatoria), `uq_beca_adjudicacion (adjudicacion_id) WHERE adjudicacion_id IS NOT NULL` y `ix_beca_convocatoria_estado`.
 
-**`planilla_asistencia`** (CU-09): `id`, `convocatoria_id` FK, `fecha_desde`, `fecha_hasta`, `storage_path` (PDF imprimible en MinIO con espacio de firma y fotocopia de carnet), `generada_por`, `generada_en`. Se genera a partir del padrón vigente en ese momento.
+**`movimiento_beca`** (CU-23: baja, suspensión, reemplazo): `id`, `beca_id` FK, `tipo` (`BAJA`, `SUSPENSION`, `REACTIVACION`, `REEMPLAZO`), `motivo` text NN, `beca_reemplazante_id` FK→beca (solo en `REEMPLAZO`: la beca que ocupa el cupo liberado; `CHECK` que lo exige), `registrado_por` FK→usuario, `fecha`. Índice único parcial `uq_movimiento_beca_reemplazo (beca_id) WHERE tipo = 'REEMPLAZO'`: un cupo se reemplaza una sola vez. El **padrón vigente** es `beca WHERE estado = 'VIGENTE'`.
+
+**`planilla_asistencia`** (CU-09): `id`, `convocatoria_id` FK, `fecha_desde`, `fecha_hasta` (`CHECK fecha_hasta >= fecha_desde`; el máximo de 31 días lo valida el servicio), `total_becados` integer NN `CHECK > 0`, `storage_path` (PDF imprimible en MinIO con espacio de firma y fotocopia de carnet), `generada_por`, `generada_en`. Se genera a partir del padrón vigente en ese momento; puede haber varias por convocatoria y no se editan.
 
 **`asistencia`** (CU-10, CU-24)
 
@@ -463,8 +469,8 @@ erDiagram
 
 > El sistema **no** tiene biometría (CLAUDE.md §3): `asistencia` solo almacena el resultado de la verificación hecha por el comedor.
 
-**`cotejo_asistencia`** (CU-11, extiende CU-10; **pendiente de consulta**): `id`, `planilla_id` FK, `realizado_por` FK→usuario, `fecha_cotejo`, `total_registros`, `coincidencias`, `discrepancias`, `observaciones` text, `resultado` (`CONFORME`, `CON_DISCREPANCIAS`).
-Opcional `cotejo_detalle` (`cotejo_id`, `asistencia_id`, `firmado_en_planilla` boolean, `observacion`) si se requiere trazar fila por fila.
+**`cotejo_asistencia`** (CU-11, extiende CU-10): `id`, `planilla_id` FK, `realizado_por` FK→usuario, `fecha_cotejo`, `total_registros`, `coincidencias`, `discrepancias`, `observaciones` text, `resultado` (`CONFORME`, `CON_DISCREPANCIAS`). `CHECK`: cantidades no negativas y `coincidencias + discrepancias = total_registros`; `CONFORME` exige 0 discrepancias y `CON_DISCREPANCIAS` al menos una con observaciones no vacías. Puede haber varios cotejos por planilla; no se editan.
+No se implementó `cotejo_detalle`: el cotejo es manual y el Administrador declara las cantidades (no hay lectura de la planilla firmada).
 
 ---
 

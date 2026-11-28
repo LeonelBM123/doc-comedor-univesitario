@@ -306,6 +306,8 @@ convocatoria\_\allowbreak{}id & bigint & Identificador de la convocatoria & — 
 estado & estado\_\allowbreak{}postulacion & Estado de la postulación & — & No & No \\
 fecha\_\allowbreak{}envio & timestamptz & Fecha y hora del último envío (nula mientras es borrador) & — & Sí & No \\
 numero\_\allowbreak{}envios & smallint & Cantidad de envíos (aumenta con cada reenvío tras una devolución) & — & No & No \\
+intentos\_\allowbreak{}precalificacion & smallint & Rechazos del módulo de IA al precalificar (se reinicia al reenviar) & — & No & No \\
+precalificacion\_\allowbreak{}revision\_\allowbreak{}en & timestamptz & Fecha y hora en que la postulación quedó marcada para revisión tras tres rechazos (nula si no lo está) & — & Sí & No \\
 codigo\_\allowbreak{}postulacion & uuid & Identificador público (UUID v7) usado por la API y los clientes & — & No & UQ \\
 creado\_\allowbreak{}en & timestamptz & Fecha y hora de creación del registro & — & No & No \\
 actualizado\_\allowbreak{}en & timestamptz & Fecha y hora de la última actualización & — & No & No \\
@@ -495,8 +497,8 @@ eliminado\_\allowbreak{}en & timestamptz & Fecha y hora de eliminación lógica 
 \endlastfoot
 id & bigint & Identificador interno de la tabla (no se expone en la API) & — & No & PK \\
 modelo\_\allowbreak{}id & bigint & Identificador del modelo de preselección & — & No & FK \\
-clave & varchar(100) & Nombre del criterio o variable & 100 & No & No \\
-ponderacion & numeric & Ponderación del criterio (por definir con la DUBSS) & — & Sí & No \\
+clave & varchar(60) & Nombre de la variable del modelo & 60 & No & No \\
+ponderacion & numeric(5,2) & Ponderación de la variable, de 0 a 100 (por definir con la DUBSS) & — & No & No \\
 valor & jsonb & Valores o rangos adicionales del parámetro & — & Sí & No \\
 codigo\_\allowbreak{}parametro\_\allowbreak{}modelo & uuid & Identificador público (UUID v7) usado por la API y los clientes & — & No & UQ \\
 creado\_\allowbreak{}en & timestamptz & Fecha y hora de creación del registro & — & No & No \\
@@ -563,6 +565,8 @@ modelo\_\allowbreak{}id & bigint & Identificador de la versión del modelo aplic
 solicitado\_\allowbreak{}por & bigint & Identificador del administrador que solicitó el reprocesamiento & — & No & FK \\
 estado & varchar(20) & Estado del lote (PENDIENTE, EN\_\allowbreak{}PROCESO, COMPLETADO o FALLIDO) & 20 & No & No \\
 total\_\allowbreak{}postulaciones & integer & Cantidad de postulaciones del lote & — & No & No \\
+procesadas & integer & Cantidad de postulaciones ya recalculadas & — & No & No \\
+fallidas & integer & Cantidad de postulaciones que no se pudieron recalcular & — & No & No \\
 iniciado\_\allowbreak{}en & timestamptz & Fecha y hora de inicio del procesamiento & — & Sí & No \\
 terminado\_\allowbreak{}en & timestamptz & Fecha y hora de finalización del procesamiento & — & Sí & No \\
 codigo\_\allowbreak{}lote\_\allowbreak{}reprocesamiento & uuid & Identificador público (UUID v7) usado por la API y los clientes & — & No & UQ \\
@@ -849,7 +853,7 @@ eliminado\_\allowbreak{}en & timestamptz & Fecha y hora de eliminación lógica 
 \multicolumn{6}{l}{\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
 id & bigint & Identificador interno de la tabla (no se expone en la API) & — & No & PK \\
-adjudicacion\_\allowbreak{}id & bigint & Identificador de la adjudicación que origina la beca & — & No & FK, UQ \\
+adjudicacion\_\allowbreak{}id & bigint & Identificador de la adjudicación que origina la beca (nulo en la beca de un reemplazo) & — & Sí & FK, UQ \\
 postulante\_\allowbreak{}id & bigint & Identificador del postulante becado & — & No & FK \\
 convocatoria\_\allowbreak{}id & bigint & Identificador de la convocatoria & — & No & FK \\
 estado & estado\_\allowbreak{}beca & Estado de la beca (VIGENTE, SUSPENDIDA o BAJA) & — & No & No \\
@@ -918,6 +922,7 @@ id & bigint & Identificador interno de la tabla (no se expone en la API) & — &
 convocatoria\_\allowbreak{}id & bigint & Identificador de la convocatoria & — & No & FK \\
 fecha\_\allowbreak{}desde & date & Fecha inicial del periodo de la planilla & — & No & No \\
 fecha\_\allowbreak{}hasta & date & Fecha final del periodo de la planilla & — & No & No \\
+total\_\allowbreak{}becados & integer & Cantidad de becados vigentes incluidos en la planilla & — & No & No \\
 storage\_\allowbreak{}path & varchar(500) & Ruta del PDF de la planilla en MinIO & 500 & No & No \\
 generada\_\allowbreak{}por & bigint & Identificador del administrador que generó la planilla & — & No & FK \\
 generada\_\allowbreak{}en & timestamptz & Fecha y hora de generación & — & No & No \\

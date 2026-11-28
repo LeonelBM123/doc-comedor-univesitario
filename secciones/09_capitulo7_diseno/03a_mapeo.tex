@@ -289,9 +289,18 @@ bigint & bigint & bigint & estado\_\allowbreak{}postulacion & timestamptz \\
 \vspace{14pt}
 \begin{tabular}{*{5}{>{\centering\arraybackslash}p{2.85cm}}}
 \toprule
-\textbf{numero\_\allowbreak{}envios} & \textbf{codigo\_\allowbreak{}postulacion (UQ)} & \textbf{creado\_\allowbreak{}en} & \textbf{actualizado\_\allowbreak{}en} & \textbf{eliminado\_\allowbreak{}en} \\
+\textbf{numero\_\allowbreak{}envios} & \textbf{intentos\_\allowbreak{}precalificacion} & \textbf{precalificacion\_\allowbreak{}revision\_\allowbreak{}en} & \textbf{codigo\_\allowbreak{}postulacion (UQ)} & \textbf{creado\_\allowbreak{}en} \\
 \midrule
-smallint & uuid & timestamptz & timestamptz & timestamptz \\
+smallint & smallint & timestamptz & uuid & timestamptz \\
+\bottomrule
+\end{tabular}
+
+\vspace{14pt}
+\begin{tabular}{*{5}{>{\centering\arraybackslash}p{2.85cm}}}
+\toprule
+\textbf{actualizado\_\allowbreak{}en} & \textbf{eliminado\_\allowbreak{}en} &  &  &  \\
+\midrule
+timestamptz & timestamptz &  &  &  \\
 \bottomrule
 \end{tabular}
 
@@ -532,18 +541,18 @@ bigint & bigint & bigint & bigint & varchar(20) \\
 \vspace{14pt}
 \begin{tabular}{*{5}{>{\centering\arraybackslash}p{2.85cm}}}
 \toprule
-\textbf{total\_\allowbreak{}postulaciones} & \textbf{iniciado\_\allowbreak{}en} & \textbf{terminado\_\allowbreak{}en} & \textbf{codigo\_\allowbreak{}lote\_\allowbreak{}reprocesamiento (UQ)} & \textbf{creado\_\allowbreak{}en} \\
+\textbf{total\_\allowbreak{}postulaciones} & \textbf{procesadas} & \textbf{fallidas} & \textbf{iniciado\_\allowbreak{}en} & \textbf{terminado\_\allowbreak{}en} \\
 \midrule
-integer & timestamptz & timestamptz & uuid & timestamptz \\
+integer & integer & integer & timestamptz & timestamptz \\
 \bottomrule
 \end{tabular}
 
 \vspace{14pt}
 \begin{tabular}{*{5}{>{\centering\arraybackslash}p{2.85cm}}}
 \toprule
-\textbf{actualizado\_\allowbreak{}en} & \textbf{eliminado\_\allowbreak{}en} &  &  &  \\
+\textbf{codigo\_\allowbreak{}lote\_\allowbreak{}reprocesamiento (UQ)} & \textbf{creado\_\allowbreak{}en} & \textbf{actualizado\_\allowbreak{}en} & \textbf{eliminado\_\allowbreak{}en} &  \\
 \midrule
-timestamptz & timestamptz &  &  &  \\
+uuid & timestamptz & timestamptz & timestamptz &  \\
 \bottomrule
 \end{tabular}
 
@@ -865,27 +874,27 @@ timestamptz &  &  &  &  \\
 \renewcommand{\arraystretch}{1.3}
 \begin{tabular}{*{5}{>{\centering\arraybackslash}p{2.85cm}}}
 \toprule
-\textbf{id (PK)} & \textbf{convocatoria\_\allowbreak{}id (FK)} & \textbf{fecha\_\allowbreak{}desde} & \textbf{fecha\_\allowbreak{}hasta} & \textbf{storage\_\allowbreak{}path} \\
+\textbf{id (PK)} & \textbf{convocatoria\_\allowbreak{}id (FK)} & \textbf{fecha\_\allowbreak{}desde} & \textbf{fecha\_\allowbreak{}hasta} & \textbf{total\_\allowbreak{}becados} \\
 \midrule
-bigint & bigint & date & date & varchar(500) \\
+bigint & bigint & date & date & integer \\
 \bottomrule
 \end{tabular}
 
 \vspace{14pt}
 \begin{tabular}{*{5}{>{\centering\arraybackslash}p{2.85cm}}}
 \toprule
-\textbf{generada\_\allowbreak{}por (FK)} & \textbf{generada\_\allowbreak{}en} & \textbf{codigo\_\allowbreak{}planilla\_\allowbreak{}asistencia (UQ)} & \textbf{creado\_\allowbreak{}en} & \textbf{actualizado\_\allowbreak{}en} \\
+\textbf{storage\_\allowbreak{}path} & \textbf{generada\_\allowbreak{}por (FK)} & \textbf{generada\_\allowbreak{}en} & \textbf{codigo\_\allowbreak{}planilla\_\allowbreak{}asistencia (UQ)} & \textbf{creado\_\allowbreak{}en} \\
 \midrule
-bigint & timestamptz & uuid & timestamptz & timestamptz \\
+varchar(500) & bigint & timestamptz & uuid & timestamptz \\
 \bottomrule
 \end{tabular}
 
 \vspace{14pt}
 \begin{tabular}{*{5}{>{\centering\arraybackslash}p{2.85cm}}}
 \toprule
-\textbf{eliminado\_\allowbreak{}en} &  &  &  &  \\
+\textbf{actualizado\_\allowbreak{}en} & \textbf{eliminado\_\allowbreak{}en} &  &  &  \\
 \midrule
-timestamptz &  &  &  &  \\
+timestamptz & timestamptz &  &  &  \\
 \bottomrule
 \end{tabular}
 
