@@ -818,7 +818,7 @@
 \endlastfoot
 \textbf{Propósito} & Registrar digitalmente la asistencia diaria de cada becado al Comedor Universitario, una vez verificada su identidad por el personal del comedor. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe cómo el Personal del Comedor Universitario registra, desde la aplicación móvil, la asistencia diaria de un becado. El sistema no cuenta con un mecanismo biométrico propio: la verificación de identidad la realiza el comedor por sus propios medios y el sistema solo registra su resultado. Se admite un único registro por becado y por día, de modo que las peticiones duplicadas no generan registros adicionales. El CU-11 lo extiende para cotejar el registro digital contra el respaldo físico. Respalda el RF-05. \\
+\textbf{Descripción} & Este caso de uso describe cómo el Personal del Comedor Universitario registra, desde la aplicación móvil, la asistencia diaria de un becado ingresando su CI. El sistema no cuenta con un mecanismo biométrico propio: la verificación de identidad la realiza el comedor por sus propios medios y el sistema solo registra su resultado. Solo una beca vigente registra asistencia, y se admite un único registro por beca y por día, de modo que las peticiones repetidas o simultáneas no generan registros adicionales. La fecha la fija el servidor (hora de Bolivia), por lo que no puede registrarse otro día, y una asistencia no se edita ni se elimina. El registro no cambia el estado de la beca, no notifica a nadie y no se anota en la bitácora, porque ya guarda quién lo hizo y cuándo. El CU-11 lo extiende para cotejar el registro digital contra el respaldo físico. Respalda el RF-05. \\
 \midrule
 \textbf{Actores} & Personal del Comedor Universitario. \\
 \midrule
@@ -826,28 +826,30 @@
 \midrule
 \textbf{Precondición} & \vspace{-\baselineskip}\begin{cuvin}
     \item El Personal del Comedor Universitario está autenticado en la aplicación móvil (CU-01) con el rol Personal del Comedor Universitario.
-    \item Existe un padrón de becados vigentes (CU-23).
+    \item Existe un padrón de becados (CU-23).
     \item El personal del comedor verificó la identidad del becado por los medios propios del comedor.
 \end{cuvin} \\
 \midrule
 \textbf{Proceso} & \textbf{Flujo principal.}
 \begin{cupasos}
-    \item El Personal del Comedor Universitario selecciona la opción «Registrar asistencia» en la aplicación móvil.
+    \item El Personal del Comedor Universitario selecciona la opción «Registrar asistencia» en la aplicación móvil (al iniciar sesión, la aplicación lo lleva directamente a ella).
     \item El sistema muestra la fecha actual y solicita el CI del becado.
-    \item El Personal del Comedor Universitario ingresa el CI del becado.
-    \item El sistema busca la beca asociada al CI y verifica que se encuentre en estado vigente.
-    \item El sistema muestra los datos del becado: nombre, CI, carrera y estado de la beca.
-    \item El Personal del Comedor Universitario confirma el registro de la asistencia.
+    \item El Personal del Comedor Universitario ingresa el CI del becado y selecciona «Buscar».
+    \item El sistema busca la beca asociada al CI (la vigente o, si no hay, la más reciente) y obtiene su estado.
+    \item El sistema muestra los datos del becado: nombre, CI, carrera, convocatoria y estado de la beca.
+    \item El Personal del Comedor Universitario confirma con «Registrar asistencia».
     \item El sistema verifica que no exista un registro de asistencia de esa beca en la fecha actual.
-    \item El sistema registra la asistencia con la fecha, la hora de registro y el usuario que la registra.
-    \item El sistema confirma el registro y queda listo para el siguiente becado.
+    \item El sistema registra la asistencia con la fecha actual, la hora de registro y el usuario que la registra.
+    \item El sistema confirma el registro con la hora y deja la pantalla lista para el siguiente becado.
 \end{cupasos} \\
  & \textbf{Flujos alternativos.}
 \begin{cuvin}
-    \item A1 (paso 4): si el CI no corresponde a ningún becado, el sistema informa que el estudiante no figura en el padrón de becados.
-    \item A2 (paso 4): si la beca se encuentra suspendida o dada de baja, el sistema no permite el registro e informa el estado de la beca.
-    \item A3 (paso 7): si la asistencia del día ya fue registrada, el sistema no crea un nuevo registro e informa la hora del registro existente (idempotencia).
-    \item A4 (paso 9): durante una auditoría, el Administrador DUBSS puede cotejar los registros digitales contra la planilla física firmada (CU-11).
+    \item A1 (paso 4): si el CI no corresponde a ningún becado, el sistema informa que el estudiante no figura en el padrón de becados (404, ERR\_ASI\_01).
+    \item A2 (pasos 4 y 6): si la beca está suspendida o dada de baja, la aplicación muestra su estado y deshabilita el registro; si la petición llega igualmente, el sistema la rechaza (409, ERR\_ASI\_02).
+    \item A3 (paso 7): si la asistencia del día ya fue registrada, el sistema no crea un nuevo registro e informa «Asistencia ya registrada» con la hora del registro existente (idempotencia).
+    \item A4 (paso 6): si la beca deja de existir entre la búsqueda y la confirmación, el sistema responde 404 (ERR\_ASI\_03).
+    \item A5 (pasos 4 y 8): si falla la conexión o el servidor, la aplicación informa el error y permite reintentar; no se registra nada hasta que la petición tenga éxito y reintentar no duplica el registro (A3).
+    \item A6 (paso 9): durante una auditoría, el Administrador DUBSS puede cotejar los registros digitales contra la planilla física firmada (CU-11).
 \end{cuvin} \\
 \midrule
 \textbf{Postcondición} & \vspace{-\baselineskip}\begin{cuvin}
@@ -856,9 +858,11 @@
 \end{cuvin} \\
 \midrule
 \textbf{Excepciones} & \vspace{-\baselineskip}\begin{cuvin}
-    \item Autenticación inválida o sesión expirada.
-    \item Falta de permisos suficientes (el usuario no tiene el rol Personal del Comedor Universitario).
-    \item Becado inexistente o beca no vigente.
+    \item Sesión inexistente o expirada (401): la aplicación intenta renovarla y, si no puede, lleva al inicio de sesión (CU-01).
+    \item Falta de permisos suficientes: el usuario no tiene el rol Personal del Comedor Universitario (403, ERR\_AUTH\_07).
+    \item CI vacío o de más de 20 caracteres (400, ERR\_SYS\_01).
+    \item Becado inexistente (404) o beca no vigente (409).
+    \item Intento de editar o eliminar una asistencia (405).
     \item Error de conexión con el servidor o la base de datos (la asistencia no se registra y debe reintentarse).
 \end{cuvin} \\
 \end{longtable}

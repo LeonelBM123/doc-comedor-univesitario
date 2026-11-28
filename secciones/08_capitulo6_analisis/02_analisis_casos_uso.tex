@@ -164,7 +164,7 @@ Al generar una planilla para un periodo (mensaje 1), el controlador obtiene las 
 
 \subsubsection{6.2.10. Analizar CU-10 Registrar asistencia digital}\label{sec:cap6_analisis_cu10}
 
-En el CU-10, el Personal del Comedor Universitario registra la asistencia desde la aplicación móvil mediante \textit{RegistrarAsistenciaView}, que delega en \textit{AsistenciaControllerMobile}. Las entidades involucradas son \textit{Beca} y \textit{Asistencia}. La Figura~\ref{fig:analisis_cu10} presenta el diagrama de análisis.
+En el CU-10, el Personal del Comedor Universitario registra la asistencia desde la aplicación móvil mediante \textit{RegistrarAsistenciaView}, que delega en \textit{AsistenciaController} en dos pasos: buscar la beca por el CI del becado y registrar la asistencia del día. Las entidades involucradas son \textit{Postulante}, \textit{Beca} y \textit{Asistencia}; el controlador comprueba que la beca esté vigente y que no exista ya una \textit{Asistencia} de esa beca en la fecha, que fija el servidor. La Figura~\ref{fig:analisis_cu10} presenta el diagrama de análisis.
 
 \begin{figure}[H]
 \caption{Análisis del CU-10 Registrar asistencia digital}
