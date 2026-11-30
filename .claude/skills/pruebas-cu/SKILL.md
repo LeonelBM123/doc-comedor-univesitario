@@ -18,7 +18,8 @@ Argumento: uno o varios CU y opcionalmente el tipo (`caja negra`, `caja blanca` 
 ## 1. Caja negra (9.3.1)
 
 ### 1.1 Preparar el entorno (una vez por sesión)
-1. Docker Desktop encendido → en `ComedorUAGRM`: `docker compose up -d` (web `http://localhost` por nginx, API `http://localhost:8080`, perfil `dev`).
+1. Docker Desktop encendido → en `ComedorUAGRM`: `docker compose up -d` (API `http://localhost:8080`, perfil `dev`). El backend compila dentro del contenedor (~1,5 min); esperar con `curl --retry` a `/actuator/health` (401 = arriba).
+   En esta máquina el puerto 80 suele estar retenido (Docker/`wslrelay`) y el `proxy` no lo publica: usar la web del servidor de Vite, `WEB_URL=http://localhost:5173` (la web llama a la API directo y el backend acepta ese origen por CORS). Un proxy en otro puerto **no** sirve (CORS).
 2. Datos sembrados `[PRUEBA]` (`DatosPruebaEscenarios`): E01 abierta (borrador, pendiente, devuelta, calificadas), E02–E05 (cerradas en distintas etapas), E06 publicada con adjudicados **sin** beca, E07 padrón mixto con candidato de reemplazo, E08 becas vigentes con asistencias y sin planillas ni cotejos. Cuentas (clave `123123123`): `admin@dubss.com`, `directivo@dubss.com`, `postulante.finalista@prueba.local`, `personal.comedor@prueba.local`, `becado.vigente|suspendido|baja@prueba.local`, `postulante.N@prueba.local`.
 3. Las pruebas **modifican** la base. Para repetir desde cero: `docker compose down -v` y volver a levantar (pedir confirmación al usuario: borra los datos locales).
 4. Si algo del entorno falla (p. ej. MinIO, ver el hallazgo de CU-08 de Mauro en `docs/pruebas-caja-negra/README.md`), se corrige el entorno, no el código, y se anota.
@@ -31,12 +32,14 @@ Argumento: uno o varios CU y opcionalmente el tipo (`caja negra`, `caja blanca` 
 ### 1.3 Ejecutar con Playwright
 - Spec en `tests/e2e/caja-negra/cuNN.spec.ts` con el estilo de Mauro: `login()`, `cap(page, 'CUNN', 'A-inicial')`, `anotar(CU, ...)` para guardar lo observado en `docs/pruebas-caja-negra/capturas/CUNN/observado.txt`, nombres de test `CUNN-A ...`. Reutilizar `util.ts` (agregar las cuentas nuevas a `USUARIOS` si hacen falta).
 - Si el CU genera un PDF (CU-09), descargarlo y guardarlo junto a las capturas.
-- Correr: en `tests/e2e`, `npx playwright test -c playwright.cn.config.ts cuNN` (instalar navegadores con `npx playwright install chromium` si faltan). Revisar **cada captura** con Read antes de darla por buena.
+- Antes de escribir el spec, explorar la pantalla con `caja-negra/explorar.spec.ts` (no versionado): `RUTA=/x CUENTA=correo CLICK="texto del botón" WEB_URL=http://localhost:5173 npx playwright test -c playwright.cn.config.ts explorar` vuelca campos, ids y textos. Los selectores de base-ui son `button:has-text("Selecciona ...")` + `getByRole('option')`; esperar `networkidle` y unos segundos (Vite compila en la primera carga).
+- Correr: en `tests/e2e`, `WEB_URL=http://localhost:5173 npx playwright test -c playwright.cn.config.ts cuNN` (instalar navegadores con `npx playwright install chromium` si faltan). Revisar **cada captura** con Read antes de darla por buena.
 
 ### 1.4 Documentar en el software
 `docs/pruebas-caja-negra/CUNN - <nombre>.md` con la tabla de 11 campos de la sección 9.2.1 (igual que CU05.md): Nombre, Descripción, Precondición, Datos de entrada, Condición de ejecución, Captura inicial, Pasos, Resultado esperado, **Resultado obtenido (transcripción de lo observado, no lo esperado)**, Captura final, Resultado de prueba. Actualizar el `README.md` de esa carpeta con una sección «Persona B» (fecha de ejecución, tabla de resultados, hallazgos y datos que cambiaron).
 
 ### 1.5 Pasar al documento
+- **Script:** `python scripts/pruebas_cn_a_latex.py "<ruta del CUNN.md del software>"` hace todo lo de abajo (copia y numera las capturas, inserta o reemplaza el `\paragraph` del CU en orden y actualiza `tab:cn_resumen`). Revisar el resultado compilado.
 - Imágenes: copiar las capturas a `images/` como `.jpg` con el número siguiente al último (`ls images | sort -n | tail`; Mauro terminó en `246_CN_CU-22_...`). Nombre: `NNN_CN_CU-XX_<Caso>_<nombre>.jpg`.
 - En `03a_caja_negra.tex`, un `\paragraph{CU-XX. Nombre.}\label{sec:cn_cuXX}` por CU, **en orden numérico entre los de Mauro**, con una longtable por caso copiando exactamente la estructura de la de CU-05 (`\refstepcounter{table}\label{tab:cn_cuXX_a}`, `\addcontentsline`, minipage con `\fcolorbox` para cada captura, veredicto `\textcolor{green!45!black}{\textbf{CORRECTO}}` o `\textcolor{red!70!black}{\textbf{INCORRECTO}}`).
 - Agregar la fila del CU a `tab:cn_resumen` en `03_pruebas_realizadas.tex`, en orden, y recalcular el total.
@@ -52,6 +55,7 @@ Argumento: uno o varios CU y opcionalmente el tipo (`caja negra`, `caja blanca` 
 - Correr con JDK 21: `JAVA_HOME="C:/Program Files/Java/jdk-21"`, en `projects/backend/comedor-uagrm-core`: `./mvnw -q test -Dtest='<Servicio>CajaBlancaTest'`. Todos deben pasar; anotar fecha y resultado.
 
 ### 2.3 Documentar en el documento
+Escribir el bloque en un `.tex` aparte (cabecera `% ===` / `% CU-XX. ...: Servicio.metodo` / `% ===` y `\paragraph{9.3.2.0. ...}`) y correr `python scripts/pruebas_cb_insertar.py <bloque.tex>`: lo inserta en orden, renumera los `9.3.2.N` y actualiza el total de caminos de la cabecera. Modelo completo: el bloque de CU-13 (dos funciones, ciclos con nodos de decisión).
 En `03b_caja_blanca.tex`, `\paragraph{9.3.2.N. Caso de uso: <nombre> (CU-XX).}` en orden numérico (renumerar los `9.3.2.N` de Mauro que queden después). Por función, exactamente como CU-05:
 1. Párrafo con el método, sus decisiones numeradas y V(G).
 2. Figura `lstlisting` con la ruta del archivo en las dos primeras líneas y `// N` al final de cada línea (código abreviado con «...»), `\label{fig:cod_cuXX}`.
