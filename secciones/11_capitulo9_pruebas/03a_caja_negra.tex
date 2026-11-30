@@ -148,6 +148,232 @@ Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
 \addtocounter{table}{-1}
 \vspace{-0.5\baselineskip}
 
+\paragraph{CU-02. Enviar postulación a la Beca Comedor.}\label{sec:cn_cu02} 
+
+\refstepcounter{table}\label{tab:cn_cu02_a}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-02. Enviar postulación a la Beca Comedor (envío completo)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-02. Enviar postulación a la Beca Comedor (envío completo)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-02. Enviar postulación a la Beca Comedor (envío completo)} \\
+Descripción & {El postulante completa los tres pasos del asistente, adjunta los documentos obligatorios y envía la postulación.} \\
+Precondición & {Sesión del postulante nuevo; convocatoria «[CN] Convocatoria de postulación» abierta.} \\
+Datos de entrada & {Ingresos 1800; dependientes 4; promedio 72; primera opción de cada lista; carnet.png y certificado.pdf.} \\
+Condición de ejecución & {La convocatoria debe estar abierta y el postulante no debe tener otra postulación vigente en la gestión.} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/254_CN_CU-02_A_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Abrir «Nueva postulación» y pulsar «Continuar» en el paso 1.\newline 2. Completar el formulario socioeconómico y pulsar «Continuar».\newline 3. Adjuntar el carnet y el certificado de ingresos.\newline 4. Pulsar «Enviar postulación» y confirmar.} \\
+Resultado esperado & {La postulación queda «pendiente» y se muestra el comprobante con su código, convocatoria, gestión y fecha de envío.} \\
+Resultado obtenido & {Se mostró «Postulación enviada. Recibimos tu postulación. Su estado es pendiente» con el código, la convocatoria «[CN] Convocatoria de postulación», la gestión y «Enviada el 30/11/2026, 06:32».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/255_CN_CU-02_A_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu02_b}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-02. Enviar postulación a la Beca Comedor (documentos obligatorios faltantes)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-02. Enviar postulación a la Beca Comedor (documentos obligatorios faltantes)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-02. Enviar postulación a la Beca Comedor (documentos obligatorios faltantes)} \\
+Descripción & {No se envía una postulación sin los documentos obligatorios de la convocatoria.} \\
+Precondición & {Sesión del postulante nuevo; formulario socioeconómico completo.} \\
+Datos de entrada & {Ningún documento adjunto.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/256_CN_CU-02_B_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Completar los pasos 1 y 2.\newline 2. En el paso 3, pulsar «Enviar postulación» sin adjuntar documentos y confirmar.} \\
+Resultado esperado & {El sistema no envía la postulación e indica qué documentos faltan (ERR\_ENV\_04).} \\
+Resultado obtenido & {Se mostró «Falta completar documentos: Carnet de identidad, Certificado de ingresos» y la postulación siguió en el paso 3 (Adjuntos 0 de 2).} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/257_CN_CU-02_B_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu02_c}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-02. Enviar postulación a la Beca Comedor (dato obligatorio vacío)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-02. Enviar postulación a la Beca Comedor (dato obligatorio vacío)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-02. Enviar postulación a la Beca Comedor (dato obligatorio vacío)} \\
+Descripción & {El formulario socioeconómico no avanza con un campo obligatorio vacío.} \\
+Precondición & {Sesión del postulante nuevo.} \\
+Datos de entrada & {Promedio académico vacío; el resto completo.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/258_CN_CU-02_C_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Pulsar «Continuar» en el paso 1.\newline 2. Completar el paso 2 dejando vacío «Promedio académico» y pulsar «Continuar».} \\
+Resultado esperado & {El sistema no avanza al paso 3 y marca el campo vacío como obligatorio.} \\
+Resultado obtenido & {Se mostró «Revisa los campos marcados: faltan datos obligatorios o alguno no es válido» y «Este campo es obligatorio.» bajo «Promedio académico»; el asistente siguió en el paso 2.} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/259_CN_CU-02_C_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\paragraph{CU-03. Precalificar con IA.}\label{sec:cn_cu03} 
+
+\refstepcounter{table}\label{tab:cn_cu03_a}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-03. Precalificar con IA (consulta del puntaje)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-03. Precalificar con IA (consulta del puntaje)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-03. Precalificar con IA (consulta del puntaje)} \\
+Descripción & {El administrador consulta el puntaje calculado por el módulo de IA para una postulación enviada.} \\
+Precondición & {Postulación del caso A del CU-02 enviada y calificada automáticamente; sesión del Administrador DUBSS.} \\
+Datos de entrada & {Convocatoria «[CN] Convocatoria de postulación».} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/260_CN_CU-03_A_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Abrir «Lista priorizada» y elegir la convocatoria.\newline 2. Pulsar «Ver» en la primera postulación.\newline 3. Pulsar «Ver precalificación con IA».} \\
+Resultado esperado & {Se muestra el puntaje de 0 a 70 con su fecha de cálculo, la versión del modelo, la posición en la lista, el aporte de cada variable y la traza.} \\
+Resultado obtenido & {La lista mostró 2 postulaciones calificadas con 49.00. La precalificación mostró «49.0 de 70», calculado el 30/11/2026 06:32, modelo v1.0, posición 1, el aporte de las diez variables y la traza «Postulación enviada» y «Precalificación automática».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/261_CN_CU-03_A_detalle.jpg}}\vspace{2pt}\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/262_CN_CU-03_A_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu03_b}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-03. Precalificar con IA (módulo de IA no disponible)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-03. Precalificar con IA (módulo de IA no disponible)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-03. Precalificar con IA (módulo de IA no disponible)} \\
+Descripción & {Si el módulo de IA no responde, la postulación queda pendiente y el postulante no pierde su envío.} \\
+Precondición & {Contenedor del módulo de IA detenido (\texttt{docker stop comedor-uagrm-ia}); postulante nuevo.} \\
+Datos de entrada & {Postulación completa con los documentos obligatorios.} \\
+Condición de ejecución & {El módulo de IA debe estar detenido.} \\
+Captura de imagen inicial & {No aplica} \\
+Pasos & {1. Enviar una postulación completa.\newline 2. Abrir «Mis postulaciones».} \\
+Resultado esperado & {El envío se confirma y la postulación queda «pendiente».} \\
+Resultado obtenido & {Se mostró «Postulación enviada… Su estado es pendiente» y en «Mis postulaciones» la postulación figuró como «Pendiente».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/263_CN_CU-03_B_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu03_c}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-03. Precalificar con IA (reintento automático)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-03. Precalificar con IA (reintento automático)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-03. Precalificar con IA (reintento automático)} \\
+Descripción & {Al volver a estar disponible el módulo de IA, la postulación pendiente se califica sola.} \\
+Precondición & {Postulación del caso B en «pendiente»; se reanuda el contenedor (\texttt{docker start comedor-uagrm-ia}).} \\
+Datos de entrada & {Sin datos adicionales.} \\
+Condición de ejecución & {Esperar el reintento automático (cada 5 minutos).} \\
+Captura de imagen inicial & {No aplica} \\
+Pasos & {1. Reanudar el módulo de IA.\newline 2. Refrescar «Mis postulaciones» cada 30 segundos.} \\
+Resultado esperado & {Sin intervención manual, la postulación pasa a «calificada».} \\
+Resultado obtenido & {En unos dos minutos la postulación pasó de «Pendiente» a «Calificada».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/264_CN_CU-03_C_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
 \paragraph{CU-04. Consultar estado de postulación.}\label{sec:cn_cu04} 
 
 \refstepcounter{table}\label{tab:cn_cu04_a}
@@ -1159,6 +1385,308 @@ Pasos & {1. Abrir \texttt{/\allowbreak{}perfil}.\newline 2. Escribir una contras
 Resultado esperado & {Con la actual incorrecta se rechaza el cambio; con la correcta se actualiza y se avisa que las demás sesiones se cierran.} \\
 Resultado obtenido & {Con la actual incorrecta apareció «La contraseña actual es incorrecta.» bajo el campo. Con la correcta apareció «Contraseña actualizada. Cerramos tu sesión en los demás dispositivos.».} \\
 Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/214_CN_CU-15_C_final.jpg}}\vspace{2pt}\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/215_CN_CU-15_C_cambio_correcto.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\paragraph{CU-16. Digitalizar y adjuntar documentos.}\label{sec:cn_cu16} 
+
+\refstepcounter{table}\label{tab:cn_cu16_a}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-16. Digitalizar y adjuntar documentos (documento válido)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-16. Digitalizar y adjuntar documentos (documento válido)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-16. Digitalizar y adjuntar documentos (documento válido)} \\
+Descripción & {El postulante adjunta un documento con formato y tamaño permitidos.} \\
+Precondición & {Postulante nuevo en el paso 3 del asistente.} \\
+Datos de entrada & {carnet.png (9 KB) para «Carnet de identidad».} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/265_CN_CU-16_A_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Pulsar «Adjuntar» en «Carnet de identidad».\newline 2. Elegir el archivo y revisar la vista previa.\newline 3. Pulsar «Adjuntar documento».} \\
+Resultado esperado & {El documento queda adjuntado y el contador de adjuntos aumenta.} \\
+Resultado obtenido & {La tarjeta pasó a «Adjuntado» con «carnet.png 9 KB · 30/11/2026» y el contador a «Adjuntos (1 de 2)».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/266_CN_CU-16_A_vista_previa.jpg}}\vspace{2pt}\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/267_CN_CU-16_A_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu16_b}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-16. Digitalizar y adjuntar documentos (formato no permitido)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-16. Digitalizar y adjuntar documentos (formato no permitido)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-16. Digitalizar y adjuntar documentos (formato no permitido)} \\
+Descripción & {No se adjunta un archivo de un formato distinto de PDF, JPG o PNG.} \\
+Precondición & {Postulante nuevo en el paso 3.} \\
+Datos de entrada & {notas.txt.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/268_CN_CU-16_B_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Pulsar «Adjuntar» en «Carnet de identidad».\newline 2. Elegir notas.txt y pulsar «Adjuntar documento».} \\
+Resultado esperado & {El sistema rechaza el archivo e informa los formatos permitidos (ERR\_DOC\_03); no se adjunta nada.} \\
+Resultado obtenido & {Se mostró «Formato no permitido. Se aceptan: PDF, JPG o PNG» y el contador siguió en «Adjuntos (0 de 2)».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/269_CN_CU-16_B_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu16_c}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-16. Digitalizar y adjuntar documentos (tamaño excedido)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-16. Digitalizar y adjuntar documentos (tamaño excedido)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-16. Digitalizar y adjuntar documentos (tamaño excedido)} \\
+Descripción & {No se adjunta un archivo que supera el tamaño máximo de 5 MB.} \\
+Precondición & {Postulante nuevo en el paso 3.} \\
+Datos de entrada & {certificado-grande.png de 6 MB.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/270_CN_CU-16_C_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Pulsar «Adjuntar» en «Certificado de ingresos».\newline 2. Elegir el archivo de 6 MB y pulsar «Adjuntar documento».} \\
+Resultado esperado & {El sistema rechaza el archivo por su tamaño (ERR\_DOC\_02); no se adjunta nada.} \\
+Resultado obtenido & {Se mostró «El archivo supera el tamaño máximo de 5 MB» y el contador siguió en «Adjuntos (0 de 2)».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/271_CN_CU-16_C_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\paragraph{CU-17. Guardar borrador de postulación.}\label{sec:cn_cu17} 
+
+\refstepcounter{table}\label{tab:cn_cu17_a}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-17. Guardar borrador de postulación (guardar datos parciales)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-17. Guardar borrador de postulación (guardar datos parciales)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-17. Guardar borrador de postulación (guardar datos parciales)} \\
+Descripción & {El postulante guarda el formulario incompleto como borrador.} \\
+Precondición & {Postulante nuevo en el paso 2.} \\
+Datos de entrada & {Ingresos 1800 y dependientes 4; el resto vacío.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/272_CN_CU-17_A_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Completar solo ingresos y dependientes.\newline 2. Pulsar «Guardar borrador».} \\
+Resultado esperado & {El borrador se guarda sin exigir los campos obligatorios y se muestra la hora del guardado.} \\
+Resultado obtenido & {Se mostró «Borrador guardado · 06:34».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/273_CN_CU-17_A_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu17_b}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-17. Guardar borrador de postulación (valor fuera de rango)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-17. Guardar borrador de postulación (valor fuera de rango)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-17. Guardar borrador de postulación (valor fuera de rango)} \\
+Descripción & {No se guarda un borrador con un valor inválido.} \\
+Precondición & {Postulante nuevo en el paso 2.} \\
+Datos de entrada & {Ingresos 1800 y promedio académico 105.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/274_CN_CU-17_B_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Escribir un promedio de 105.\newline 2. Pulsar «Guardar borrador».} \\
+Resultado esperado & {El sistema no guarda e indica el campo inválido (ERR\_ENV\_05).} \\
+Resultado obtenido & {Se mostró «No se guardó el borrador. Corrige estos datos: promedio académico: El promedio debe estar entre 0 y 100, con hasta 2 decimales.».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/275_CN_CU-17_B_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu17_c}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-17. Guardar borrador de postulación (retomar desde Mis postulaciones)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-17. Guardar borrador de postulación (retomar desde Mis postulaciones)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-17. Guardar borrador de postulación (retomar desde Mis postulaciones)} \\
+Descripción & {El borrador aparece en «Mis postulaciones» y se retoma con sus datos.} \\
+Precondición & {Postulante nuevo con un borrador guardado (ingresos 2300, dependientes 3).} \\
+Datos de entrada & {Sin datos adicionales.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/276_CN_CU-17_C_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Abrir «Mis postulaciones» y revisar la tarjeta del borrador.\newline 2. Pulsar «Continuar» y avanzar al paso 2.} \\
+Resultado esperado & {La tarjeta muestra la última modificación y lo que falta; al continuar, el formulario conserva los datos guardados.} \\
+Resultado obtenido & {La tarjeta mostró «Última modificación: 30/11/2026, 06:35», «Faltan 11 campos y 2 documentos» y el aviso de conservación hasta el 15/12/2026; el paso 2 conservó ingresos 2300 y dependientes 3.} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/277_CN_CU-17_C_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\paragraph{CU-18. Validar elegibilidad y duplicados.}\label{sec:cn_cu18} 
+
+\refstepcounter{table}\label{tab:cn_cu18_a}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-18. Validar elegibilidad y duplicados (postulación duplicada)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-18. Validar elegibilidad y duplicados (postulación duplicada)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-18. Validar elegibilidad y duplicados (postulación duplicada)} \\
+Descripción & {Un postulante con una postulación enviada en la gestión no puede iniciar otra.} \\
+Precondición & {Postulante nuevo que ya envió una postulación a «[CN] Convocatoria de postulación».} \\
+Datos de entrada & {Sin datos adicionales.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/278_CN_CU-18_A_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Enviar una postulación completa.\newline 2. Volver a abrir «Nueva postulación».} \\
+Resultado esperado & {El sistema rechaza la nueva postulación (409, ERR\_VAL\_01) e informa la postulación vigente.} \\
+Resultado obtenido & {Se mostró «Ya tienes una postulación vigente en la gestión [CN] Gestión de pruebas de postulación (calificada enviada el 30/11/2026). Solo se permite una por gestión» con el botón «Ir a mis postulaciones».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/279_CN_CU-18_A_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu18_b}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-18. Validar elegibilidad y duplicados (borrador no es duplicado)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-18. Validar elegibilidad y duplicados (borrador no es duplicado)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-18. Validar elegibilidad y duplicados (borrador no es duplicado)} \\
+Descripción & {Un borrador guardado no cuenta como postulación vigente.} \\
+Precondición & {Postulante nuevo con un borrador guardado.} \\
+Datos de entrada & {Sin datos adicionales.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/280_CN_CU-18_B_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Guardar un borrador.\newline 2. Ir a «Mis postulaciones» y volver a «Nueva postulación».} \\
+Resultado esperado & {El sistema permite continuar con la misma postulación sin rechazarla.} \\
+Resultado obtenido & {Se abrió el «Paso 1 de 3 · Datos del postulante» de la convocatoria, sin ningún rechazo.} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/281_CN_CU-18_B_final.jpg}}\vspace{2pt}\end{minipage}} \\
 Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
 \end{longtable}
 \endgroup
