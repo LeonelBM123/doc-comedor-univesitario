@@ -149,7 +149,7 @@ eliminado\_\allowbreak{}en & timestamptz & Fecha y hora de eliminación lógica 
 \endlastfoot
 usuario\_\allowbreak{}id & bigint & Identificador del usuario (clave primaria y foránea) & — & No & PK, FK \\
 carrera\_\allowbreak{}id & bigint & Identificador de la carrera que cursa & — & No & FK \\
-registro\_\allowbreak{}universitario & varchar(20) & Registro universitario del estudiante (formato por definir con la DUBSS) & 20 & No & UQ \\
+registro\_\allowbreak{}universitario & varchar(20) & Registro universitario del estudiante (9 dígitos, sin empezar por 0) & 20 & No & UQ \\
 telefono & varchar(20) & Teléfono de contacto & 20 & No & No \\
 codigo\_\allowbreak{}postulante & uuid & Identificador público (UUID v7) usado por la API y los clientes & — & No & UQ \\
 creado\_\allowbreak{}en & timestamptz & Fecha y hora de creación del registro & — & No & No \\
@@ -178,7 +178,7 @@ eliminado\_\allowbreak{}en & timestamptz & Fecha y hora de eliminación lógica 
 \multicolumn{6}{l}{\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
 id & bigint & Identificador interno de la tabla (no se expone en la API) & — & No & PK \\
-etiqueta & varchar(20) & Identificación de la gestión, p. ej. 2026-II (formato por definir con la DUBSS) & 20 & No & UQ \\
+etiqueta & varchar(20) & Identificación de la gestión, p. ej. 2026-II (formato propuesto, sujeto a validación de la DUBSS) & 20 & No & UQ \\
 fecha\_\allowbreak{}inicio & date & Fecha de inicio de la gestión & — & No & No \\
 fecha\_\allowbreak{}fin & date & Fecha de finalización de la gestión & — & No & No \\
 codigo\_\allowbreak{}gestion\_\allowbreak{}academica & uuid & Identificador público (UUID v7) usado por la API y los clientes & — & No & UQ \\
@@ -212,8 +212,8 @@ gestion\_\allowbreak{}id & bigint & Identificador de la gestión académica & �
 nombre & varchar(150) & Nombre de la convocatoria & 150 & No & No \\
 fecha\_\allowbreak{}apertura & timestamptz & Fecha y hora de apertura de la convocatoria & — & No & No \\
 fecha\_\allowbreak{}cierre & timestamptz & Fecha y hora de cierre de la convocatoria & — & No & No \\
-cupos & integer & Número de becas disponibles (por definir con la DUBSS) & — & Sí & No \\
-puntaje\_\allowbreak{}minimo & numeric(5,2) & Puntaje mínimo requerido para adjudicar (por definir con la DUBSS) & 5,2 & Sí & No \\
+cupos & integer & Número de becas disponibles (lo define la DUBSS en cada convocatoria) & — & Sí & No \\
+puntaje\_\allowbreak{}minimo & numeric(5,2) & Puntaje mínimo requerido para adjudicar (lo define la DUBSS en cada convocatoria) & 5,2 & Sí & No \\
 estado & estado\_\allowbreak{}convocatoria & Estado de la convocatoria (BORRADOR, ABIERTA o CERRADA) & — & No & No \\
 creado\_\allowbreak{}por & bigint & Identificador del administrador que registró la convocatoria & — & No & FK \\
 codigo\_\allowbreak{}convocatoria & uuid & Identificador público (UUID v7) usado por la API y los clientes & — & No & UQ \\
@@ -243,7 +243,7 @@ eliminado\_\allowbreak{}en & timestamptz & Fecha y hora de eliminación lógica 
 \multicolumn{6}{l}{\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
 id & bigint & Identificador interno de la tabla (no se expone en la API) & — & No & PK \\
-nombre & varchar(100) & Nombre del tipo de documento (por definir con la DUBSS) & 100 & No & No \\
+nombre & varchar(100) & Nombre del tipo de documento (catálogo configurable por la DUBSS) & 100 & No & No \\
 descripcion & varchar(255) & Descripción del tipo de documento & 255 & Sí & No \\
 codigo\_\allowbreak{}tipo\_\allowbreak{}documento & uuid & Identificador público (UUID v7) usado por la API y los clientes & — & No & UQ \\
 creado\_\allowbreak{}en & timestamptz & Fecha y hora de creación del registro & — & No & No \\
@@ -338,8 +338,8 @@ postulacion\_\allowbreak{}id & bigint & Identificador de la postulación (clave 
 ingresos\_\allowbreak{}familiares & numeric(12,2) & Ingresos familiares declarados & 12,2 & Sí & No \\
 dependientes & smallint & Número de dependientes del grupo familiar & — & Sí & No \\
 procedencia & varchar(150) & Lugar de procedencia del postulante & 150 & Sí & No \\
-patrimonio & varchar(255) & Descripción o categoría del patrimonio (por definir con la DUBSS) & 255 & Sí & No \\
-estado\_\allowbreak{}vulnerabilidad & varchar(50) & Estado de vulnerabilidad declarado (catálogo por definir con la DUBSS) & 50 & Sí & No \\
+patrimonio & varchar(255) & Categoría del patrimonio (catálogo propuesto, sujeto a validación de la DUBSS) & 255 & Sí & No \\
+estado\_\allowbreak{}vulnerabilidad & varchar(50) & Estado de vulnerabilidad declarado (catálogo propuesto, sujeto a validación de la DUBSS) & 50 & Sí & No \\
 promedio\_\allowbreak{}academico & numeric(5,2) & Promedio académico declarado & 5,2 & Sí & No \\
 datos\_\allowbreak{}extra & jsonb & Variables adicionales del formulario & — & Sí & No \\
 codigo\_\allowbreak{}respuesta\_\allowbreak{}socioeconomica & uuid & Identificador público (UUID v7) usado por la API y los clientes & — & No & UQ \\
@@ -498,7 +498,7 @@ eliminado\_\allowbreak{}en & timestamptz & Fecha y hora de eliminación lógica 
 id & bigint & Identificador interno de la tabla (no se expone en la API) & — & No & PK \\
 modelo\_\allowbreak{}id & bigint & Identificador del modelo de preselección & — & No & FK \\
 clave & varchar(60) & Nombre de la variable del modelo & 60 & No & No \\
-ponderacion & numeric(5,2) & Ponderación de la variable, de 0 a 100 (por definir con la DUBSS) & — & No & No \\
+ponderacion & numeric(5,2) & Ponderación de la variable, de 0 a 100 (la ajusta la DUBSS en cada versión del modelo) & — & No & No \\
 valor & jsonb & Valores o rangos adicionales del parámetro & — & Sí & No \\
 codigo\_\allowbreak{}parametro\_\allowbreak{}modelo & uuid & Identificador público (UUID v7) usado por la API y los clientes & — & No & UQ \\
 creado\_\allowbreak{}en & timestamptz & Fecha y hora de creación del registro & — & No & No \\
@@ -599,7 +599,7 @@ id & bigint & Identificador interno de la tabla (no se expone en la API) & — &
 postulacion\_\allowbreak{}id & bigint & Identificador de la postulación & — & No & FK, UQ \\
 posicion & integer & Posición en la lista priorizada al ser seleccionada & — & No & No \\
 notificado\_\allowbreak{}en & timestamptz & Fecha y hora de la notificación al finalista & — & Sí & No \\
-plazo\_\allowbreak{}entrega & date & Plazo de entrega de la documentación física (por definir con la DUBSS) & — & Sí & No \\
+plazo\_\allowbreak{}entrega & date & Plazo de entrega de la documentación física (lo fija la DUBSS al notificar a los finalistas) & — & Sí & No \\
 documentacion\_\allowbreak{}recibida\_\allowbreak{}en & timestamptz & Fecha y hora de recepción de la documentación física & — & Sí & No \\
 codigo\_\allowbreak{}finalista & uuid & Identificador público (UUID v7) usado por la API y los clientes & — & No & UQ \\
 creado\_\allowbreak{}en & timestamptz & Fecha y hora de creación del registro & — & No & No \\

@@ -89,7 +89,7 @@
     \item A3 (flujo B, paso 3): si el correo no existe o la contraseña es incorrecta, el sistema responde 401 con el mismo mensaje de error en ambos casos (sin revelar cuál dato falló) y permite reintentar.
     \item A4 (flujo B, paso 4): si la cuenta está desactivada, el sistema responde 403, niega el acceso, indica que debe comunicarse con la DUBSS y no abre sesión.
     \item A5 (flujo B, paso 2): si el usuario selecciona «¿Olvidó su contraseña?», se ejecuta el CU-15.
-    \item A6 (flujo B, paso 3): tras varios intentos fallidos consecutivos, el sistema bloquea temporalmente el acceso de esa cuenta y lo niega aunque la contraseña sea correcta. El sistema bloquea a los 5 intentos, por 5 minutos la primera vez y por un lapso mayor si el usuario continúa fallando (hoy: 5 minutos, 15 minutos, 1 hora y 24 horas); la escala exacta está por definir con la DUBSS. Un inicio de sesión correcto reinicia el contador.
+    \item A6 (flujo B, paso 3): tras varios intentos fallidos consecutivos, el sistema bloquea temporalmente el acceso de esa cuenta y lo niega aunque la contraseña sea correcta. El sistema bloquea a los 5 intentos, por 5 minutos la primera vez y por un lapso mayor si el usuario continúa fallando (5 minutos, 15 minutos, 1 hora y 24 horas); esta escala es una propuesta del equipo, sujeta a validación de la DUBSS. Un inicio de sesión correcto reinicia el contador.
     \item A7 (flujo A, paso 4): si la petición de registro llega repetida (doble envío o reintento), el sistema la procesa de forma idempotente y no crea dos cuentas.
     \item A8 (flujo B, pasos 5 y 6): si el token de acceso venció, el sistema lo renueva automáticamente con el token de renovación del dispositivo, que se reemplaza por uno nuevo en cada uso; si la sesión ya no es válida (expiró o fue revocada), el sistema redirige al usuario a la pantalla de inicio de sesión.
     \item A9 (cualquier paso): si falla la conexión con el servidor o con un servicio del que depende, el sistema informa el error con un mensaje claro, no crea ni modifica datos y permite reintentar.
@@ -259,7 +259,7 @@
 \end{cupasos} \\
  & \textbf{Flujos alternativos.}
 \begin{cuvin}
-    \item A1 (paso 4): si los datos están incompletos o son incoherentes (por ejemplo, un promedio fuera de 0 a 100), el módulo de IA no calcula el puntaje; el sistema registra el motivo y la postulación sigue en «pendiente». Tras tres rechazos queda marcada para revisión y el reintento automático deja de tomarla; reenviar la postulación reinicia la cuenta. El tratamiento de estas postulaciones está por definir con la DUBSS.
+    \item A1 (paso 4): si los datos están incompletos o son incoherentes (por ejemplo, un promedio fuera de 0 a 100), el módulo de IA no calcula el puntaje; el sistema registra el motivo y la postulación sigue en «pendiente». Tras tres rechazos queda marcada para revisión y el reintento automático deja de tomarla; reenviar la postulación reinicia la cuenta. El tratamiento posterior de estas postulaciones queda a cargo del Administrador DUBSS, según el procedimiento que establezca la institución.
     \item A2 (paso 3): si el módulo de IA no está disponible o excede el tiempo de espera de cinco segundos, el sistema registra el fallo, mantiene la postulación en «pendiente» y reintenta automáticamente cada cinco minutos, de las más antiguas a las más recientes.
     \item A3 (paso 2): si la solicitud proviene del reprocesamiento (CU-26), el sistema calcula el puntaje con la versión pedida; el nuevo pasa a ser el vigente, el anterior queda en el historial y la postulación sigue «calificada».
     \item A4 (paso 3): si se recibe una solicitud repetida para una postulación que ya está «calificada», el sistema no genera un segundo puntaje (idempotencia).
@@ -339,7 +339,7 @@
 \begin{cuvin}
     \item A1 (paso 2): si el Postulante no tiene postulaciones, el sistema muestra un mensaje informativo e invita a postular si existe una convocatoria abierta.
     \item A2 (paso 2): si el Postulante tiene postulaciones de varias gestiones, el sistema permite filtrarlas por gestión académica.
-    \item A3 (paso 4): si la postulación está «devuelta», el sistema muestra las observaciones registradas por el Administrador (el motivo del historial de la devolución, CU-19) y ofrece la opción de corregir y reenviar (CU-02); el plazo para corregir está por definir con la DUBSS.
+    \item A3 (paso 4): si la postulación está «devuelta», el sistema muestra las observaciones registradas por el Administrador (el motivo del historial de la devolución, CU-19) y ofrece la opción de corregir y reenviar (CU-02); el sistema no impone un plazo propio para corregir; el plazo lo establece y comunica la DUBSS.
     \item A4 (paso 4): si la postulación está «archivada» o «no adjudicada» por rechazo, el sistema muestra el motivo registrado (CU-20); si fue «no adjudicada» por decisión final (CU-05), no se muestra motivo.
     \item A5 (paso 4): si el Postulante es finalista, el sistema muestra el plazo de entrega, los documentos físicos que debe presentar y si la documentación ya fue recibida (CU-21); si los resultados fueron publicados y hay decisión, muestra su resultado y el acceso a los resultados de la convocatoria (CU-22).
     \item A6 (paso 1): si el Postulante accede desde un aviso (push o bandeja), el sistema abre directamente el detalle de la postulación afectada.
@@ -401,7 +401,7 @@
     \item El Administrador DUBSS está autenticado en el sistema (CU-01) con el rol Administrador DUBSS.
     \item La convocatoria de la gestión académica vigente se encuentra cerrada a la recepción de postulaciones (CU-13).
     \item Existen postulaciones en estado «calificada», con puntaje de vulnerabilidad vigente (CU-03).
-    \item La convocatoria tiene registrados el número de cupos y el puntaje mínimo requerido (valores por definir con la DUBSS) y, opcionalmente, la cantidad de finalistas, que solo ve el Administrador DUBSS (CU-13).
+    \item La convocatoria tiene registrados el número de cupos y el puntaje mínimo requerido (parámetros que la DUBSS define en cada convocatoria) y, opcionalmente, la cantidad de finalistas, que solo ve el Administrador DUBSS (CU-13).
 \end{cuvin} \\
 \midrule
 \textbf{Proceso} & \textbf{Flujo principal.}
@@ -582,7 +582,7 @@
 \end{cupasos} \\
  & \textbf{Flujos alternativos.}
 \begin{cuvin}
-    \item A1 (paso 3): si el finalista no entrega la documentación física dentro del plazo (por definir con la DUBSS), el Administrador DUBSS puede archivar la postulación (CU-20).
+    \item A1 (paso 3): si el finalista no entrega la documentación física dentro del plazo que fijó la DUBSS al notificarlo (CU-21), el Administrador DUBSS puede archivar la postulación (CU-20).
     \item A2 (paso 5): si el expediente presenta defectos subsanables, el Administrador DUBSS puede devolver la postulación para su corrección (CU-19).
     \item A3 (paso 5): si la documentación no es válida o la postulación no procede, el Administrador DUBSS puede archivarla o rechazarla (CU-20).
     \item A4 (paso 2): si un documento digital no puede recuperarse del almacenamiento de archivos, el sistema informa el error y permite reintentar la descarga.
@@ -642,7 +642,7 @@
 \endlastfoot
 \textbf{Propósito} & Generar el acta oficial que deja constancia de los resultados de la adjudicación de la Beca Comedor de una convocatoria. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS genera, una vez publicados los resultados de una convocatoria (CU-22), el acta de adjudicación en formato PDF con la lista de beneficiarios adjudicados y su puntaje final. Antes de generarla puede ver una vista previa con el número «borrador». El acta se almacena en MinIO, se registra con un número único automático, es definitiva (una sola por convocatoria, no se regenera ni se elimina) y puede consultarse y descargarse después mediante una dirección temporal firmada. El formato y el contenido oficial del acta están por definir con la DUBSS. Extiende el CU-05. Respalda el RF-04. \\
+\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS genera, una vez publicados los resultados de una convocatoria (CU-22), el acta de adjudicación en formato PDF con la lista de beneficiarios adjudicados y su puntaje final. Antes de generarla puede ver una vista previa con el número «borrador». El acta se almacena en MinIO, se registra con un número único automático, es definitiva (una sola por convocatoria, no se regenera ni se elimina) y puede consultarse y descargarse después mediante una dirección temporal firmada. El formato del acta es una propuesta del equipo, sujeta a validación de la DUBSS. Extiende el CU-05. Respalda el RF-04. \\
 \midrule
 \textbf{Actores} & Administrador DUBSS. \\
 \midrule
@@ -726,7 +726,7 @@
 \endlastfoot
 \textbf{Propósito} & Generar planillas de asistencia imprimibles, a partir del padrón de becados vigente, que sirvan como respaldo físico del uso del beneficio ante las auditorías. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS genera, para un periodo de hasta 31 días dentro de la gestión académica, la planilla de asistencia de los becados vigentes de una convocatoria con resultados publicados, y cómo consulta y descarga las planillas ya generadas. La planilla se genera como un PDF apaisado, listo para su impresión, con los apellidos y nombres, el CI y la carrera de cada becado, un recuadro para la fotocopia del carnet y una columna de firma por cada día del periodo, tal como lo exigen las auditorías. Antes de generarla puede verse una vista previa marcada «BORRADOR», que no se guarda. La planilla refleja el padrón tal como estaba al generarla; se pueden generar varias por convocatoria y ninguna se edita ni se elimina. Se almacena en MinIO, se registra con su periodo, la cantidad de becados, el responsable y la fecha, y queda en la bitácora junto con cada descarga; queda disponible para el cotejo con el registro digital (CU-11). El formato definitivo (encabezado, rótulos, días hábiles y límite de días) está por definir con la DUBSS. Respalda el RF-05. \\
+\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS genera, para un periodo de hasta 31 días dentro de la gestión académica, la planilla de asistencia de los becados vigentes de una convocatoria con resultados publicados, y cómo consulta y descarga las planillas ya generadas. La planilla se genera como un PDF apaisado, listo para su impresión, con los apellidos y nombres, el CI y la carrera de cada becado, un recuadro para la fotocopia del carnet y una columna de firma por cada día del periodo, tal como lo exigen las auditorías. Antes de generarla puede verse una vista previa marcada «BORRADOR», que no se guarda. La planilla refleja el padrón tal como estaba al generarla; se pueden generar varias por convocatoria y ninguna se edita ni se elimina. Se almacena en MinIO, se registra con su periodo, la cantidad de becados, el responsable y la fecha, y queda en la bitácora junto con cada descarga; queda disponible para el cotejo con el registro digital (CU-11). El formato de la planilla (encabezado, rótulos y un periodo de hasta 31 días) es una propuesta del equipo, sujeta a validación de la DUBSS. Respalda el RF-05. \\
 \midrule
 \textbf{Actores} & Administrador DUBSS. \\
 \midrule
@@ -1056,7 +1056,7 @@
 \endlastfoot
 \textbf{Propósito} & Permitir al Administrador DUBSS crear, editar, abrir, cerrar y eliminar las convocatorias de la Beca Comedor, y mantener las gestiones académicas a las que pertenecen, para controlar el periodo en que se reciben postulaciones. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS gestiona, desde la aplicación web, las convocatorias y las gestiones académicas. Cada convocatoria tiene una gestión académica, una fecha de apertura (rige desde las 00:00) y una de cierre (rige hasta las 23:59, hora de Bolivia), el número de cupos y el puntaje mínimo (por definir con la DUBSS), la cantidad de finalistas que usa el CU-05 (visible solo para el Administrador DUBSS) y la lista de documentos requeridos, con al menos uno obligatorio. Una convocatoria nace en estado «borrador», pasa a «abierta» y luego a «cerrada», sin vuelta atrás; el estado «publicada» lo asigna el CU-22. Solo puede haber una convocatoria abierta por gestión académica, y solo se reciben postulaciones (CU-02) mientras está abierta. El sistema cierra automáticamente las convocatorias cuya fecha de cierre venció. Cada operación queda registrada en la bitácora (CU-25). Respalda el RF-08. \\
+\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS gestiona, desde la aplicación web, las convocatorias y las gestiones académicas. Cada convocatoria tiene una gestión académica, una fecha de apertura (rige desde las 00:00) y una de cierre (rige hasta las 23:59, hora de Bolivia), el número de cupos y el puntaje mínimo (que la DUBSS define en cada convocatoria), la cantidad de finalistas que usa el CU-05 (visible solo para el Administrador DUBSS) y la lista de documentos requeridos, con al menos uno obligatorio. Una convocatoria nace en estado «borrador», pasa a «abierta» y luego a «cerrada», sin vuelta atrás; el estado «publicada» lo asigna el CU-22. Solo puede haber una convocatoria abierta por gestión académica, y solo se reciben postulaciones (CU-02) mientras está abierta. El sistema cierra automáticamente las convocatorias cuya fecha de cierre venció. Cada operación queda registrada en la bitácora (CU-25). Respalda el RF-08. \\
 \midrule
 \textbf{Actores} & Administrador DUBSS. \\
 \midrule
@@ -1085,7 +1085,7 @@
     \item A3 (paso 3): al abrir una convocatoria en «borrador», el sistema pide confirmación, la pasa a «abierta» y habilita el envío de postulaciones. Si ya hay otra convocatoria abierta en la misma gestión académica, no la abre (409, ERR\_CV\_07).
     \item A4 (paso 3): al cerrar una convocatoria «abierta», el sistema pide confirmación y la pasa a «cerrada»; desde ese momento no acepta nuevas postulaciones y los borradores no enviados quedan bloqueados (CU-17).
     \item A5: cuando vence la fecha de cierre de una convocatoria abierta, el sistema la cierra automáticamente (comprueba cada cinco minutos), con los mismos efectos que A4, y lo registra en la bitácora como acción del sistema.
-    \item A6 (paso 4): si la convocatoria ya recibió postulaciones, el sistema no permite cambiar su fecha de apertura ni sus documentos requeridos (409, ERR\_CV\_09); la gestión académica solo puede cambiarse mientras la convocatoria está en «borrador». El alcance definitivo de esta restricción está por definir con la DUBSS.
+    \item A6 (paso 4): si la convocatoria ya recibió postulaciones, el sistema no permite cambiar su fecha de apertura ni sus documentos requeridos (409, ERR\_CV\_09); la gestión académica solo puede cambiarse mientras la convocatoria está en «borrador». Estas restricciones son una propuesta del equipo para proteger las postulaciones ya recibidas, sujeta a validación de la DUBSS.
     \item A7 (paso 3): el sistema solo permite eliminar una convocatoria en «borrador» y sin postulaciones, mediante un borrado lógico; si tiene postulaciones, no la elimina y solo permite cerrarla (409, ERR\_CV\_10).
     \item A8 (paso 3): si la operación no corresponde al estado de la convocatoria (abrir una que no está en «borrador», cerrar una que no está «abierta», o editar una «cerrada» o «publicada»), el sistema la rechaza (409, ERR\_CV\_08).
     \item A9 (paso 3): si la convocatoria no existe o fue eliminada, el sistema responde 404 (ERR\_CV\_01) y vuelve a la lista.
@@ -1306,7 +1306,7 @@
 \endlastfoot
 \textbf{Propósito} & Permitir al Postulante digitalizar sus documentos con la cámara del teléfono, o cargarlos desde un archivo en la web, y asociarlos a su postulación como respaldo de los datos declarados. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe cómo el Postulante captura o adjunta cada documento requerido por la convocatoria, revisa una vista previa (en la aplicación móvil puede recortarlo o girarlo) y lo asocia a su postulación. El sistema valida el formato por el contenido real del archivo, no por su extensión, y su tamaño; los valores vigentes son PDF, JPEG y PNG, hasta 5~MB por archivo y hasta cinco archivos por tipo de documento, configurables y por definir con la DUBSS. Los archivos se almacenan en MinIO (Amazon S3 en producción) y la base de datos guarda solo su ruta, tipo y tamaño; son privados y solo se abren mediante una dirección temporal firmada. Solo se adjuntan, reemplazan o eliminan documentos de una postulación en «borrador» o «devuelta» con la convocatoria abierta. Es incluido por el CU-02 y también se utiliza al completar un borrador (CU-17) o corregir una postulación devuelta (CU-19). Permite evitar la presentación de carpetas físicas en la etapa inicial. Respalda el RF-11. \\
+\textbf{Descripción} & Este caso de uso describe cómo el Postulante captura o adjunta cada documento requerido por la convocatoria, revisa una vista previa (en la aplicación móvil puede recortarlo o girarlo) y lo asocia a su postulación. El sistema valida el formato por el contenido real del archivo, no por su extensión, y su tamaño; los valores vigentes son PDF, JPEG y PNG, hasta 5~MB por archivo y hasta cinco archivos por tipo de documento, configurables, propuestos por el equipo y sujetos a validación de la DUBSS. Los archivos se almacenan en MinIO (Amazon S3 en producción) y la base de datos guarda solo su ruta, tipo y tamaño; son privados y solo se abren mediante una dirección temporal firmada. Solo se adjuntan, reemplazan o eliminan documentos de una postulación en «borrador» o «devuelta» con la convocatoria abierta. Es incluido por el CU-02 y también se utiliza al completar un borrador (CU-17) o corregir una postulación devuelta (CU-19). Permite evitar la presentación de carpetas físicas en la etapa inicial. Respalda el RF-11. \\
 \midrule
 \textbf{Actores} & Postulante. \\
 \midrule
@@ -1476,7 +1476,7 @@
 \endlastfoot
 \textbf{Propósito} & Verificar, al iniciar y al enviar una postulación, que el postulante cumple las condiciones de elegibilidad, que la convocatoria acepta postulaciones y que no existe otra postulación vigente suya en la misma gestión académica. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe la validación automática que ejecuta el sistema, sin pantalla propia, cada vez que el Postulante inicia o envía su postulación (CU-02). La identidad del Postulante se toma siempre de su sesión. Se considera vigente cualquier postulación ya enviada (todo estado distinto de «borrador») en cualquier convocatoria de la misma gestión; un borrador no es duplicado y una postulación «devuelta» de la misma convocatoria tampoco, porque es la que se reenvía. La validación solo consulta datos: no crea ni modifica registros y no se anota en la bitácora, por lo que repetirla da el mismo resultado. Las condiciones de elegibilidad están por definir con la DUBSS; por ahora se comprueba que la cuenta sea de un postulante y esté activa. Es incluido por el CU-02. Respalda el RF-13. \\
+\textbf{Descripción} & Este caso de uso describe la validación automática que ejecuta el sistema, sin pantalla propia, cada vez que el Postulante inicia o envía su postulación (CU-02). La identidad del Postulante se toma siempre de su sesión. Se considera vigente cualquier postulación ya enviada (todo estado distinto de «borrador») en cualquier convocatoria de la misma gestión; un borrador no es duplicado y una postulación «devuelta» de la misma convocatoria tampoco, porque es la que se reenvía. La validación solo consulta datos: no crea ni modifica registros y no se anota en la bitácora, por lo que repetirla da el mismo resultado. En la versión actual se comprueba que la cuenta sea de un postulante y esté activa; las condiciones adicionales que establezca la DUBSS se incorporan como nuevas reglas de validación. Es incluido por el CU-02. Respalda el RF-13. \\
 \midrule
 \textbf{Actores} & Postulante. \\
 \midrule
@@ -1491,7 +1491,7 @@
 \begin{cupasos}
     \item El sistema recibe la solicitud de validación con la identidad del Postulante, tomada de su sesión, y la convocatoria de destino.
     \item El sistema busca la convocatoria y los datos de postulante de la cuenta.
-    \item El sistema verifica las condiciones de elegibilidad: que la cuenta sea de un postulante y esté activa (las demás condiciones, por definir con la DUBSS).
+    \item El sistema verifica las condiciones de elegibilidad: que la cuenta sea de un postulante y esté activa (las condiciones adicionales que establezca la DUBSS se incorporan como nuevas reglas).
     \item El sistema verifica que la convocatoria esté «abierta» y que la fecha actual esté entre su apertura y su cierre.
     \item El sistema consulta las postulaciones del Postulante en todas las convocatorias de la misma gestión académica y verifica que no exista otra postulación vigente.
     \item El sistema devuelve al CU-02 el resultado «válida» y, si corresponde, la postulación devuelta que se va a reenviar.
@@ -1745,7 +1745,7 @@
 \begin{cupasos}
     \item El Administrador accede a «Finalistas» (o llega desde la auditoría de expedientes, CU-07) y elige la convocatoria; el sistema deja seleccionada la más reciente.
     \item El sistema muestra los finalistas con su posición, nombre, puntaje, estado de la notificación («Sin enviar», «Enviada» o «Fallida») y estado de la documentación física («Pendiente» o «Recibida»), con búsqueda por nombre o CI.
-    \item El Administrador selecciona los finalistas a notificar (todos o un subconjunto) y define el plazo de entrega, el lugar y horario (por definir con la DUBSS) y los documentos físicos que deben presentar.
+    \item El Administrador selecciona los finalistas a notificar (todos o un subconjunto) y define el plazo de entrega, el lugar y el horario (que fija la DUBSS en cada convocatoria) y los documentos físicos que deben presentar.
     \item El Administrador confirma el envío.
     \item El sistema guarda el aviso en la bandeja de cada finalista seleccionado, le envía push y correo y lo marca como notificado.
     \item El sistema registra el envío (destinatarios, fecha y hora) en la bitácora (CU-25) y muestra cuántos avisos se enviaron y cuántos fallaron.
@@ -2159,7 +2159,7 @@
 \endlastfoot
 \textbf{Propósito} & Permitir al Administrador DUBSS ajustar las ponderaciones del modelo de preselección y reprocesar los puntajes de las postulaciones de una convocatoria. \\
 \midrule
-\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS consulta la versión vigente del modelo de IA con la ponderación de cada una de sus diez variables (ingresos familiares, dependientes, procedencia, patrimonio, estado de vulnerabilidad, promedio académico, dependencia económica, ocupación de quien sostiene al postulante, discapacidad e hijos), las modifica y las guarda como una nueva versión. Cada ponderación va de 0 a 100 con hasta dos decimales y entre todas deben sumar 100; los valores definitivos están por definir con la DUBSS. Cada versión es inmutable: guardar crea la versión siguiente, que pasa a ser la vigente, y archiva la anterior. Después, si lo decide, reprocesa los puntajes de una convocatoria en segundo plano con la versión vigente, invocando el cálculo del CU-03 para cada postulación «calificada»; cada recálculo conserva el puntaje anterior como historial y no cambia el estado de la postulación. Solo puede haber un reprocesamiento en curso por convocatoria. Guardar una versión y reprocesar quedan registrados en la bitácora (CU-25). Extiende al CU-03. Respalda el RF-21. \\
+\textbf{Descripción} & Este caso de uso describe cómo el Administrador DUBSS consulta la versión vigente del modelo de IA con la ponderación de cada una de sus diez variables (ingresos familiares, dependientes, procedencia, patrimonio, estado de vulnerabilidad, promedio académico, dependencia económica, ocupación de quien sostiene al postulante, discapacidad e hijos), las modifica y las guarda como una nueva versión. Cada ponderación va de 0 a 100 con hasta dos decimales y entre todas deben sumar 100; la versión inicial se carga con ponderaciones propuestas por el equipo, que la DUBSS ajusta según su política de becas. Cada versión es inmutable: guardar crea la versión siguiente, que pasa a ser la vigente, y archiva la anterior. Después, si lo decide, reprocesa los puntajes de una convocatoria en segundo plano con la versión vigente, invocando el cálculo del CU-03 para cada postulación «calificada»; cada recálculo conserva el puntaje anterior como historial y no cambia el estado de la postulación. Solo puede haber un reprocesamiento en curso por convocatoria. Guardar una versión y reprocesar quedan registrados en la bitácora (CU-25). Extiende al CU-03. Respalda el RF-21. \\
 \midrule
 \textbf{Actores} & Administrador DUBSS. \\
 \midrule

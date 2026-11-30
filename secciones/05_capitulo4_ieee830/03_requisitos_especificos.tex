@@ -45,7 +45,7 @@ A continuación se detallan los requisitos funcionales identificados para el sis
 } \\
 \multicolumn{2}{p{\dimexpr12.5cm+2\tabcolsep\relax}}{
 \begin{itemize}
-    \item El sistema bloquea temporalmente el acceso tras varios intentos fallidos consecutivos (5 intentos y un primer bloqueo de 5 minutos, mayor si se continúa fallando); el bloqueo lo aplica el propio sistema y su escala exacta está por definir con la DUBSS.
+    \item El sistema bloquea temporalmente el acceso tras varios intentos fallidos consecutivos (5 intentos y un primer bloqueo de 5 minutos, mayor si se continúa fallando); el bloqueo lo aplica el propio sistema; esta escala es una propuesta del equipo, sujeta a validación de la DUBSS.
 \end{itemize}
 } \\
 \multicolumn{2}{p{\dimexpr12.5cm+2\tabcolsep\relax}}{
@@ -243,7 +243,7 @@ A continuación se detallan los requisitos funcionales identificados para el sis
 \multicolumn{2}{p{12.5cm}}{
 \begin{itemize}
     \item El Administrador puede crear y editar las gestiones académicas (etiqueta única, fecha de inicio y fecha de fin).
-    \item El Administrador puede registrar una convocatoria con gestión académica, fecha de apertura, fecha de cierre, cupos y puntaje mínimo (por definir con la DUBSS) y cantidad de finalistas.
+    \item El Administrador puede registrar una convocatoria con gestión académica, fecha de apertura, fecha de cierre, cupos y puntaje mínimo (parámetros que la DUBSS define en cada convocatoria) y cantidad de finalistas.
     \item El Administrador puede definir la lista de documentos requeridos de cada convocatoria, con al menos uno obligatorio.
     \item El sistema solo permite enviar postulaciones mientras la convocatoria esté abierta, y la cierra automáticamente al vencer su fecha de cierre.
     \item Solo puede existir una convocatoria abierta por gestión académica.
@@ -325,7 +325,7 @@ A continuación se detallan los requisitos funcionales identificados para el sis
 \multicolumn{2}{p{12.5cm}}{
 \begin{itemize}
     \item El Postulante puede capturar un documento con la cámara del dispositivo móvil o adjuntar un archivo desde la web.
-    \item El sistema valida el formato por el contenido real del archivo y su tamaño (valores iniciales configurables: PDF, JPEG y PNG hasta 5~MB y hasta cinco archivos por documento; definitivos por definir con la DUBSS) y rechaza los no permitidos con un mensaje de error.
+    \item El sistema valida el formato por el contenido real del archivo y su tamaño (valores iniciales configurables, propuestos por el equipo y sujetos a validación de la DUBSS: PDF, JPEG y PNG hasta 5~MB y hasta cinco archivos por documento) y rechaza los no permitidos con un mensaje de error.
     \item El sistema muestra una vista previa y permite reemplazar o eliminar un documento antes de enviar la postulación.
     \item El sistema almacena los archivos en MinIO asociados a la postulación.
 \end{itemize}
@@ -379,7 +379,7 @@ A continuación se detallan los requisitos funcionales identificados para el sis
 \multicolumn{2}{p{12.5cm}}{
 \begin{itemize}
     \item El sistema impide enviar más de una postulación vigente por postulante en la misma gestión académica, aunque sea a otra convocatoria; un borrador no cuenta como postulación vigente.
-    \item El sistema verifica las condiciones de elegibilidad (por definir con la DUBSS; por ahora, cuenta de postulante activa) y que la convocatoria esté abierta antes de aceptar el envío.
+    \item El sistema verifica las condiciones de elegibilidad (en la versión actual, que la cuenta sea de un postulante activo; las condiciones adicionales que establezca la DUBSS se incorporan como nuevas reglas de validación) y que la convocatoria esté abierta antes de aceptar el envío.
     \item El sistema informa al Postulante el motivo cuando su postulación es rechazada por esta validación.
     \item Una postulación devuelta (RF-14) y reenviada no se considera duplicada.
 \end{itemize}
@@ -594,7 +594,7 @@ A continuación se detallan los requisitos funcionales identificados para el sis
 \multicolumn{2}{l}{\textbf{Criterios de aceptación}} \\
 \multicolumn{2}{p{12.5cm}}{
 \begin{itemize}
-    \item El Administrador puede consultar y modificar las ponderaciones de las variables del modelo (valores por definir con la DUBSS), que deben sumar 100; cada cambio se guarda como una nueva versión y se conservan las anteriores.
+    \item El Administrador puede consultar y modificar las ponderaciones de las variables del modelo (la versión inicial se carga con ponderaciones propuestas por el equipo, que la DUBSS ajusta según su política de becas), que deben sumar 100; cada cambio se guarda como una nueva versión y se conservan las anteriores.
     \item El Administrador puede solicitar el reprocesamiento de los puntajes de una convocatoria, que se ejecuta en segundo plano y no se permite si sus resultados ya fueron publicados.
     \item El sistema registra la fecha de cada recálculo y conserva el puntaje anterior para trazabilidad (ver RF-03).
     \item El sistema muestra la lista priorizada actualizada tras el reprocesamiento.
