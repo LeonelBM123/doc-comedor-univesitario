@@ -3,10 +3,129 @@
 % ------------------------------------------------------------------------------
 \subsection{10.3. Seguridad}\label{sec:cap10_seguridad}
 
+La seguridad de un sistema de información busca preservar tres propiedades de la información: la confidencialidad, que solo accedan a ella las personas autorizadas; la integridad, que no se modifique de forma indebida; y la disponibilidad, que esté accesible cuando se necesita. Para lograrlo se combinan controles de dos tipos: los físicos, que protegen los equipos, las instalaciones y los soportes de la información, y los lógicos, que protegen los datos y los programas mediante mecanismos de software \parencite{sommerville2011ingenieria}. Esta protección es especialmente importante en el sistema de la Beca Comedor, porque maneja datos personales y socioeconómicos de los estudiantes: ingresos familiares, dependientes, patrimonio y documentos de respaldo.
+
 \subsubsection{10.3.1. Seguridad Física}\label{sec:cap10_seg_fisica}
 
-% [PENDIENTE]: Redactar este apartado.
+La seguridad física protege los componentes materiales del sistema frente a accesos no autorizados, robos, daños y fallas del entorno, como cortes de energía, incendios o inundaciones \parencite{sommerville2011ingenieria}. En este proyecto los componentes físicos se encuentran en tres lugares:
+
+\begin{itemize}
+    \item \textbf{El servidor en la nube.} El sistema se aloja en un centro de datos de Amazon Web Services. En la nube la seguridad se comparte: el proveedor protege las instalaciones, el hardware, la energía y la red de sus centros de datos, con controles de acceso, vigilancia y redundancia que una institución difícilmente podría implementar por su cuenta; quien despliega el sistema es responsable de la configuración del servidor y de los datos.
+    \item \textbf{Las oficinas de la DUBSS.} Allí están las computadoras desde las que el personal administra las convocatorias y audita a los finalistas, y el archivo donde se guardan los documentos físicos que entregan los finalistas y las planillas de asistencia firmadas.
+    \item \textbf{El comedor universitario.} Allí se usa el teléfono con el que el Personal del Comedor registra la asistencia diaria de los becados.
+\end{itemize}
+
+La Tabla~\ref{tab:seg_fisica} presenta los riesgos físicos identificados y la solución propuesta para cada uno.
+
+\begin{table}[H]
+\caption{Riesgos de seguridad física y solución propuesta}
+\label{tab:seg_fisica}
+\centering
+\footnotesize\linespread{1}\selectfont
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{10.0cm}}
+\toprule
+\textbf{Riesgo identificado} & \textbf{Solución} \\
+\midrule
+Falla del hardware, corte de energía o desastre en el lugar donde está el servidor & Alojar el servidor en un centro de datos de la nube, con energía y red redundantes. Mantener respaldos diarios de la base de datos y del disco en un servicio de almacenamiento separado del servidor, de modo que el sistema pueda restaurarse en otra máquina. \\
+Acceso de personas no autorizadas a las computadoras de la DUBSS & Ubicar los equipos en oficinas con acceso restringido; bloquear la sesión del equipo al ausentarse y cerrar la sesión del sistema al terminar la jornada. \\
+Pérdida o robo del teléfono del comedor & Proteger el teléfono con bloqueo de pantalla; si se pierde, el Administrador desactiva la cuenta o restablece su contraseña, lo que cierra la sesión en ese dispositivo (CU-14). El teléfono no guarda datos de los postulantes: los consulta al servidor en cada búsqueda. \\
+Extravío o consulta indebida de los documentos físicos de los finalistas y de las planillas firmadas & Guardarlos en un archivo con llave, bajo responsabilidad de un funcionario designado. Con el sistema, solo los finalistas entregan documentos físicos (unos 2.000 por gestión en lugar de 20.000), lo que reduce el volumen expuesto. \\
+Cortes de energía en las oficinas de la DUBSS durante la auditoría & Conectar los equipos a un sistema de alimentación ininterrumpida (UPS). Como el sistema guarda cada cambio en el servidor en el momento, un corte no hace perder el trabajo ya registrado. \\
+Daño de los equipos por condiciones del ambiente (humedad, polvo o calor) & Mantener los equipos en ambientes ventilados y limpios y programar su mantenimiento preventivo. \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia.
+\end{table}
 
 \subsubsection{10.3.2. Seguridad lógica}\label{sec:cap10_seg_logica}
 
-% [PENDIENTE]: Redactar este apartado.
+La seguridad lógica protege los datos, los programas y el acceso a ellos mediante mecanismos de software: la identificación y autenticación de los usuarios, el control de lo que cada uno puede hacer, el cifrado de la información, la validación de los datos que ingresan al sistema y el registro de las acciones para su auditoría \parencite{sommerville2011ingenieria}. En el sistema estos mecanismos se organizan en capas, de modo que una petición debe superarlas todas antes de llegar a los datos.
+
+\paragraph{Capa 1: transporte cifrado y origen de las peticiones.}
+
+Toda la comunicación entre el panel web o la aplicación móvil y el servidor viaja cifrada con HTTPS, que en el despliegue lo provee Amazon CloudFront; así, una persona que intercepte la red no puede leer ni alterar los datos ni las credenciales. La API, además, solo responde a los orígenes web autorizados (CORS) y limita la cantidad de peticiones que recibe desde una misma dirección, lo que frena los intentos de saturarla.
+
+\paragraph{Capa 2: autenticación.}
+
+El \textit{backend} emite sus propios tokens con el estándar JSON Web Token (JWT), firmados con el algoritmo HS256 \parencite{rouse2018jwt}. Al iniciar sesión, el usuario recibe un token de acceso, válido por 15 minutos, y un \textit{refresh token}, válido por 7 días, que sirve para renovar el primero sin volver a escribir la contraseña. Cada \textit{refresh token} corresponde a un dispositivo y se invalida al cerrar la sesión, al cambiar la contraseña o cuando el Administrador desactiva la cuenta. En el panel web los tokens se guardan en \textit{cookies} \texttt{HttpOnly}, que el código de la página no puede leer, con el atributo \texttt{SameSite=Strict} y, en producción, \texttt{Secure}. Tras cinco intentos fallidos de inicio de sesión, la cuenta se bloquea de forma temporal, con una duración que crece si los bloqueos se repiten.
+
+\paragraph{Capa 3: autorización por rol.}
+
+Cada operación de la API declara qué rol puede ejecutarla, con los mecanismos de Spring Security \parencite{mularien2010springsecurity}: el Postulante solo accede a sus propias postulaciones y a su beca, el Personal del Comedor solo registra asistencia, el Directivo consulta los indicadores y el Administrador DUBSS gestiona el proceso. El usuario se identifica a partir de su token y no de un dato que envíe el navegador, por lo que no puede hacerse pasar por otro.
+
+\paragraph{Capa 4: validación de las peticiones y de los archivos.}
+
+Antes de procesar una petición, el servidor verifica que traiga los datos obligatorios con el formato correcto; si no es así, la rechaza y devuelve al usuario los errores de cada campo. Las consultas a la base de datos usan parámetros, de modo que un texto malicioso se trata como dato y no como una orden (inyección SQL). Cada archivo adjunto se valida por su contenido real, no solo por su extensión, y se rechaza si su formato no está permitido o supera los 5~MB.
+
+\paragraph{Cifrado de las contraseñas.}
+
+Las contraseñas no se guardan, sino un resumen obtenido con BCrypt, una función de derivación de claves diseñada para que calcularla sea deliberadamente lento y para que cada contraseña reciba una sal aleatoria distinta. Así, aunque alguien obtuviera la base de datos, no podría recuperar las contraseñas originales, y dos usuarios con la misma contraseña tendrían resúmenes diferentes. La Tabla~\ref{tab:bcrypt} muestra la estructura de un resumen almacenado por el sistema.
+
+\begin{table}[H]
+\caption{Estructura de una contraseña cifrada con BCrypt}
+\label{tab:bcrypt}
+\centering
+\footnotesize\linespread{1}\selectfont
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{7.6cm}}
+\toprule
+\textbf{Parte} & \textbf{Ejemplo} & \textbf{Significado} \\
+\midrule
+Algoritmo & \texttt{\$2a\$} & Versión del algoritmo BCrypt. \\
+Costo & \texttt{10\$} & Factor de trabajo: el cálculo se repite $2^{10}$ veces, lo que encarece los ataques de fuerza bruta. \\
+Sal & 22 caracteres & Valor aleatorio distinto para cada contraseña. \\
+Resumen & 31 caracteres & Resultado del cálculo; no permite obtener la contraseña original. \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia. Un resumen completo tiene 60 caracteres, por ejemplo \texttt{\$2a\$10\$} seguido de la sal y del resumen (prueba V-11 del punto 9.3.3).
+\end{table}
+
+\paragraph{Protección de los archivos, de la configuración y trazabilidad.}
+
+Los documentos de los postulantes se guardan en un almacenamiento privado; para verlos, el sistema genera enlaces temporales firmados que vencen a los cinco minutos. Las claves y credenciales (el secreto con el que se firman los tokens, las contraseñas de la base de datos y las credenciales de los servicios externos) no se guardan en el código fuente, sino en archivos de configuración privados del servidor. Por último, el sistema registra en una bitácora cada acción relevante, con su autor, su fecha y su resultado, que el Administrador puede consultar (CU-25); de este modo, toda modificación queda trazada.
+
+\paragraph{Riesgos lógicos identificados y solución.}
+
+La Tabla~\ref{tab:seg_logica} presenta los riesgos de seguridad lógica identificados en el proyecto, el control que los atiende y, cuando corresponde, las mejoras que surgieron de las pruebas de vulnerabilidad del Capítulo~9.
+
+\refstepcounter{table}\label{tab:seg_logica}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}Riesgos de seguridad lógica y solución}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{Riesgos de seguridad lógica y solución}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{10.2cm}}
+\toprule
+\textbf{Riesgo identificado} & \textbf{Solución} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Riesgo identificado} & \textbf{Solución} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{p{14.6cm}}{\textit{Nota.} Elaboración propia. Las referencias V-01 a V-12 corresponden a las pruebas de vulnerabilidad del punto 9.3.3.} \\
+\endlastfoot
+Suplantación de identidad o robo de la sesión & Autenticación con JWT firmado, tokens de corta duración, \textit{refresh token} por dispositivo que se invalida al cerrar la sesión, y \textit{cookies} \texttt{HttpOnly} y \texttt{SameSite=Strict} (pruebas V-01, V-02 y V-04). \\
+Acceso de un usuario a funciones de otro rol & Autorización por rol en cada operación de la API (prueba V-03). \\
+Descubrimiento de contraseñas por fuerza bruta & Bloqueo temporal de la cuenta tras cinco intentos fallidos y límite de peticiones (pruebas V-09 y V-12). \\
+Robo de las contraseñas almacenadas & Resumen con BCrypt y sal aleatoria; ninguna contraseña en texto plano (prueba V-11). \\
+Inyección SQL & Consultas con parámetros (pruebas V-05 y V-06 y escaneo activo de OWASP ZAP sin hallazgos). \\
+Secuencias de comandos maliciosas (XSS) & El panel muestra los datos como texto (prueba V-07). Mejora pendiente: validar en el registro que los nombres y apellidos no contengan etiquetas HTML, porque también se imprimen en actas y planillas y se envían por correo. \\
+Archivos maliciosos o disfrazados & Validación del archivo por su contenido real y por su tamaño; almacenamiento privado con enlaces temporales (prueba V-08). \\
+Interceptación de los datos en la red & Cifrado HTTPS en todo el tráfico entre los usuarios y el servidor. \\
+Ataques desde páginas de terceros (\textit{clickjacking} y similares) & La API ya envía las cabeceras de protección. Mejora pendiente: agregar en el servidor web del panel las cabeceras \texttt{Content-\allowbreak{}Security-\allowbreak{}Policy}, \texttt{X-\allowbreak{}Frame-\allowbreak{}Options} y \texttt{X-\allowbreak{}Content-\allowbreak{}Type-\allowbreak{}Options} señaladas por OWASP ZAP. \\
+Saturación de la API con peticiones excesivas & Límite de peticiones por dirección IP (prueba V-12). Mejora pendiente: en el despliegue actual el servidor ve la dirección del intermediario (CloudFront) y no la del usuario, por lo que el límite se elevó a 3.000 peticiones por minuto para todos; conviene tomar la dirección real del usuario que informa CloudFront para volver a un límite por usuario. \\
+Exposición de claves y credenciales & Secretos fuera del código fuente, en archivos de configuración privados del servidor. \\
+Modificaciones sin rastro o negación de una acción & Bitácora de acciones con autor, fecha y resultado (CU-25). \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}

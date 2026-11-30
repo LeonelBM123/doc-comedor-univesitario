@@ -1,40 +1,307 @@
 % ------------------------------------------------------------------------------
 % 10.1. COSTOS
+% Montos en bolivianos. Tipo de cambio oficial del BCB: Bs 11,90 por dólar (vigente del 28 al 30 de
+% noviembre de 2026). Los valores marcados como supuesto deben validarse con el equipo y con la DUBSS.
 % ------------------------------------------------------------------------------
 \subsection{10.1. Costos}\label{sec:cap10_costos}
 
+Este punto estima cuánto cuesta desarrollar el sistema y ponerlo en marcha durante su primer año, y lo compara con los beneficios que se espera que genere para la Dirección Universitaria de Bienestar Social y Salud (DUBSS) en ese mismo periodo. Todos los montos se expresan en bolivianos (Bs). Los precios que se conocen en dólares, como los de los servicios de Amazon Web Services (AWS) y la licencia de Google Play, se convirtieron con el tipo de cambio oficial de Bs~11,90 por dólar, vigente del 28 al 30 de noviembre de 2026 \parencite{bcb2026tipocambio}.
+
+El costo considera la duración real del desarrollo, del 24 de agosto al 30 de noviembre de 2026 (unos 3,3 meses), con un equipo de dos personas. Cuando un dato no proviene de una fuente verificable, como el sueldo de referencia del personal o el precio de los equipos, se indica como un supuesto en la nota de la tabla correspondiente.
+
 \subsubsection{10.1.1. Estimación de costos}\label{sec:cap10_estimacion}
+
+La Tabla~\ref{tab:costos_general} resume el costo total del proyecto, agrupado en hardware, software, personal, infraestructura y material y refrigerio. Cada grupo se detalla en los puntos siguientes.
+
+\begin{table}[H]
+\caption{Costo total del proyecto}
+\label{tab:costos_general}
+\centering
+\footnotesize\linespread{1}\selectfont
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{8.4cm}>{\raggedleft\arraybackslash}p{2.8cm}}
+\toprule
+\multicolumn{3}{c}{\textbf{Recursos}} \\
+\midrule
+\textbf{Tipo} & \textbf{Descripción} & \textbf{Subtotal (Bs)} \\
+\midrule
+\multirow{4}{*}{Hardware} & Equipos de computación & 17.000,00 \\
+ & Teléfonos celulares & 3.600,00 \\
+ & Servidor físico (no se requiere: el sistema se aloja en la nube) & -- \\
+ & \textbf{Subtotal} & \textbf{20.600,00} \\
+\midrule
+\multirow{5}{*}{Software} & Sistemas operativos & -- \\
+ & Herramientas para gestión y modelado & -- \\
+ & Herramientas para desarrollo y pruebas & -- \\
+ & Licencias & 297,50 \\
+ & \textbf{Subtotal} & \textbf{297,50} \\
+\midrule
+\multirow{2}{*}{Personal} & Ingenieros de sistemas (análisis, diseño, desarrollo y pruebas) & 46.200,00 \\
+ & \textbf{Subtotal} & \textbf{46.200,00} \\
+\midrule
+\multirow{4}{*}{Infraestructura} & Servidor en la nube (AWS), primer año de operación & 13.621,69 \\
+ & Almacenamiento del servidor en la nube, primer año & 651,17 \\
+ & Servicio de Internet del equipo de desarrollo & 1.650,00 \\
+ & \textbf{Subtotal} & \textbf{15.922,86} \\
+\midrule
+\multirow{2}{*}{Material y refrigerio} & Impresión, material de escritorio, transporte y refrigerio & 1.360,00 \\
+ & \textbf{Subtotal} & \textbf{1.360,00} \\
+\midrule
+ & \textbf{Total} & \textbf{84.380,36} \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia. El detalle de cada grupo se encuentra en las Tablas~\ref{tab:costos_hardware} a~\ref{tab:costos_material}.
+\end{table}
 
 \paragraph{10.1.1.1. Hardware}\label{sec:cap10_hardware}
 
-% [PENDIENTE]: Redactar este apartado.
+El hardware comprende las dos computadoras portátiles con las que el equipo desarrolló el sistema, un teléfono Android para probar la aplicación móvil y el teléfono Android que utilizará el Personal del Comedor para registrar la asistencia diaria (CU-10). No se requiere un servidor físico, porque el sistema se aloja en un servidor en la nube, cuyo costo se incluye en el punto~10.1.1.4.
+
+\begin{table}[H]
+\caption{Costos del hardware}
+\label{tab:costos_hardware}
+\centering
+\footnotesize\linespread{1}\selectfont
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\centering\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}p{5.8cm}>{\centering\arraybackslash}p{1.5cm}>{\centering\arraybackslash}p{1.5cm}>{\raggedleft\arraybackslash}p{2.1cm}>{\raggedleft\arraybackslash}p{2.1cm}}
+\toprule
+\textbf{Ítem} & \textbf{Descripción} & \textbf{Unidad} & \textbf{Cantidad} & \textbf{P. unitario (Bs)} & \textbf{Subtotal (Bs)} \\
+\midrule
+1 & Computadora portátil para el desarrollo (procesador Intel Core i5 o AMD Ryzen 5, 16~GB de RAM, disco SSD de 512~GB) & Pieza & 2 & 8.500,00 & 17.000,00 \\
+2 & Teléfono Android de gama media para las pruebas de la aplicación móvil & Pieza & 1 & 1.800,00 & 1.800,00 \\
+3 & Teléfono Android de gama media para el registro de asistencia en el comedor & Pieza & 1 & 1.800,00 & 1.800,00 \\
+\midrule
+ & \textbf{Total} & & \textbf{4} & & \textbf{20.600,00} \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia. Los precios unitarios son valores referenciales del mercado local estimados por el equipo (supuesto).
+\end{table}
 
 \paragraph{10.1.1.2. Software}\label{sec:cap10_software}
 
-% [PENDIENTE]: Redactar este apartado.
+El sistema se construyó con herramientas y componentes de código abierto o de uso gratuito, por lo que el software no tiene costo de licencia, con una excepción: para publicar la aplicación móvil en la tienda de Google Play se requiere una cuenta de desarrollador, que tiene un pago único de 25 dólares \parencite{google2026playconsole}. La aplicación se desarrolló con prioridad para Android, por lo que no se considera la licencia de desarrollador de iOS. La Tabla~\ref{tab:costos_software} detalla el software utilizado.
+
+\refstepcounter{table}\label{tab:costos_software}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}Costos del software}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{Costos del software}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\tabcolsep}{4pt}
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\centering\arraybackslash}p{0.7cm}>{\raggedright\arraybackslash}p{6.6cm}>{\centering\arraybackslash}p{1.5cm}>{\centering\arraybackslash}p{1.2cm}>{\raggedleft\arraybackslash}p{1.9cm}>{\raggedleft\arraybackslash}p{1.9cm}}
+\toprule
+\textbf{Ítem} & \textbf{Descripción} & \textbf{Unidad} & \textbf{Cantidad} & \textbf{P. unitario (Bs)} & \textbf{Subtotal (Bs)} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Ítem} & \textbf{Descripción} & \textbf{Unidad} & \textbf{Cantidad} & \textbf{P. unitario (Bs)} & \textbf{Subtotal (Bs)} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{6}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{6}{p{14.6cm}}{\textit{Nota.} Elaboración propia. El pago de Google Play es de 25 dólares (pago único), convertido a Bs~11,90 por dólar. Las demás herramientas son de código abierto o tienen una edición gratuita para el uso que se les dio en el proyecto.} \\
+\endlastfoot
+\multicolumn{6}{l}{\textit{Sistemas operativos}} \\
+1 & Windows 11 (incluido con las computadoras portátiles) & Licencia & 2 & -- & -- \\
+2 & Linux en el servidor en la nube y en las imágenes de Docker & Licencia & 1 & -- & -- \\
+\multicolumn{6}{l}{\textit{Herramientas para gestión y modelado}} \\
+3 & Git y GitHub (control de versiones, tareas e integración continua, plan gratuito) & Usuario & 2 & -- & -- \\
+4 & Herramientas de modelado UML y de documentación (\LaTeX) & Usuario & 2 & -- & -- \\
+\multicolumn{6}{l}{\textit{Herramientas para desarrollo y pruebas}} \\
+5 & Visual Studio Code, IntelliJ IDEA Community y Android Studio & Usuario & 2 & -- & -- \\
+6 & Java 21 y Spring Boot, React y TypeScript, Flutter y Dart, Python & Usuario & 2 & -- & -- \\
+7 & PostgreSQL, Redis, MinIO y Docker & Usuario & 2 & -- & -- \\
+8 & JUnit, Mockito, Playwright y OWASP ZAP & Usuario & 2 & -- & -- \\
+\multicolumn{6}{l}{\textit{Licencias}} \\
+9 & Cuenta de desarrollador de Google Play (publicación de la aplicación Android) & Pago único & 1 & 297,50 & 297,50 \\
+\midrule
+ & \textbf{Total} & & & & \textbf{297,50} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
 
 \paragraph{10.1.1.3. Personal}\label{sec:cap10_personal}
 
-% [PENDIENTE]: Redactar este apartado.
+El sistema fue desarrollado por los dos autores del proyecto, que cumplieron todos los roles del Proceso Unificado: análisis de requisitos, diseño, implementación del \textit{backend}, del panel web, de la aplicación móvil y del módulo de inteligencia artificial, pruebas y documentación. Cada uno tuvo a su cargo trece casos de uso. El costo se calcula con un sueldo mensual de referencia para un ingeniero de sistemas en el medio local, multiplicado por la duración del desarrollo (Tabla~\ref{tab:costos_personal}).
+
+\begin{table}[H]
+\caption{Costos del personal encargado de la construcción del software}
+\label{tab:costos_personal}
+\centering
+\footnotesize\linespread{1}\selectfont
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\centering\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}p{5.8cm}>{\centering\arraybackslash}p{1.5cm}>{\centering\arraybackslash}p{1.5cm}>{\raggedleft\arraybackslash}p{2.1cm}>{\raggedleft\arraybackslash}p{2.1cm}}
+\toprule
+\textbf{Ítem} & \textbf{Descripción} & \textbf{Unidad} & \textbf{Cantidad (meses)} & \textbf{P. unitario (Bs)} & \textbf{Subtotal (Bs)} \\
+\midrule
+1 & Ingeniero de sistemas: análisis, diseño, desarrollo y pruebas (autor 1) & Bs/mes & 3,3 & 7.000,00 & 23.100,00 \\
+2 & Ingeniero de sistemas: análisis, diseño, desarrollo y pruebas (autor 2) & Bs/mes & 3,3 & 7.000,00 & 23.100,00 \\
+\midrule
+ & \textbf{Total} & & \textbf{6,6} & & \textbf{46.200,00} \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia. El sueldo de Bs~7.000 por mes es un valor de referencia estimado por el equipo para un ingeniero de sistemas en Santa Cruz (supuesto). La duración corresponde al periodo de desarrollo, del 24 de agosto al 30 de noviembre de 2026.
+\end{table}
 
 \paragraph{10.1.1.4. Infraestructura}\label{sec:cap10_infraestructura}
 
-% [PENDIENTE]: Redactar este apartado.
+La infraestructura incluye el servidor en la nube donde se aloja el sistema y la conexión a Internet que utilizó el equipo durante el desarrollo. El sistema se despliega en una máquina virtual de Amazon EC2 en la región de São Paulo, de tipo \texttt{c7i-flex.large} (2 procesadores virtuales y 4~GiB de memoria), con un disco de 30~GB de tipo gp3. Dentro de ella se ejecutan, con Docker, el servidor web, el panel, la API, el módulo de inteligencia artificial, PostgreSQL y Redis. Según la lista oficial de precios de AWS, la máquina cuesta 0,13067 dólares por hora, es decir, unos 95,39 dólares al mes si se mantiene encendida las 730 horas del mes, y el disco cuesta 0,152 dólares por GB al mes, es decir, 4,56 dólares \parencite{aws2026ec2precios}. Se considera el primer año de operación (Tabla~\ref{tab:costos_infra}).
+
+\begin{table}[H]
+\caption{Costos de la infraestructura}
+\label{tab:costos_infra}
+\centering
+\footnotesize\linespread{1}\selectfont
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\centering\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}p{5.8cm}>{\centering\arraybackslash}p{1.5cm}>{\centering\arraybackslash}p{1.5cm}>{\raggedleft\arraybackslash}p{2.1cm}>{\raggedleft\arraybackslash}p{2.1cm}}
+\toprule
+\textbf{Ítem} & \textbf{Descripción} & \textbf{Unidad} & \textbf{Cantidad} & \textbf{P. unitario (Bs)} & \textbf{Subtotal (Bs)} \\
+\midrule
+1 & Servidor en la nube Amazon EC2 \texttt{c7i-flex.large} (95,39 dólares por mes) & Mes & 12 & 1.135,14 & 13.621,69 \\
+2 & Disco del servidor, 30~GB gp3 (4,56 dólares por mes) & Mes & 12 & 54,26 & 651,17 \\
+3 & Servicio de Internet del equipo de desarrollo (dos conexiones durante 3,3 meses) & Mes & 6,6 & 250,00 & 1.650,00 \\
+\midrule
+ & \textbf{Total} & & & & \textbf{15.922,86} \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia con los precios de AWS consultados el 19 de noviembre de 2026, convertidos a Bs~11,90 por dólar. No se incluyen el almacenamiento de archivos (Amazon S3), la distribución con HTTPS (Amazon CloudFront), el registro de imágenes (Amazon ECR), el correo (Amazon SES) ni la dirección IP pública, cuyo costo depende del uso real. Durante el desarrollo, el costo de AWS se cubrió con los créditos del plan gratuito. El precio del servicio de Internet es un valor de referencia (supuesto).
+\end{table}
+
+Esta configuración corresponde al despliegue de demostración. Para la carga prevista en producción (20.000 postulaciones por gestión y al menos 50 administrativos concurrentes) podría requerirse una máquina de mayor capacidad o una base de datos administrada, lo que aumentaría el costo mensual; esa necesidad debe confirmarse con pruebas de carga antes de la primera convocatoria.
 
 \paragraph{10.1.1.5. Material y refrigerio}\label{sec:cap10_material}
 
-% [PENDIENTE]: Redactar este apartado.
+Este grupo reúne los gastos de logística del proyecto: la impresión y el empastado de los ejemplares del documento final, el material de escritorio, el transporte a la DUBSS para las entrevistas y validaciones, y el refrigerio de las jornadas de trabajo del equipo (Tabla~\ref{tab:costos_material}).
+
+\begin{table}[H]
+\caption{Costos de material y refrigerio}
+\label{tab:costos_material}
+\centering
+\footnotesize\linespread{1}\selectfont
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\centering\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}p{5.8cm}>{\centering\arraybackslash}p{1.5cm}>{\centering\arraybackslash}p{1.5cm}>{\raggedleft\arraybackslash}p{2.1cm}>{\raggedleft\arraybackslash}p{2.1cm}}
+\toprule
+\textbf{Ítem} & \textbf{Descripción} & \textbf{Unidad} & \textbf{Cantidad} & \textbf{P. unitario (Bs)} & \textbf{Subtotal (Bs)} \\
+\midrule
+1 & Impresión y empastado del documento final & Ejemplar & 3 & 180,00 & 540,00 \\
+2 & Material de escritorio (hojas, bolígrafos y carpetas) & Global & 1 & 100,00 & 100,00 \\
+3 & Transporte a la DUBSS para entrevistas y validaciones (ida y vuelta, dos personas) & Viaje & 10 & 12,00 & 120,00 \\
+4 & Refrigerio en las jornadas de trabajo del equipo & Jornada & 20 & 30,00 & 600,00 \\
+\midrule
+ & \textbf{Total} & & & & \textbf{1.360,00} \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia. Los precios unitarios y las cantidades son valores de referencia estimados por el equipo (supuesto).
+\end{table}
 
 \subsubsection{10.1.2. Retorno de la Inversión (ROI)}\label{sec:cap10_roi}
 
-\paragraph{10.1.2.1. Incremento en ventas por el uso del sistema}\label{sec:cap10_roi_ventas_sistema}
+El retorno de la inversión compara el beneficio neto que genera el sistema con lo que costó desarrollarlo y ponerlo en marcha:
 
-% [PENDIENTE]: Redactar este apartado.
+\begin{equation}
+ROI\,(\%) = \left(\frac{\text{Beneficio neto}}{\text{Costo de la inversión}}\right) \times 100
+\end{equation}
 
-\paragraph{10.1.2.2. Incremento en ventas por el análisis de datos}\label{sec:cap10_roi_ventas_datos}
+La DUBSS es una dirección universitaria que no vende productos ni servicios, por lo que el sistema no genera ingresos por ventas. Su beneficio económico proviene de las horas de trabajo que libera y de los gastos que evita. Por eso los tres componentes del beneficio se adaptaron a la naturaleza de la institución: el ahorro de horas en la revisión de postulaciones, el beneficio del análisis de datos y la reducción de costos en la recepción y el archivo de carpetas. El cálculo se proyecta para doce meses, con una convocatoria de 20.000 postulaciones (Capítulo~1), y se apoya en los supuestos de la Tabla~\ref{tab:roi_supuestos}, que deben validarse con la DUBSS.
 
-% [PENDIENTE]: Redactar este apartado.
+\begin{table}[H]
+\caption{Supuestos del cálculo del retorno de la inversión}
+\label{tab:roi_supuestos}
+\centering
+\footnotesize\linespread{1}\selectfont
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{9.6cm}>{\raggedleft\arraybackslash}p{4.8cm}}
+\toprule
+\textbf{Supuesto} & \textbf{Valor} \\
+\midrule
+Carpetas recibidas por gestión (Capítulo~1) & 20.000 \\
+Carpetas que hoy se alcanzan a revisar a mano (Capítulo~1) & 8.000 \\
+Expedientes finalistas que se auditan con el sistema & 2.000 \\
+Tiempo de revisión manual de una carpeta & 20 minutos \\
+Tiempo de recepción, registro y archivo de una carpeta física & 5 minutos \\
+Costo de una hora del personal administrativo (Bs~5.000 por mes entre 160 horas) & Bs~31,25 \\
+Carpetas por caja de archivo y costo de la caja & 50 carpetas; Bs~15 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia. Los dos primeros valores provienen del diagnóstico del Capítulo~1; los demás son supuestos del equipo, porque la DUBSS no cuenta con registros de tiempos ni de costos del proceso actual, y deben validarse con la institución. La cantidad de finalistas la define cada convocatoria en el sistema.
+\end{table}
+
+\paragraph{10.1.2.1. Ahorro de horas en la revisión por el uso del sistema}\label{sec:cap10_roi_ventas_sistema}
+
+Hoy el personal revisa a mano unas 8.000 carpetas por gestión. Con el sistema, el módulo de inteligencia artificial califica todas las postulaciones y el personal audita solo a los finalistas, unos 2.000 expedientes. La revisión manual se reduce así en 6.000 carpetas:
+
+\begin{center}
+Horas ahorradas $= (8.000 - 2.000) \times 20 \text{ min} \div 60 = 2.000$ horas
+\end{center}
+
+\begin{center}
+Ahorro por el uso del sistema $= 2.000 \text{ h} \times \text{Bs } 31{,}25 = \text{Bs } 62.500{,}00$
+\end{center}
+
+Además, las 12.000 postulaciones que hoy nunca se abren pasan a ser evaluadas por el sistema, lo que mejora la equidad del proceso, aunque ese beneficio no se traduce en dinero.
+
+\paragraph{10.1.2.2. Beneficio por el análisis de datos}\label{sec:cap10_roi_ventas_datos}
+
+El tablero de indicadores (CU-12) y la generación automática de planillas de asistencia (CU-09) reemplazan la elaboración manual de los informes del servicio. Se estima que, durante los diez meses de servicio del comedor, el personal dedica 16 horas al mes a elaborar los informes de asistencia y de seguimiento de la beca y 8 horas al mes a preparar las planillas que se imprimen para su firma:
+
+\begin{center}
+Horas ahorradas $= (16 + 8) \text{ h} \times 10 \text{ meses} = 240$ horas
+\end{center}
+
+\begin{center}
+Beneficio por el análisis de datos $= 240 \text{ h} \times \text{Bs } 31{,}25 = \text{Bs } 7.500{,}00$
+\end{center}
+
+Este beneficio no incluye el valor de las decisiones que la DUBSS pueda tomar con los indicadores, como ajustar los cupos o la ponderación del modelo de preselección, que no se puede estimar con los datos disponibles.
 
 \paragraph{10.1.2.3. Reducción de costos}\label{sec:cap10_roi_reduccion}
 
-% [PENDIENTE]: Redactar este apartado.
+Con la postulación en línea, solo los finalistas entregan su documentación física, por lo que la DUBSS deja de recibir, registrar y archivar 18.000 carpetas por gestión:
+
+\begin{center}
+Horas de recepción y archivo ahorradas $= 18.000 \times 5 \text{ min} \div 60 = 1.500$ horas
+\end{center}
+
+\begin{center}
+Ahorro en recepción y archivo $= 1.500 \text{ h} \times \text{Bs } 31{,}25 = \text{Bs } 46.875{,}00$
+\end{center}
+
+\begin{center}
+Ahorro en cajas de archivo $= (18.000 \div 50) \times \text{Bs } 15 = 360 \times \text{Bs } 15 = \text{Bs } 5.400{,}00$
+\end{center}
+
+\begin{center}
+Reducción de costos $= \text{Bs } 46.875{,}00 + \text{Bs } 5.400{,}00 = \text{Bs } 52.275{,}00$
+\end{center}
+
+\paragraph{Cálculo del retorno de la inversión.}
+
+Con los tres componentes se obtiene el beneficio total del primer año y, al restarle el costo de la inversión (Tabla~\ref{tab:costos_general}), el beneficio neto:
+
+\begin{center}
+Beneficio total $= \text{Bs } 62.500{,}00 + \text{Bs } 7.500{,}00 + \text{Bs } 52.275{,}00 = \text{Bs } 122.275{,}00$
+\end{center}
+
+\begin{center}
+Beneficio neto $= \text{Bs } 122.275{,}00 - \text{Bs } 84.380{,}36 = \text{Bs } 37.894{,}64$
+\end{center}
+
+\begin{center}
+$ROI = \dfrac{37.894{,}64}{84.380{,}36} \times 100 = \mathbf{44{,}91}\ \text{\textbf{\%}}$
+\end{center}
+
+Esto significa que, en un periodo de doce meses, la DUBSS recuperaría el costo del desarrollo y de la puesta en marcha del sistema y obtendría, además, un beneficio equivalente al 44,91~\% de esa inversión. Conviene precisar que la mayor parte del beneficio corresponde a horas de trabajo liberadas, que la DUBSS puede destinar a la auditoría de los finalistas y a la atención de los becados, y no a un ingreso de dinero. A partir del segundo año el retorno es mayor, porque el costo de desarrollo ya no se repite y solo se mantiene el de la infraestructura.

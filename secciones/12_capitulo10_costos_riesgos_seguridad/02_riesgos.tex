@@ -3,4 +3,57 @@
 % ------------------------------------------------------------------------------
 \subsection{10.2. Riesgos y plan de respuesta}\label{sec:cap10_riesgos}
 
-% [PENDIENTE]: Redactar este apartado.
+Un riesgo es un evento incierto que, si ocurre, afecta al proyecto o al producto: a su calendario, a su calidad o a su capacidad de cumplir lo que se espera de él. Gestionarlos consiste en identificarlos, estimar su probabilidad y su impacto, planificar cómo responder y vigilarlos durante el proyecto \parencite{pressman2010ingenieria}. La Tabla~\ref{tab:riesgos} reúne los riesgos identificados en el desarrollo y en la puesta en marcha del sistema, clasificados en técnicos, de gestión, institucionales, de seguridad y de operación. Para cada uno se indican su probabilidad estimada, su impacto, el plan de respuesta y la forma de monitorearlo y controlarlo.
+
+\refstepcounter{table}\label{tab:riesgos}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}Riesgos y plan de respuesta}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{Riesgos y plan de respuesta}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\tabcolsep}{3pt}
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.9cm}>{\centering\arraybackslash}p{1.3cm}>{\centering\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3.7cm}}
+\toprule
+\textbf{Descripción} & \textbf{Prob. (\%)} & \textbf{Impacto} & \textbf{Plan de respuesta al riesgo} & \textbf{Monitoreo y control} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Descripción} & \textbf{Prob. (\%)} & \textbf{Impacto} & \textbf{Plan de respuesta al riesgo} & \textbf{Monitoreo y control} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{5}{p{14.6cm}}{\textit{Nota.} Elaboración propia. «Prob.»: probabilidad de que el riesgo ocurra. Las probabilidades son estimaciones del equipo. El riesgo de fin de los créditos de la nube ya ocurrió: la cuenta de AWS de la demostración se cerró al terminar el plan gratuito.} \\
+\endlastfoot
+\multicolumn{5}{c}{\textbf{Riesgos técnicos}} \\
+\midrule
+El módulo de inteligencia artificial no está disponible durante la postulación & 30 & Alto & La postulación se guarda en estado «pendiente» y el sistema vuelve a calificarla de forma automática cada cinco minutos (comprobado en las pruebas del CU-03). El módulo corre en un contenedor separado que puede reiniciarse sin detener el resto. & Verificación de salud de los contenedores y métricas en Prometheus y Grafana; revisión de las postulaciones que siguen pendientes. \\
+Sobrecarga del sistema al cierre de la convocatoria (20.000 postulaciones y 50 administrativos concurrentes) & 50 & Alto & Pruebas de carga con k6 antes de cada convocatoria; ampliar la máquina virtual o separar la base de datos en un servicio administrado; límite de peticiones por usuario. & Tiempos de respuesta, uso de procesador y memoria en Grafana durante el periodo de postulación. \\
+Sesgo o error del modelo de preselección & 40 & Alto & El puntaje de la IA solo ordena la revisión: la auditoría de los finalistas sigue a cargo de la DUBSS. Las ponderaciones son configurables y versionadas, y los puntajes pueden reprocesarse (CU-26). Validar el modelo con datos históricos antes de producción. & Comparar en cada gestión el resultado de la auditoría con el puntaje de la IA; registro de cada versión del modelo. \\
+Dependencia de servicios externos (notificaciones push y correo) & 30 & Medio & Cada aviso se guarda también en la bandeja de notificaciones del sistema; los envíos tienen reintentos. Solicitar a AWS la salida del modo de prueba del correo. & Registro de los envíos fallidos y de los reintentos. \\
+\midrule
+\multicolumn{5}{c}{\textbf{Riesgos de gestión}} \\
+\midrule
+Retrasos en la entrega, por ser un equipo de dos personas & 50 & Alto & Priorización de los casos de uso (16 de prioridad alta, 7 media y 3 baja); reparto equilibrado del trabajo (13 casos de uso por persona); planificación semanal. & Seguimiento de las tareas en GitHub y revisiones periódicas con el docente. \\
+Cambios en los requisitos (puntaje mínimo, cupos y documentos por definir con la DUBSS) & 60 & Medio & Los valores que dependen de la institución son configurables por convocatoria: cupos, puntaje mínimo, cantidad de finalistas y documentos requeridos. Comunicación constante con la DUBSS. & Registro de cada cambio y de su impacto en los casos de uso y en los requisitos funcionales. \\
+\midrule
+\multicolumn{5}{c}{\textbf{Riesgos institucionales}} \\
+\midrule
+Resistencia al cambio del personal y de los postulantes & 40 & Medio & Capacitación del personal, manuales de usuario y un periodo de transición con acompañamiento del equipo. & Cantidad de consultas e incidencias en las primeras convocatorias. \\
+Falta de presupuesto o de aprobación para operar el sistema en la nube & 40 & Alto & Presentar la estimación de costos (punto 10.1.1.4); como alternativa, desplegar el sistema con Docker en un servidor de la universidad. & Seguimiento del presupuesto aprobado y de la factura mensual de la nube. \\
+Exigencia normativa de respaldo físico de la asistencia & 70 & Bajo & El sistema genera las planillas imprimibles con espacio para la firma y la fotocopia del carnet, y permite cotejarlas con el registro digital (CU-09 y CU-11). & Cotejos registrados por cada planilla. \\
+\midrule
+\multicolumn{5}{c}{\textbf{Riesgos de seguridad}} \\
+\midrule
+Acceso no autorizado o fuga de los datos socioeconómicos de los postulantes & 20 & Alto & Controles de seguridad lógica (punto 10.3.2): autenticación con JWT, permisos por rol, contraseñas con BCrypt, archivos privados con enlaces temporales y HTTPS. Atender los hallazgos de las pruebas de vulnerabilidad (punto 9.3.3). & Revisión de la bitácora de acciones (CU-25) y escaneos periódicos con OWASP ZAP. \\
+Pérdida de datos por falla del servidor & 20 & Alto & Respaldos automáticos diarios de la base de datos y del disco del servidor, guardados fuera de la máquina virtual, con pruebas periódicas de restauración. & Verificación semanal de que los respaldos se generan y pueden restaurarse. \\
+\midrule
+\multicolumn{5}{c}{\textbf{Riesgos de operación}} \\
+\midrule
+Fin de los créditos de la nube y cierre de la cuenta de demostración & 100 (ocurrió) & Medio & El sistema se despliega de forma reproducible con Docker, en un equipo local o en una cuenta institucional; el procedimiento de despliegue está documentado en el repositorio. & Presupuestos y alertas de facturación de AWS en la cuenta que use la DUBSS. \\
+Pérdida o robo del teléfono del comedor & 30 & Medio & El Administrador desactiva la cuenta o restablece su contraseña, lo que cierra sus sesiones en todos los dispositivos (CU-14); el registro de asistencia continúa desde otro teléfono con una cuenta nueva o reactivada. & Registro en la bitácora de los cambios de cuenta y de los inicios de sesión. \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
