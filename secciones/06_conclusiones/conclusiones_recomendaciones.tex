@@ -1,5 +1,6 @@
 % ==============================================================================
 % CONCLUSIONES Y RECOMENDACIONES
+% Redactadas al cierre del proyecto (30 de noviembre de 2026), una por objetivo del punto 3 del Capítulo 1.
 % ==============================================================================
 \newpage
 \section*{\normalfont\textbf{Conclusiones y Recomendaciones}}
@@ -8,13 +9,37 @@
 \subsection*{\normalfont\textbf{Conclusiones}}
 \addcontentsline{toc}{subsection}{Conclusiones}
 
-% [TEXTO TEMPORAL]: Redactar las conclusiones definitivas una vez finalizada la implementación y las pruebas del sistema.
+Al concluir el proyecto se cumplió el objetivo general: se desarrolló el Sistema de Información Web y Móvil para la Postulación y Preselección Automatizada de la Beca Comedor, que permite a la Dirección Universitaria de Bienestar Social y Salud (DUBSS) recibir las postulaciones en línea, calificar con inteligencia artificial la vulnerabilidad socioeconómica de todos los postulantes, auditar solo a los finalistas mejor puntuados, adjudicar las becas, controlar la asistencia de los becados y consultar indicadores para la toma de decisiones. Respecto de cada objetivo específico se concluye lo siguiente:
 
-A partir del perfil de proyecto desarrollado, se concluye que el proceso actual de postulación y adjudicación de la Beca Comedor en la Dirección Universitaria de Bienestar Social y Salud (DUBSS) de la Universidad Autónoma Gabriel René Moreno presenta una ineficiencia estructural significativa, derivada de la revisión manual de un volumen de solicitudes que supera ampliamente la capacidad operativa del personal administrativo. El diseño del sistema propuesto, sustentado en el Proceso Unificado de Desarrollo de Software y en un modelo de precalificación basado en Inteligencia Artificial, plantea una solución viable para automatizar la evaluación socioeconómica y garantizar una asignación más objetiva y transparente de los cupos disponibles. El marco teórico, la especificación de requisitos según IEEE 830 y el modelado UML desarrollados hasta este punto constituyen una base sólida para las siguientes fases de diseño detallado, implementación y pruebas del sistema.
+\begin{itemize}
+    \item \textbf{Captura de requisitos.} El análisis del proceso actual confirmó su problema central: de unas 20.000 carpetas por gestión solo se revisan alrededor de 8.000, para unos 900 cupos, de modo que la mayoría de las solicitudes nunca se evalúa. A partir de ese diagnóstico se especificaron, con el estándar IEEE 830, 21 requisitos funcionales y 5 requisitos no funcionales, cada uno con criterios de aceptación verificables, que sirvieron de base para todas las fases siguientes.
+
+    \item \textbf{Análisis.} Se identificaron 26 casos de uso, agrupados en seis paquetes (cuentas y acceso, convocatoria y postulación, preselección con inteligencia artificial, auditoría y adjudicación, becados y asistencia, y reportes y trazabilidad), y se modelaron con UML el dominio, los estados de la postulación y las reglas de negocio de la preselección. La separación en paquetes permitió repartir el trabajo entre los dos autores, trece casos de uso cada uno, con dependencias claras entre ellos.
+
+    \item \textbf{Diseño.} Se diseñó una arquitectura con un \textit{backend} en Spring Boot que expone una API REST, un panel web en React, una aplicación móvil en Flutter y un módulo de inteligencia artificial independiente en Python, sobre una base de datos PostgreSQL. Esta separación permitió que la falla del módulo de IA no detenga la postulación: la solicitud queda pendiente y se califica de forma automática cuando el módulo vuelve a estar disponible, como se comprobó en las pruebas del CU-03. Se diseñaron, además, las interfaces de cada tipo de usuario.
+
+    \item \textbf{Implementación.} Se implementaron los 26 casos de uso. El módulo de IA calcula para cada postulación un puntaje de vulnerabilidad de hasta 70 puntos, que se suma al rendimiento académico registrado en la auditoría, de hasta 30 puntos; las ponderaciones del modelo son configurables y versionadas, y los puntajes pueden recalcularse cuando la DUBSS las ajusta. El tablero de indicadores de Business Intelligence muestra la cobertura de los cupos, el perfil de los puntajes, la asistencia de los becados y la evolución de las postulaciones y las adjudicaciones entre gestiones. Las proyecciones predictivas mencionadas en el objetivo general no se incluyeron en el alcance final del sistema, porque se priorizaron los casos de uso del proceso de adjudicación; quedan como trabajo futuro.
+
+    \item \textbf{Pruebas.} Se ejecutaron 84 casos de prueba de caja negra sobre los 26 casos de uso y se probaron con el método del camino básico 169 caminos independientes del código del \textit{backend}; todos obtuvieron el resultado esperado. Las pruebas de vulnerabilidad, con OWASP ZAP y con doce pruebas dirigidas, no encontraron vulnerabilidades de riesgo alto en la API, y señalaron mejoras de configuración en el servidor del panel web. Las pruebas quedaron automatizadas, por lo que pueden repetirse después de cada cambio.
+\end{itemize}
+
+Por último, el análisis económico del Capítulo~10 estima que el desarrollo y el primer año de operación cuestan Bs~86.650,76 y que, por las horas de revisión y de archivo que libera, el sistema tendría un retorno de la inversión de 33,34~\% en doce meses. Más allá del ahorro, el principal aporte del sistema es la equidad: todas las postulaciones se evalúan con el mismo criterio, y no solo las que el personal alcanza a revisar.
 
 \subsection*{\normalfont\textbf{Recomendaciones}}
 \addcontentsline{toc}{subsection}{Recomendaciones}
 
-% [TEXTO TEMPORAL]: Redactar las recomendaciones definitivas una vez finalizada la implementación y las pruebas del sistema.
+Para la puesta en marcha y la evolución del sistema se recomienda:
 
-Se recomienda continuar con las fases de Elaboración y Construcción del PUDS conforme al cronograma establecido, dando prioridad a la validación del modelo de precalificación con datos históricos reales de la DUBSS antes de su despliegue en producción. Asimismo, se sugiere planificar con anticipación la capacitación del personal administrativo y de auditoría en el uso del nuevo sistema, y establecer desde etapas tempranas los protocolos de seguridad y resguardo de la información socioeconómica de los postulantes, dada la sensibilidad de dichos datos.
+\begin{itemize}
+    \item \textbf{Validar el modelo de preselección con datos históricos de la DUBSS} antes de la primera convocatoria real, comparando el orden que propone la IA con las decisiones de gestiones anteriores, y ajustar las ponderaciones a la política de becas de la institución.
+
+    \item \textbf{Definir con la DUBSS los parámetros institucionales} que el sistema deja configurables: el número de cupos, el puntaje mínimo para adjudicar, los plazos de entrega y de corrección, los documentos requeridos y las condiciones de elegibilidad.
+
+    \item \textbf{Realizar pruebas de carga} con el volumen previsto (20.000 postulaciones por gestión y al menos 50 administrativos concurrentes) y, según sus resultados, ampliar el servidor o trasladar la base de datos a un servicio administrado. Configurar, además, respaldos automáticos diarios.
+
+    \item \textbf{Atender las mejoras de seguridad} de las pruebas de vulnerabilidad: agregar las cabeceras de seguridad HTTP en el servidor del panel web, validar que los nombres y apellidos no contengan etiquetas HTML y aplicar el límite de peticiones con la dirección real de cada usuario.
+
+    \item \textbf{Capacitar al personal} de la DUBSS y del comedor, y acompañar a los postulantes durante la primera convocatoria en línea, para facilitar la transición desde el proceso en papel.
+
+    \item \textbf{Ampliar el sistema en versiones futuras} con las proyecciones predictivas de demanda de becas y de asistencia, que complementarían el tablero de indicadores en la planificación de cada gestión.
+\end{itemize}
