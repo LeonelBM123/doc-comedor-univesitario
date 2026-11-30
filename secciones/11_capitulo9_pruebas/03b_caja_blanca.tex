@@ -5,7 +5,7 @@
 % Camino / Entrada / Salida. Macros y estilos: config/grafos_cb.tex (modelo SW2).
 % El nodo final se llama «F»; en Entrada, «?» indica que la variable no influye en el camino.
 % ARCHIVO GENERADO a partir del script de la sesión de trabajo; editar con cuidado.
-% Resultado: ejecutado con JUnit y Mockito (pruebas *CajaBlancaTest del backend, 124 caminos factibles, todos correctos).
+% Resultado: ejecutado con JUnit y Mockito (pruebas *CajaBlancaTest del backend, 131 caminos factibles, todos correctos).
 % ------------------------------------------------------------------------------
 
 % ==============================================================================
@@ -1097,9 +1097,130 @@ private void validar(DatosConvocatoria c) {
 \vspace{-0.5\baselineskip}
 
 % ==============================================================================
+% CU-09. GENERAR PLANILLA DE ASISTENCIA: PlanillaAsistenciaService.generar
+% ==============================================================================
+\paragraph{9.3.2.9. Caso de uso: Generar planilla de asistencia (CU-09).}
+
+Método analizado: \texttt{PlanillaAsistenciaService.generar}. Genera el PDF de la planilla y la registra. Se muestran en línea las ayudas \texttt{exigirConvocatoria}, \texttt{validarPeriodo} y \texttt{exigirBecados}. Sus seis decisiones son: (1) ¿la convocatoria no existe?; (3) ¿la fecha final es anterior a la inicial?; (5) ¿el inicio es anterior a la gestión?; (7) ¿el fin es posterior a la gestión?; (8) ¿el periodo supera los 31 días?; y (10) ¿no hay becas vigentes? Por tanto $V(G)=7$.
+
+\begin{figure}[H]
+\caption{Código de \texttt{PlanillaAsistenciaService.generar} y sus nodos (CU-09)}
+\label{fig:cod_cu09}
+\centering
+\begin{lstlisting}[language=Java, columns=fixed, basicstyle=\ttfamily\fontsize{6.8}{7.6}\selectfont, commentstyle=\bfseries\ttfamily\fontsize{6.8}{7.6}\selectfont, breaklines=false, xleftmargin=0pt]
+// Archivo: projects/backend/comedor-uagrm-core/src/main/java/com/comedoruagrm/
+//   backend/features/planillas/service/PlanillaAsistenciaService.java
+public ResultadoAuditado<PlanillaResponse> generar(UUID actorCodigo,
+        UUID convocatoriaCodigo, LocalDate desde, LocalDate hasta) {
+    Usuario actor = usuarioService.obtenerPorCodigo(actorCodigo);             // 1
+    DatosConvocatoria c = consulta.convocatoria(convocatoriaCodigo)            // 1
+            .orElseThrow(() -> new NotFoundException(ERR_PRI_01, "..."));       // 2
+    if (hasta.isBefore(desde)) {                                               // 3
+        throw new ValidationException(ERR_PLA_01, "...");                     // 4
+    }
+    if (desde.isBefore(c.gestionDesde())                                       // 5
+            || hasta.isAfter(c.gestionHasta())) {                              // 7
+        throw new ValidationException(ERR_PLA_02, "...");                     // 6
+    }
+    if (ChronoUnit.DAYS.between(desde, hasta) + 1 > MAX_DIAS) {                // 8
+        throw new ValidationException(ERR_PLA_03, "...");                     // 9
+    }
+    List<Becado> becados = consulta.becadosVigentes(c.id());                   // 10
+    if (becados.isEmpty()) {                                                   // 10
+        throw new ConflictException(ERR_PLA_04, "...");                       // 11
+    }
+    byte[] pdf = pdfService.generar(datos(c, desde, hasta, becados, ...));     // 12
+    almacenamiento.subir(ruta, pdf, MIME_PDF);                                 // 12
+    PlanillaAsistencia planilla = planillaRepository.saveAndFlush(...);        // 12
+    return new ResultadoAuditado<>(respuesta, ...);                            // 12
+}                                                                              // F
+\end{lstlisting}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia a partir del código del \textit{backend}, abreviado. Las dos primeras líneas son la ruta del archivo desde la raíz del repositorio y el número final de cada línea es su nodo en la Figura~\ref{fig:gf_cu09}; \textit{F} es el nodo final.
+\end{figure}
+
+\begin{figure}[H]
+\caption{Grafo de flujo del método \texttt{PlanillaAsistenciaService.generar} (CU-09)}
+\label{fig:gf_cu09}
+\centering
+\begin{tikzpicture}
+\node[cgi] (gI) at (0,0.0) {Inicio};
+\node[cgp] (g1) at (0,-1.1) {1};
+\node[cgs] (g2) at (2,-1.1) {2};
+\node[cgp] (g3) at (0,-2.2) {3};
+\node[cgs] (g4) at (2,-2.2) {4};
+\node[cgp] (g5) at (0,-3.3) {5};
+\node[cgs] (g6) at (2,-3.85) {6};
+\node[cgp] (g7) at (0,-4.4) {7};
+\node[cgp] (g8) at (0,-5.5) {8};
+\node[cgs] (g9) at (2,-5.5) {9};
+\node[cgp] (g10) at (0,-6.6) {10};
+\node[cgs] (g11) at (2,-6.6) {11};
+\node[cgs] (g12) at (0,-7.7) {12};
+\node[cgf] (gF) at (0,-8.8) {F};
+\draw[fca] (gI) -- (g1);
+\draw[fca] (g1) -- node[above,font=\scriptsize]{V} (g2);
+\draw[fca] (g1) -- node[right,font=\scriptsize]{F} (g3);
+\draw[fca] (g2.east) -- (5.0,-1.1) |- (gF.east);
+\draw[fca] (g3) -- node[above,font=\scriptsize]{V} (g4);
+\draw[fca] (g3) -- node[right,font=\scriptsize]{F} (g5);
+\draw[fca] (g4.east) -- (4.7,-2.2) |- (gF.east);
+\draw[fca] (g5) -- node[above,font=\scriptsize]{V} (g6);
+\draw[fca] (g5) -- node[right,font=\scriptsize]{F} (g7);
+\draw[fca] (g7) -- node[below,font=\scriptsize]{V} (g6);
+\draw[fca] (g7) -- node[right,font=\scriptsize]{F} (g8);
+\draw[fca] (g6.east) -- (4.4,-3.85) |- (gF.east);
+\draw[fca] (g8) -- node[above,font=\scriptsize]{V} (g9);
+\draw[fca] (g8) -- node[right,font=\scriptsize]{F} (g10);
+\draw[fca] (g9.east) -- (4.1,-5.5) |- (gF.east);
+\draw[fca] (g10) -- node[above,font=\scriptsize]{V} (g11);
+\draw[fca] (g10) -- node[right,font=\scriptsize]{F} (g12);
+\draw[fca] (g11.east) -- (3.8,-6.6) |- (gF.east);
+\draw[fca] (g12) -- (gF);
+\end{tikzpicture}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia. Los nodos sombreados son de decisión y llevan el número de la instrucción de la Figura~\ref{fig:cod_cu09}. \textit{V} y \textit{F} indican el resultado verdadero o falso de la condición. $V(G)=A-N+2=19-14+2=7$ y $V(G)=P+1=6+1=7$.
+\end{figure}
+
+\refstepcounter{table}\label{tab:cb_cu09}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}Caminos básicos y casos de prueba de CU-09 (caja blanca)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{Caminos básicos y casos de prueba de CU-09 (caja blanca)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{2.3cm}}
+\toprule
+\textbf{Camino} & \textbf{Entrada} & \textbf{Salida} & \textbf{Resultado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Camino} & \textbf{Entrada} & \textbf{Salida} & \textbf{Resultado} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{4}{p{\dimexpr13.2cm+6\tabcolsep\relax}}{\textit{Nota.} Elaboración propia a partir de RF-05. $V(G)=7$: los 7 caminos son factibles. «?» indica que la variable no influye en el camino. Resultado: ejecución con JUnit y Mockito de \texttt{PlanillaAsistenciaServiceCajaBlancaTest} el 30 de noviembre de 2026.} \\
+\endlastfoot
+1, 2, F & Convocatoria inexistente & Error \texttt{ERR\_PRI\_01}: la convocatoria no existe. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 4, F & Del 20/11/2026 al 10/11/2026 & Error \texttt{ERR\_PLA\_01}: la fecha final no puede ser anterior a la inicial. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 5, 6, F & Del 20/06/2026 al 10/07/2026 (gestión desde el 01/07/2026) & Error \texttt{ERR\_PLA\_02}: el periodo debe estar dentro de la gestión. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 5, 7, 6, F & Del 20/12/2026 al 10/01/2027 (gestión hasta el 31/12/2026) & Error \texttt{ERR\_PLA\_02}. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 5, 7, 8, 9, F & Del 01/10/2026 al 30/11/2026 (61 días) & Error \texttt{ERR\_PLA\_03}: el periodo no puede superar los 31 días. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 5, 7, 8, 10, 11, F & Del 01/11/2026 al 30/11/2026, sin becas vigentes & Error \texttt{ERR\_PLA\_04}: no hay a quién incluir en la planilla. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 5, 7, 8, 10, 12, F & Del 01/11/2026 al 30/11/2026, 4 becas vigentes & Se genera el PDF, se sube al almacenamiento y se registra la planilla con 4 becados. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+% ==============================================================================
 % CU-12. DASHBOARD DE INDICADORES BI: IndicadoresService.obtener
 % ==============================================================================
-\paragraph{9.3.2.9. Caso de uso: Visualizar dashboard de indicadores BI (CU-12).}
+\paragraph{9.3.2.10. Caso de uso: Visualizar dashboard de indicadores BI (CU-12).}
 
 Método analizado: \texttt{IndicadoresService.obtener}, que arma los indicadores de una gestión. Sus cinco decisiones son: (2) ¿no hay gestión?; (4) y (12) ¿no hay convocatoria? (operadores ternarios del identificador y del resumen); (8) ¿las postulaciones son cero?; y (9) ¿los finalistas son cero? Las dos últimas forman la expresión \texttt{\&\&} de «sin datos». Por tanto $V(G)=6$.
 
@@ -1219,7 +1340,7 @@ IndicadoresResponse obtener(UUID gestionCodigo, UUID convocatoriaCodigo) {
 % ==============================================================================
 % CU-13. GESTIONAR CONVOCATORIA: ConvocatoriaEstadoService.abrir y DocumentosConvocatoriaService.validar
 % ==============================================================================
-\paragraph{9.3.2.10. Caso de uso: Gestionar convocatoria y gestión académica (CU-13).}
+\paragraph{9.3.2.11. Caso de uso: Gestionar convocatoria y gestión académica (CU-13).}
 
 Primer método analizado: \texttt{ConvocatoriaEstadoService.abrir} (apertura de una convocatoria). Sus tres decisiones son: (2) ¿la convocatoria no está en borrador?; (4) ¿hay otra convocatoria abierta en la misma gestión académica?; y (7) ¿el guardado choca con el índice único parcial (\texttt{DataIntegrityViolationException}), por dos aperturas simultáneas? Por tanto $V(G)=4$.
 
@@ -1434,7 +1555,7 @@ public Map<TipoDocumento, Boolean> validar(List<DocumentoRequeridoRequest> docum
 % ==============================================================================
 % CU-14. GESTIONAR USUARIOS Y ROLES: UsuarioPersonalService.desactivar
 % ==============================================================================
-\paragraph{9.3.2.11. Caso de uso: Gestionar usuarios y roles (CU-14).}
+\paragraph{9.3.2.12. Caso de uso: Gestionar usuarios y roles (CU-14).}
 
 Método analizado: \texttt{UsuarioPersonalService.desactivar}. Sus tres decisiones son: (2) ¿es la propia cuenta?; (4) ¿la cuenta ya está desactivada?; y (6) ¿la cuenta es de un administrador? Por tanto $V(G)=4$.
 
@@ -1534,7 +1655,7 @@ public ResultadoAuditado<UsuarioPersonalResponse> desactivar(UUID actorCodigo, U
 % ==============================================================================
 % CU-15. RECUPERAR CONTRASEÑA Y GESTIONAR PERFIL: PerfilService.actualizar
 % ==============================================================================
-\paragraph{9.3.2.12. Caso de uso: Recuperar contraseña y gestionar perfil (CU-15).}
+\paragraph{9.3.2.13. Caso de uso: Recuperar contraseña y gestionar perfil (CU-15).}
 
 Método analizado: \texttt{PerfilService.actualizar} (gestión del perfil). Sus nueve decisiones son: (2) ¿se indicó un correo?; (3) ¿el correo es distinto del actual?; (4) ¿el correo ya existe?; (7) ¿se indicó un teléfono?; (8) ¿la cuenta no tiene postulante?; (10) ¿el teléfono es distinto del actual?; (12) ¿hay campos modificados?; (13) ¿existe el postulante?; y (15) ¿la base de datos rechaza el guardado? Por tanto $V(G)=10$.
 
@@ -1688,7 +1809,7 @@ public ResultadoAuditado<PerfilResponse> actualizar(UUID usuarioCodigo,
 % ==============================================================================
 % CU-16. DIGITALIZAR Y ADJUNTAR DOCUMENTOS: ReglasArchivoDocumento.validar
 % ==============================================================================
-\paragraph{9.3.2.13. Caso de uso: Digitalizar y adjuntar documentos (CU-16).}
+\paragraph{9.3.2.14. Caso de uso: Digitalizar y adjuntar documentos (CU-16).}
 
 Método analizado: \texttt{ReglasArchivoDocumento.validar}. Valida cada archivo antes de guardarlo. Sus ocho decisiones son: (1) ¿no llegó el archivo?; (4) ¿no tiene contenido?; (6) ¿el contenido está vacío?; (7) ¿supera el tamaño máximo?; (9) ¿el formato real no se reconoce?; (10) ¿el formato no está permitido?; (12) ¿el tipo declarado es uno conocido?; y (13) ¿no coincide con el contenido? Por tanto $V(G)=9$.
 
@@ -1818,7 +1939,7 @@ public Formato validar(ArchivoSubido archivo) {
 % ==============================================================================
 % CU-17. GUARDAR BORRADOR DE POSTULACIÓN: BorradorPostulacionService.guardar
 % ==============================================================================
-\paragraph{9.3.2.14. Caso de uso: Guardar borrador de postulación (CU-17).}
+\paragraph{9.3.2.15. Caso de uso: Guardar borrador de postulación (CU-17).}
 
 Método analizado: \texttt{BorradorPostulacionService.guardar}. Sus cuatro decisiones son: (2) ¿no está en borrador?; (3) ¿no está devuelta?; (5) ¿la petición llegó vacía?; y (8) ¿hay datos inválidos? Por tanto $V(G)=5$.
 
@@ -1928,7 +2049,7 @@ public BorradorGuardadoResponse guardar(UUID usuarioCodigo, UUID postulacionCodi
 % ==============================================================================
 % CU-18. VALIDAR ELEGIBILIDAD Y DUPLICADOS: ValidacionPostulacionService.verificarSinDuplicados
 % ==============================================================================
-\paragraph{9.3.2.15. Caso de uso: Validar elegibilidad y duplicados (CU-18).}
+\paragraph{9.3.2.16. Caso de uso: Validar elegibilidad y duplicados (CU-18).}
 
 Método analizado: \texttt{ValidacionPostulacionService.verificarSinDuplicados}. Es el método privado que \texttt{validar} invoca después de comprobar la elegibilidad y que la convocatoria esté abierta. Sus cuatro decisiones son: (2) ¿quedan postulaciones del postulante en la gestión por revisar?; (3) ¿es un borrador?; (4) ¿está devuelta?; y (5) ¿es de la misma convocatoria? Por tanto $V(G)=5$.
 
@@ -2029,7 +2150,7 @@ private UUID verificarSinDuplicados(DatosPostulante postulante, DatosConvocatori
 % ==============================================================================
 % CU-19. DEVOLVER POSTULACIÓN PARA CORRECCIÓN: DevolucionService.devolver
 % ==============================================================================
-\paragraph{9.3.2.16. Caso de uso: Devolver postulación para corrección (CU-19).}
+\paragraph{9.3.2.17. Caso de uso: Devolver postulación para corrección (CU-19).}
 
 Método analizado: \texttt{DevolucionService.devolver}. Sus cuatro decisiones son: (2) ¿la postulación ya no está «calificada»?; (4) ¿los resultados de la convocatoria ya fueron publicados?; (6) ¿falta una auditoría posterior a la última devolución?; y (9) ¿el historial no trae fecha de creación? (operador ternario de la fecha de respuesta). Por tanto $V(G)=5$.
 
@@ -2153,7 +2274,7 @@ public ResultadoAuditado<DevolucionResponse> devolver(UUID actorCodigo,
 % ==============================================================================
 % CU-20. ARCHIVAR O RECHAZAR POSTULACIÓN: CierrePostulacionService.cerrar
 % ==============================================================================
-\paragraph{9.3.2.17. Caso de uso: Archivar o rechazar postulación (CU-20).}
+\paragraph{9.3.2.18. Caso de uso: Archivar o rechazar postulación (CU-20).}
 
 Método analizado: \texttt{CierrePostulacionService.cerrar} (método privado que usan \texttt{archivar} y \texttt{rechazar}). Sus tres decisiones son: (2) ¿la postulación ya no está «calificada»?; (4) ¿los resultados de la convocatoria ya fueron publicados?; y (7) ¿el historial no trae fecha de creación? (operador ternario de la fecha de respuesta). Por tanto $V(G)=4$.
 
@@ -2263,7 +2384,7 @@ private ResultadoAuditado<CierrePostulacionResponse> cerrar(Accion accion,
 % ==============================================================================
 % CU-21. NOTIFICAR FINALISTAS Y PUBLICAR COMUNICADOS: FinalistaService.registrarEntrega
 % ==============================================================================
-\paragraph{9.3.2.18. Caso de uso: Notificar finalistas y publicar comunicados (CU-21).}
+\paragraph{9.3.2.19. Caso de uso: Notificar finalistas y publicar comunicados (CU-21).}
 
 Método analizado: \texttt{FinalistaService.registrarEntrega} (registro de la entrega de documentación física). Sus seis decisiones son: (2) ¿no se indicó fecha de recepción? (operador ternario); (5) ¿la fecha es futura?; (7) ¿no hay una entrega previa? (operador ternario); (11) ¿hay una fecha anterior?; (13) ¿hay observaciones?; y (14) ¿las observaciones no están en blanco? Por tanto $V(G)=7$.
 
@@ -2395,7 +2516,7 @@ public ResultadoAuditado<FinalistaResponse> registrarEntrega(UUID actorCodigo,
 % ==============================================================================
 % CU-22. PUBLICAR RESULTADOS DE ADJUDICACIÓN: PublicacionResultadosService.publicar
 % ==============================================================================
-\paragraph{9.3.2.19. Caso de uso: Publicar resultados de adjudicación (CU-22).}
+\paragraph{9.3.2.20. Caso de uso: Publicar resultados de adjudicación (CU-22).}
 
 Método analizado: \texttt{PublicacionResultadosService.publicar}. Sus tres decisiones son: (2) ¿los resultados ya fueron publicados?; (4) ¿la convocatoria no está cerrada?; y (7) ¿quedan postulaciones calificadas sin decidir? Por tanto $V(G)=4$.
 
@@ -2502,7 +2623,7 @@ public ResultadoAuditado<PublicacionResultadoResponse> publicar(UUID actorCodigo
 % ==============================================================================
 % CU-23. GESTIONAR PADRÓN DE BECADOS (BAJA, SUSPENSIÓN, REEMPLAZO): BecaEstadoService.reemplazar
 % ==============================================================================
-\paragraph{9.3.2.20. Caso de uso: Gestionar padrón de becados (baja, suspensión, reemplazo) (CU-23).}
+\paragraph{9.3.2.21. Caso de uso: Gestionar padrón de becados (baja, suspensión, reemplazo) (CU-23).}
 
 Método analizado: \texttt{BecaEstadoService.reemplazar}. Ocupa el cupo liberado por una baja con el siguiente postulante disponible de la lista priorizada. Se muestran en línea las ayudas \texttt{bloquear}, \texttt{exigirReemplazable} y \texttt{candidato}. Sus seis decisiones son: (1) ¿la beca no existe?; (3) ¿la beca desapareció al bloquearla?; (5) ¿la beca no está dada de baja?; (7) ¿ya fue reemplazada?; (9) ¿no hay un postulante disponible?; y (11) ¿el candidato actual no es el que confirmó el administrador? Por tanto $V(G)=7$.
 

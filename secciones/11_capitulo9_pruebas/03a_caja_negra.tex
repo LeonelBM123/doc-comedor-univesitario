@@ -902,6 +902,156 @@ Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
 \addtocounter{table}{-1}
 \vspace{-0.5\baselineskip}
 
+\paragraph{CU-09. Generar planilla de asistencia.}\label{sec:cn_cu09} 
+
+\refstepcounter{table}\label{tab:cn_cu09_a}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-09. Generar planilla de asistencia (planilla de un mes)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-09. Generar planilla de asistencia (planilla de un mes)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-09. Generar planilla de asistencia (planilla de un mes)} \\
+Descripción & {El administrador genera la planilla imprimible de asistencia de un periodo válido.} \\
+Precondición & {Convocatoria «[PRUEBA] E08» con 4 becas vigentes.} \\
+Datos de entrada & {Desde 01/11/2026; hasta 30/11/2026.} \\
+Condición de ejecución & {El periodo debe estar dentro de la gestión y no superar 31 días.} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/291_CN_CU-09_A_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Abrir «Planillas» y elegir la convocatoria «[PRUEBA] E08».\newline 2. Escribir el periodo del 01/11/2026 al 30/11/2026.\newline 3. Pulsar «Generar planilla».} \\
+Resultado esperado & {Se genera el PDF de la planilla con los becados vigentes y queda registrada en «Planillas generadas».} \\
+Resultado obtenido & {Se mostró «Planilla generada para 01/11/2026 – 30/11/2026 con 4 becados» con el enlace «Descargar», y la lista «Planillas generadas» incluyó el periodo con 4 becados, la fecha de generación y «Administrador DUBSS».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/292_CN_CU-09_A_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu09_b}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-09. Generar planilla de asistencia (fecha final anterior a la inicial)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-09. Generar planilla de asistencia (fecha final anterior a la inicial)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-09. Generar planilla de asistencia (fecha final anterior a la inicial)} \\
+Descripción & {No se genera una planilla con un periodo invertido.} \\
+Precondición & {Convocatoria «[PRUEBA] E08».} \\
+Datos de entrada & {Desde 20/11/2026; hasta 10/11/2026.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/293_CN_CU-09_B_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Abrir «Planillas» y elegir la convocatoria «[PRUEBA] E08».\newline 2. Escribir el periodo del 20/11/2026 al 10/11/2026.\newline 3. Pulsar «Generar planilla».} \\
+Resultado esperado & {El sistema no genera la planilla e indica que la fecha final no puede ser anterior a la inicial (ERR\_PLA\_01).} \\
+Resultado obtenido & {Se mostró «La fecha final no puede ser anterior a la inicial» y no se agregó ninguna planilla.} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/294_CN_CU-09_B_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu09_c}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-09. Generar planilla de asistencia (periodo fuera de la gestión)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-09. Generar planilla de asistencia (periodo fuera de la gestión)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-09. Generar planilla de asistencia (periodo fuera de la gestión)} \\
+Descripción & {No se genera una planilla que sale de la gestión académica.} \\
+Precondición & {Convocatoria «[PRUEBA] E08».} \\
+Datos de entrada & {Desde 20/12/2026; hasta 10/01/2027.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/295_CN_CU-09_C_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Abrir «Planillas» y elegir la convocatoria «[PRUEBA] E08».\newline 2. Escribir el periodo del 20/12/2026 al 10/01/2027.\newline 3. Pulsar «Generar planilla».} \\
+Resultado esperado & {El sistema no genera la planilla e indica que el periodo debe estar dentro de la gestión (ERR\_PLA\_02).} \\
+Resultado obtenido & {Se mostró «El periodo debe estar dentro de la gestión [PRUEBA] Escenarios» y no se agregó ninguna planilla.} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/296_CN_CU-09_C_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu09_d}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-09. Generar planilla de asistencia (periodo de más de 31 días)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-09. Generar planilla de asistencia (periodo de más de 31 días)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-09. Generar planilla de asistencia (periodo de más de 31 días)} \\
+Descripción & {No se genera una planilla con más días que columnas de firma.} \\
+Precondición & {Convocatoria «[PRUEBA] E08».} \\
+Datos de entrada & {Desde 01/10/2026; hasta 30/11/2026 (61 días).} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/297_CN_CU-09_D_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Abrir «Planillas» y elegir la convocatoria «[PRUEBA] E08».\newline 2. Escribir el periodo del 01/10/2026 al 30/11/2026.\newline 3. Pulsar «Generar planilla».} \\
+Resultado esperado & {El sistema no genera la planilla e indica el máximo de 31 días (ERR\_PLA\_03).} \\
+Resultado obtenido & {Se mostró «El periodo no puede superar los 31 días» y no se agregó ninguna planilla.} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/298_CN_CU-09_D_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
 \paragraph{CU-12. Visualizar dashboard de indicadores BI.}\label{sec:cn_cu12} 
 
 \refstepcounter{table}\label{tab:cn_cu12_a}
