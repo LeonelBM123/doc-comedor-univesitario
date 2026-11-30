@@ -77,7 +77,142 @@ Se aplicó el método del camino básico a un método del \textit{backend} por c
 
 \subsubsection{9.3.3. Pruebas de Vulnerabilidad}\label{sec:cap9_vulnerabilidad}
 
-Las pruebas de vulnerabilidad evaluaron los controles de seguridad enunciados en el punto~9.1.2. Por cada control se realizó un ataque o uso indebido concreto contra el sistema en ejecución, principalmente sobre la API, que es la puerta de entrada común del panel web y de la aplicación móvil, y se comparó la respuesta con la esperada. Antes de describir los resultados conviene resumir los mecanismos de seguridad implementados, que son los que estas pruebas ponen a prueba:
+Las pruebas de vulnerabilidad se realizaron en dos partes. Primero, se analizó el sistema con OWASP ZAP, una herramienta especializada en encontrar vulnerabilidades en aplicaciones web, tanto sobre el panel web como sobre la API. Después, se complementó el análisis con doce pruebas dirigidas a los controles de seguridad enunciados en el punto~9.1.2, que la herramienta no puede evaluar por sí sola porque requieren conocer las reglas del sistema (roles, sesiones, bloqueo de cuentas y validación de archivos).
+
+\paragraph{Herramienta utilizada: OWASP ZAP.}
+
+OWASP ZAP (\textit{Zed Attack Proxy}) es una herramienta libre y de código abierto para pruebas de penetración de aplicaciones web, desarrollada originalmente dentro del proyecto OWASP (\textit{Open Worldwide Application Security Project}) y mantenida actualmente con el apoyo de Checkmarx. Funciona como un intermediario entre el navegador y la aplicación: registra cada petición y cada respuesta y las analiza para identificar vulnerabilidades. Ofrece dos modos de análisis:
+
+\begin{itemize}
+    \item \textbf{Escaneo pasivo.} Revisa las respuestas que la aplicación ya entregó, sin modificar ninguna petición, en busca de problemas de configuración: cabeceras de seguridad ausentes, \textit{cookies} sin protección, filtración de información en mensajes de error o comentarios, y librerías con vulnerabilidades conocidas.
+    \item \textbf{Escaneo activo.} Ataca la aplicación: repite las peticiones modificando sus parámetros con cargas maliciosas para comprobar si es vulnerable a inyección SQL, secuencias de comandos (XSS), inyección de comandos, recorrido de directorios, inclusión de archivos y vulnerabilidades conocidas de los \textit{frameworks}, como Log4Shell o Spring4Shell.
+\end{itemize}
+
+Para recorrer la aplicación, ZAP puede seguir los enlaces de las páginas (araña o \textit{spider}) o importar la especificación OpenAPI de una API, que describe todas sus rutas y parámetros. Al terminar genera un informe HTML con las alertas encontradas, clasificadas por nivel de riesgo (alto, medio, bajo e informativo) y por el grado de confianza del hallazgo. Se utilizó la versión 2.17.1, ejecutada desde su imagen oficial de Docker, lo que evita instalarla en el equipo y permite repetir el análisis con los mismos parámetros.
+
+\paragraph{Procedimiento.}
+
+El análisis se realizó el 30 de noviembre de 2026 sobre el sistema levantado en el equipo local, en dos ejecuciones:
+
+\begin{enumerate}
+    \item \textbf{Escaneo del panel web} con el guion \texttt{zap-\allowbreak{}baseline.\allowbreak{}py}: la araña recorrió el panel durante dos minutos y ZAP aplicó sobre las respuestas sus reglas de escaneo pasivo.
+    \item \textbf{Escaneo de la API} con el guion \texttt{zap-\allowbreak{}api-\allowbreak{}scan.\allowbreak{}py}: ZAP importó la especificación OpenAPI que publica el \textit{backend} (155 rutas y variantes) y ejecutó sobre ellas el escaneo pasivo y el activo, sin iniciar sesión, como lo haría un atacante externo. Como la API limita a 100 las peticiones por minuto de una misma dirección IP (control que se evalúa en la prueba V-12), el ataque se configuró con una pausa de 700 milisegundos entre peticiones y un solo hilo, para que el límite no bloqueara el análisis, y con una duración máxima de 30 minutos.
+\end{enumerate}
+
+Las órdenes ejecutadas fueron las siguientes:
+
+\begin{lstlisting}[language={}, columns=fixed, basicstyle=\ttfamily\scriptsize, breaklines=true, xleftmargin=0pt]
+# 1. Panel web: spider de 2 minutos y escaneo pasivo
+docker run --rm --network container:comedor-uagrm-frontend \
+  -v ./docs/pruebas-vulnerabilidad:/zap/wrk ghcr.io/zaproxy/zaproxy:stable \
+  zap-baseline.py -t http://localhost:5173 -m 2 -r zap-web.html -J zap-web.json -I
+
+# 2. API: importa la especificacion OpenAPI y ejecuta el escaneo pasivo y el activo
+docker run --rm --network container:comedor-uagrm-core \
+  -v ./docs/pruebas-vulnerabilidad:/zap/wrk ghcr.io/zaproxy/zaproxy:stable \
+  zap-api-scan.py -t http://localhost:8080/v3/api-docs -f openapi \
+  -r zap-api.html -J zap-api.json -I \
+  -z "-config scanner.delayInMs=700 -config scanner.threadPerHost=1 \
+      -config scanner.maxScanDurationInMins=30"
+\end{lstlisting}
+
+Cada ejecución dejó su informe en HTML, que se revisó en el navegador, y en JSON. Los informes completos se conservan en el repositorio del software, en la carpeta \texttt{docs/\allowbreak{}pruebas-\allowbreak{}vulnerabilidad}.
+
+\paragraph{Resultados del escaneo del panel web.}
+
+La araña recorrió 11 direcciones del panel y ZAP aplicó sobre sus respuestas todas sus reglas de escaneo pasivo. No se encontraron alertas de riesgo alto; se registraron 2 de riesgo medio, 5 de riesgo bajo y 2 informativas (Figura~\ref{fig:zap_web} y Tabla~\ref{tab:zap_web}).
+
+\begin{figure}[H]
+\caption{Resumen del informe de OWASP ZAP sobre el panel web}
+\label{fig:zap_web}
+\centering
+\fcolorbox{gray}{white}{\includegraphics[width=0.85\textwidth,keepaspectratio]{images/333_VUL_ZAP_panel_web.jpg}}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Captura del informe HTML generado por ZAP 2.17.1 el 30 de noviembre de 2026. Elaboración propia.
+\end{figure}
+
+\refstepcounter{table}\label{tab:zap_web}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}Alertas de OWASP ZAP sobre el panel web}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{Alertas de OWASP ZAP sobre el panel web}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\tabcolsep}{3pt}
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+\textbf{Alerta} & \textbf{Riesgo} & \textbf{Significado} & \textbf{Análisis y acción} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Alerta} & \textbf{Riesgo} & \textbf{Significado} & \textbf{Análisis y acción} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{4}{p{14.5cm}}{\textit{Nota.} Elaboración propia a partir del informe \texttt{zap-\allowbreak{}web.\allowbreak{}html}.} \\
+\endlastfoot
+\textit{Content Security Policy (CSP) Header Not Set} & Medio & El panel no declara qué orígenes pueden aportar scripts, estilos e imágenes; esa política es la segunda barrera contra XSS. & Válida también en producción, porque la configuración de Nginx del panel no la agrega. Se recomienda definir una política CSP en Nginx. \\
+\textit{Missing Anti-clickjacking Header} & Medio & El panel puede mostrarse dentro de un marco (\textit{iframe}) de otro sitio, que podría inducir al usuario a pulsar botones sin saberlo (\textit{clickjacking}). & Válida en producción. Se recomienda agregar \texttt{X-\allowbreak{}Frame-\allowbreak{}Options: DENY} o la directiva \texttt{frame-\allowbreak{}ancestors} de CSP en Nginx. La API ya envía esa cabecera. \\
+\textit{X-Content-Type-Options Header Missing} & Bajo & El navegador podría interpretar un archivo con un tipo distinto del declarado. & Se recomienda agregar \texttt{X-\allowbreak{}Content-\allowbreak{}Type-\allowbreak{}Options: nosniff} en Nginx, como ya lo hace la API. \\
+\textit{Permissions Policy Header Not Set} & Bajo & No se restringe el acceso de la página a funciones del navegador como la cámara, el micrófono o la ubicación. & Se recomienda declararla en Nginx deshabilitando lo que el panel no usa. \\
+\textit{Cross-Origin-Embedder-Policy}, \textit{-Opener-Policy} y \textit{-Resource-Policy} & Bajo (3 alertas) & Cabeceras de aislamiento entre orígenes que limitan qué sitios pueden incrustar o abrir los recursos del panel. & Mejora de defensa en profundidad; se recomienda agregarlas en Nginx junto con las anteriores. \\
+\textit{Modern Web Application} y \textit{Storable but Non-Cacheable Content} & Informativo & ZAP detecta que el panel es una aplicación de una sola página y describe cómo se almacenan sus respuestas. & No representan una vulnerabilidad. \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+
+Las siete alertas medias y bajas tienen la misma causa: el servidor que entrega el panel no agrega cabeceras de seguridad HTTP. No permiten por sí mismas tomar el control del sistema, pero reducen la protección del navegador ante otros ataques, por lo que se recomienda corregirlas en la configuración de Nginx antes del despliegue.
+
+\paragraph{Resultados del escaneo de la API.}
+
+ZAP importó 155 rutas y variantes desde la especificación OpenAPI y recorrió en total 198 direcciones de la API. Aplicó 120 reglas de escaneo pasivo y activo, entre ellas las de inyección SQL (genérica y por tiempo para PostgreSQL, MySQL, Oracle y SQL Server), XSS reflejado, persistente y basado en DOM, inyección CRLF, ejecución remota de código, Log4Shell, Spring4Shell y filtración de información de Spring Actuator. Ninguna de ellas encontró una vulnerabilidad: el informe no registra alertas de riesgo alto ni medio, sino 1 de riesgo bajo y 3 informativas (Figura~\ref{fig:zap_api} y Tabla~\ref{tab:zap_api}).
+
+\begin{figure}[H]
+\caption{Resumen del informe de OWASP ZAP sobre la API}
+\label{fig:zap_api}
+\centering
+\fcolorbox{gray}{white}{\includegraphics[width=0.85\textwidth,keepaspectratio]{images/334_VUL_ZAP_api.jpg}}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Captura del informe HTML generado por ZAP 2.17.1 el 30 de noviembre de 2026. Elaboración propia.
+\end{figure}
+
+\refstepcounter{table}\label{tab:zap_api}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}Alertas de OWASP ZAP sobre la API}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{Alertas de OWASP ZAP sobre la API}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\tabcolsep}{3pt}
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+\textbf{Alerta} & \textbf{Riesgo} & \textbf{Significado} & \textbf{Análisis y acción} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Alerta} & \textbf{Riesgo} & \textbf{Significado} & \textbf{Análisis y acción} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{4}{p{14.5cm}}{\textit{Nota.} Elaboración propia a partir del informe \texttt{zap-\allowbreak{}api.\allowbreak{}html}.} \\
+\endlastfoot
+\textit{Cross-Origin-Resource-Policy Header Missing or Invalid} & Bajo (2 casos) & Dos respuestas (la especificación OpenAPI y el cierre de sesión) no indican qué orígenes pueden incrustarlas. & Las respuestas de la API son JSON y su acceso entre orígenes ya lo controla CORS (prueba V-10). Mejora opcional: agregar la cabecera de forma global. \\
+\textit{A Client Error response code was returned by the server} & Informativo (179 casos) & La API respondió con códigos 4xx a las peticiones del ataque. & Es el comportamiento esperado: como el ataque se hizo sin sesión, las rutas protegidas respondieron 401 y las peticiones con datos alterados, 400. No hubo respuestas 500 de error interno. \\
+\textit{Information Disclosure - Sensitive Information in URL} & Informativo (5 casos) & La especificación OpenAPI muestra un parámetro \texttt{userId} en la URL de algunas rutas (notificaciones y dispositivos). & Falso positivo: ese parámetro el \textit{backend} lo toma del token del usuario autenticado y no de la URL; solo aparece en la documentación. Se recomienda ocultarlo de la especificación para no confundir a quien la consulte. \\
+\textit{Non-Storable Content} & Informativo (5 casos) & Algunas respuestas se marcan para no guardarse en la memoria caché. & Es lo deseado para datos personales y documentos. No es una vulnerabilidad. \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+
+\paragraph{Pruebas complementarias de los controles de seguridad.}
+
+Un escáner automático como ZAP no conoce las reglas del sistema: no sabe qué rol puede ejecutar cada operación ni cuántos intentos de inicio de sesión se toleran. Por eso los controles específicos se evaluaron con doce pruebas dirigidas, automatizadas con Playwright y consultas a la base de datos (guion \texttt{vulnerabilidad.\allowbreak{}spec.\allowbreak{}ts}). Estas pruebas se apoyan en los siguientes mecanismos de seguridad del sistema:
 
 \begin{itemize}
     \item \textbf{Autenticación propia con JWT.} El \textit{backend} emite un token de acceso firmado (HS256) con una vigencia de 15 minutos y un \textit{refresh token} por dispositivo con una vigencia de 7 días, que se invalida al cerrar la sesión. La API no guarda estado de sesión.
@@ -147,8 +282,16 @@ V-12 & Límite de peticiones & 130 peticiones seguidas a la lista de carreras de
 \noindent\raggedright\textit{Nota.} Captura del paso 3 de la postulación al intentar adjuntar el archivo. Elaboración propia.
 \end{figure}
 
-Las doce pruebas obtuvieron el resultado esperado: el sistema rechazó los accesos sin autenticación, con tokens alterados o con un rol sin permiso; trató como datos los intentos de inyección; validó los archivos por su contenido; bloqueó la cuenta atacada por fuerza bruta; limitó las peticiones excesivas y solo respondió a los orígenes autorizados.
+Las doce pruebas complementarias obtuvieron el resultado esperado: el sistema rechazó los accesos sin autenticación, con tokens alterados o con un rol sin permiso; trató como datos los intentos de inyección; validó los archivos por su contenido; bloqueó la cuenta atacada por fuerza bruta; limitó las peticiones excesivas y solo respondió a los orígenes autorizados.
 
 Se registra, sin embargo, una observación de la prueba V-07. El sistema no ejecutó el código insertado porque el panel web muestra los datos como texto, pero el registro aceptó etiquetas HTML en los nombres y apellidos. Como esos datos también se imprimen en documentos (actas, planillas y listas exportadas) y se envían en notificaciones por correo, se recomienda validar en el registro que los nombres solo contengan letras, espacios y signos propios de los nombres, de modo que la protección no dependa únicamente de cómo cada salida presenta el dato.
 
-Estas pruebas verifican los controles implementados frente a los ataques más comunes, pero no sustituyen una auditoría de seguridad independiente, que se recomienda realizar antes del despliegue en producción.
+En síntesis, ni el análisis con OWASP ZAP ni las pruebas dirigidas encontraron vulnerabilidades de riesgo alto: la API resistió los ataques automáticos de inyección, XSS y ejecución remota de código, y los controles de autenticación, autorización, sesiones, credenciales, archivos y límite de peticiones funcionaron como se diseñaron. Los hallazgos son mejoras de configuración y de validación, que se recomienda atender antes del despliegue en producción:
+
+\begin{enumerate}
+    \item Agregar en la configuración de Nginx del panel web las cabeceras de seguridad HTTP señaladas por ZAP: \texttt{Content-\allowbreak{}Security-\allowbreak{}Policy}, \texttt{X-\allowbreak{}Frame-\allowbreak{}Options}, \texttt{X-\allowbreak{}Content-\allowbreak{}Type-\allowbreak{}Options}, \texttt{Permissions-\allowbreak{}Policy} y las de aislamiento entre orígenes.
+    \item Validar en el registro que los nombres y apellidos solo contengan caracteres propios de un nombre (prueba V-07).
+    \item Ocultar de la especificación OpenAPI los parámetros que el \textit{backend} obtiene del token, como \texttt{userId}.
+\end{enumerate}
+
+Estas pruebas verifican los controles implementados frente a los ataques más comunes, pero no sustituyen una auditoría de seguridad independiente, que también se recomienda antes del despliegue en producción.
