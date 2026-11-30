@@ -2407,3 +2407,153 @@ Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
 \endgroup
 \addtocounter{table}{-1}
 \vspace{-0.5\baselineskip}
+
+\paragraph{CU-24. Consultar historial de asistencia y estado de beca.}\label{sec:cn_cu24} 
+
+\refstepcounter{table}\label{tab:cn_cu24_a}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-24. Consultar historial de asistencia y estado de beca (becado vigente)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-24. Consultar historial de asistencia y estado de beca (becado vigente)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-24. Consultar historial de asistencia y estado de beca (becado vigente)} \\
+Descripción & {El becado consulta el estado de su beca y su historial de asistencia.} \\
+Precondición & {Sesión de becado.vigente@prueba.local.} \\
+Datos de entrada & {Ninguno.} \\
+Condición de ejecución & {El postulante debe figurar en el padrón de becados.} \\
+Captura de imagen inicial & {No aplica} \\
+Pasos & {1. Iniciar sesión como becado.\newline 2. Abrir «Mi beca».} \\
+Resultado esperado & {Se muestran el estado de la beca, su convocatoria y gestión, las fechas de adjudicación e inicio, el total de asistencias y el historial con fecha y hora, del más reciente al más antiguo.} \\
+Resultado obtenido & {Se mostró la beca «Vigente» de «[PRUEBA] E08» (gestión «[PRUEBA] Escenarios»), adjudicada el 28/11/2026, con inicio el 01/09/2026 y «Asistencias registradas 11»; el historial listó 11 asistencias del 30/10/2026 al 02/10/2026, a las 12:30.} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/299_CN_CU-24_A_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu24_b}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-24. Consultar historial de asistencia y estado de beca (filtrar por rango de fechas)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-24. Consultar historial de asistencia y estado de beca (filtrar por rango de fechas)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-24. Consultar historial de asistencia y estado de beca (filtrar por rango de fechas)} \\
+Descripción & {El becado acota su historial a un rango de fechas.} \\
+Precondición & {Sesión de becado.vigente@prueba.local en «Mi beca».} \\
+Datos de entrada & {Desde 10/10/2026; hasta 20/10/2026.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/300_CN_CU-24_B_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Escribir la fecha «Desde».\newline 2. Escribir la fecha «Hasta».} \\
+Resultado esperado & {El historial muestra solo las asistencias del rango.} \\
+Resultado obtenido & {El historial pasó a «6 resultados»: 20/10, 16/10, 15/10, 14/10, 13/10 y 12/10/2026.} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/301_CN_CU-24_B_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu24_c}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-24. Consultar historial de asistencia y estado de beca (beca suspendida)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-24. Consultar historial de asistencia y estado de beca (beca suspendida)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-24. Consultar historial de asistencia y estado de beca (beca suspendida)} \\
+Descripción & {El becado con la beca suspendida ve su estado y el motivo.} \\
+Precondición & {Sesión de becado.suspendido@prueba.local.} \\
+Datos de entrada & {Ninguno.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {No aplica} \\
+Pasos & {1. Iniciar sesión como becado suspendido.\newline 2. Abrir «Mi beca».} \\
+Resultado esperado & {Se muestra el estado «Suspendida» con el motivo registrado por la DUBSS.} \\
+Resultado obtenido & {Se mostró la beca «Suspendida» de «[PRUEBA] E07» con «Motivo: Suspensión de prueba por inasistencias», «Asistencias registradas 0» y «Todavía no hay asistencias registradas».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/302_CN_CU-24_C_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu24_d}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-24. Consultar historial de asistencia y estado de beca (postulante sin beca)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-24. Consultar historial de asistencia y estado de beca (postulante sin beca)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-24. Consultar historial de asistencia y estado de beca (postulante sin beca)} \\
+Descripción & {Un postulante que no figura en el padrón no ve datos de beca.} \\
+Precondición & {Postulante nuevo registrado por API (\texttt{nuevoPostulante}), sin beca.} \\
+Datos de entrada & {Ninguno.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {No aplica} \\
+Pasos & {1. Iniciar sesión con el postulante nuevo.\newline 2. Abrir «Mi beca».} \\
+Resultado esperado & {El sistema informa que no cuenta con una beca (ERR\_MBE\_01) y ofrece ir a sus postulaciones.} \\
+Resultado obtenido & {Se mostró «No cuentas con una beca. No figuras en el padrón de becados. Revisa el estado de tu postulación» con el botón «Ir a Mis postulaciones».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/303_CN_CU-24_D_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
