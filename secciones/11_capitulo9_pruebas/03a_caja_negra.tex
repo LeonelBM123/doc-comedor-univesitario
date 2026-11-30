@@ -2707,3 +2707,153 @@ Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
 \endgroup
 \addtocounter{table}{-1}
 \vspace{-0.5\baselineskip}
+
+\paragraph{CU-25. Consultar bitácora de acciones.}\label{sec:cn_cu25} 
+
+\refstepcounter{table}\label{tab:cn_cu25_a}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-25. Consultar bitácora de acciones (consulta de la bitácora)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-25. Consultar bitácora de acciones (consulta de la bitácora)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-25. Consultar bitácora de acciones (consulta de la bitácora)} \\
+Descripción & {El administrador consulta el registro de acciones del sistema.} \\
+Precondición & {Sesión del Administrador DUBSS.} \\
+Datos de entrada & {Ninguno.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {No aplica} \\
+Pasos & {1. Iniciar sesión como Administrador DUBSS y abrir «Bitácora».} \\
+Resultado esperado & {Se listan las acciones con fecha y hora, usuario, acción, entidad e IP, de la más reciente a la más antigua, en modo de solo lectura.} \\
+Resultado obtenido & {Se mostró «Bitácora del sistema. Registro de acciones (solo lectura)» con 129 resultados ordenados del más reciente al más antiguo (p. ej. «30/11/2026, 07:31:09 Administrador DUBSS COTEJO\_ASISTENCIA cotejo\_asistencia 172.25.0.1»).} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/313_CN_CU-25_A_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu25_b}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-25. Consultar bitácora de acciones (filtrar por acción)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-25. Consultar bitácora de acciones (filtrar por acción)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-25. Consultar bitácora de acciones (filtrar por acción)} \\
+Descripción & {El administrador filtra la bitácora por un tipo de acción.} \\
+Precondición & {Sesión del Administrador DUBSS; existen dos cotejos registrados (CU-11).} \\
+Datos de entrada & {Acción: COTEJO\_ASISTENCIA.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/314_CN_CU-25_B_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Iniciar sesión como Administrador DUBSS y abrir «Bitácora».\newline 2. Abrir el filtro «Acción».\newline 3. Elegir «COTEJO\_ASISTENCIA».} \\
+Resultado esperado & {La lista muestra solo las acciones del tipo elegido.} \\
+Resultado obtenido & {La lista pasó a «2 resultados», ambos COTEJO\_ASISTENCIA del Administrador DUBSS (07:31:09 y 07:30:45).} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/315_CN_CU-25_B_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu25_c}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-25. Consultar bitácora de acciones (rango de fechas invertido)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-25. Consultar bitácora de acciones (rango de fechas invertido)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-25. Consultar bitácora de acciones (rango de fechas invertido)} \\
+Descripción & {No se filtra con una fecha «desde» posterior a la fecha «hasta».} \\
+Precondición & {Sesión del Administrador DUBSS.} \\
+Datos de entrada & {Desde 30/11/2026; hasta 01/11/2026.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {No aplica} \\
+Pasos & {1. Iniciar sesión como Administrador DUBSS y abrir «Bitácora».\newline 2. Escribir la fecha «Desde».\newline 3. Escribir la fecha «Hasta».} \\
+Resultado esperado & {El sistema rechaza el rango e informa el error (ERR\_BIT\_02).} \\
+Resultado obtenido & {Se mostró «La fecha «desde» no puede ser posterior a «hasta»» y el filtro de fechas no se aplicó.} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/316_CN_CU-25_C_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu25_d}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-25. Consultar bitácora de acciones (usuario sin rol de administrador)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-25. Consultar bitácora de acciones (usuario sin rol de administrador)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-25. Consultar bitácora de acciones (usuario sin rol de administrador)} \\
+Descripción & {Solo el Administrador DUBSS puede consultar la bitácora.} \\
+Precondición & {Cuenta personal.comedor@prueba.local (Personal del Comedor).} \\
+Datos de entrada & {Ruta /bitacora.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {No aplica} \\
+Pasos & {1. Iniciar sesión como Personal del Comedor.\newline 2. Ir directamente a /bitacora.} \\
+Resultado esperado & {El sistema no muestra la bitácora.} \\
+Resultado obtenido & {El sistema redirigió a /panel («Hola, Personal. Resumen de hoy») y el menú no ofrece la opción «Bitácora».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/317_CN_CU-25_D_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}

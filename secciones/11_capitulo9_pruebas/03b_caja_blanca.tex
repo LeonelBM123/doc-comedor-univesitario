@@ -5,7 +5,7 @@
 % Camino / Entrada / Salida. Macros y estilos: config/grafos_cb.tex (modelo SW2).
 % El nodo final se llama «F»; en Entrada, «?» indica que la variable no influye en el camino.
 % ARCHIVO GENERADO a partir del script de la sesión de trabajo; editar con cuidado.
-% Resultado: ejecutado con JUnit y Mockito (pruebas *CajaBlancaTest del backend, 151 caminos factibles, todos correctos).
+% Resultado: ejecutado con JUnit y Mockito (pruebas *CajaBlancaTest del backend, 158 caminos factibles, todos correctos).
 % ------------------------------------------------------------------------------
 
 % ==============================================================================
@@ -3023,6 +3023,134 @@ public PaginaAsistencias asistencias(UUID usuarioCodigo, int page, int pageSize,
 1, 3, 4, 8, 9, 11, 13, 14, 16, 18, F & sort = «fecha» & Orden ascendente. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
 1, 3, 4, 8, 9, 11, 13, 14, 15, F & sort = «hora» & Error \texttt{ERR\_MBE\_03}: no se puede ordenar por «hora». & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
 1, 3, 4, 8, 10, 16, 17, F & Postulante sin beca & Error \texttt{ERR\_MBE\_01}: no cuentas con una beca. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+% ==============================================================================
+% CU-25. CONSULTAR BITÁCORA DE ACCIONES: BitacoraConsultaService.pagina
+% ==============================================================================
+\paragraph{9.3.2.24. Caso de uso: Consultar bitácora de acciones (CU-25).}
+
+Método analizado: \texttt{BitacoraConsultaService.pagina}. Ayuda privada de \texttt{listar} que valida la paginación y traduce el parámetro \texttt{sort} al orden de la consulta; se prueba a través de \texttt{listar}. Sus siete decisiones son: (1) ¿la página es menor que 1?; (3) ¿el tamaño de página es menor que 1?; (4) ¿no se pidió orden?; (5) ¿el orden está en blanco?; (8) ¿el orden empieza con «-»? (dirección); (11) ¿el orden empieza con «-»? (campo); y (14) ¿el campo no es ordenable? Por tanto $V(G)=8$.
+
+\begin{figure}[H]
+\caption{Código de \texttt{BitacoraConsultaService.pagina} y sus nodos (CU-25)}
+\label{fig:cod_cu25}
+\centering
+\begin{lstlisting}[language=Java, columns=fixed, basicstyle=\ttfamily\fontsize{6.8}{7.6}\selectfont, commentstyle=\bfseries\ttfamily\fontsize{6.8}{7.6}\selectfont, breaklines=false, xleftmargin=0pt]
+// Archivo: projects/backend/comedor-uagrm-core/src/main/java/com/comedoruagrm/
+//   backend/features/bitacora/service/BitacoraConsultaService.java
+private static Pageable pagina(int page, int pageSize, String sort) {
+    if (page < 1                                                               // 1
+            || pageSize < 1) {                                                 // 3
+        throw new ValidationException("ERR_SYS_01", "...");                   // 2
+    }
+    String valor = (sort == null                                               // 4
+            || sort.isBlank())                                                 // 5
+            ? ORDEN_POR_DEFECTO                                                // 6
+            : sort.trim();                                                     // 7
+    Sort.Direction direccion = valor.startsWith("-")                           // 8
+            ? Sort.Direction.DESC                                              // 9
+            : Sort.Direction.ASC;                                              // 10
+    String campo = valor.startsWith("-")                                       // 11
+            ? valor.substring(1)                                               // 12
+            : valor;                                                           // 13
+    String propiedad = CAMPOS_ORDENABLES.get(campo);                           // 14
+    if (propiedad == null) {                                                   // 14
+        throw new ValidationException(ERR_BIT_01, "...");                     // 15
+    }
+    return PageRequest.of(page - 1, pageSize, Sort.by(direccion, propiedad)...); // 16
+}                                                                              // F
+\end{lstlisting}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia a partir del código del \textit{backend}, abreviado. Las dos primeras líneas son la ruta del archivo desde la raíz del repositorio y el número final de cada línea es su nodo en la Figura~\ref{fig:gf_cu25}; \textit{F} es el nodo final.
+\end{figure}
+
+\begin{figure}[H]
+\caption{Grafo de flujo del método \texttt{BitacoraConsultaService.pagina} (CU-25)}
+\label{fig:gf_cu25}
+\centering
+\begin{tikzpicture}
+\node[cgi] (gI) at (0,0.0) {Inicio};
+\node[cgp] (g1) at (0,-1.1) {1};
+\node[cgs] (g2) at (2.5,-1.65) {2};
+\node[cgp] (g3) at (0,-2.2) {3};
+\node[cgp] (g4) at (0,-3.3) {4};
+\node[cgp] (g5) at (0,-4.4) {5};
+\node[cgs] (g6) at (-1.8,-5.5) {6};
+\node[cgs] (g7) at (0.9,-5.5) {7};
+\node[cgp] (g8) at (0,-6.6) {8};
+\node[cgs] (g9) at (-0.9,-7.7) {9};
+\node[cgs] (g10) at (0.9,-7.7) {10};
+\node[cgp] (g11) at (0,-8.8) {11};
+\node[cgs] (g12) at (-0.9,-9.9) {12};
+\node[cgs] (g13) at (0.9,-9.9) {13};
+\node[cgp] (g14) at (0,-11) {14};
+\node[cgs] (g15) at (2.5,-11) {15};
+\node[cgs] (g16) at (0,-12.1) {16};
+\node[cgf] (gF) at (0,-13.2) {F};
+\draw[fca] (gI) -- (g1);
+\draw[fca] (g1) -- node[above,font=\scriptsize]{V} (g2);
+\draw[fca] (g1) -- node[right,font=\scriptsize]{F} (g3);
+\draw[fca] (g3) -- node[above,font=\scriptsize]{V} (g2);
+\draw[fca] (g3) -- node[right,font=\scriptsize]{F} (g4);
+\draw[fca] (g2.east) -- (4.6,-1.65) |- (gF.east);
+\draw[fca] (g4) -| node[pos=0.25,above,font=\scriptsize]{V} (g6);
+\draw[fca] (g4) -- node[right,font=\scriptsize]{F} (g5);
+\draw[fca] (g5) -- node[above,font=\scriptsize]{V} (g6);
+\draw[fca] (g5) -- node[right,font=\scriptsize]{F} (g7);
+\draw[fca] (g6) -- (g8);
+\draw[fca] (g7) -- (g8);
+\draw[fca] (g8) -- node[above,font=\scriptsize]{V} (g9);
+\draw[fca] (g8) -- node[right,font=\scriptsize]{F} (g10);
+\draw[fca] (g9) -- (g11);
+\draw[fca] (g10) -- (g11);
+\draw[fca] (g11) -- node[above,font=\scriptsize]{V} (g12);
+\draw[fca] (g11) -- node[right,font=\scriptsize]{F} (g13);
+\draw[fca] (g12) -- (g14);
+\draw[fca] (g13) -- (g14);
+\draw[fca] (g14) -- node[above,font=\scriptsize]{V} (g15);
+\draw[fca] (g14) -- node[right,font=\scriptsize]{F} (g16);
+\draw[fca] (g15.east) -- (4.2,-11) |- (gF.east);
+\draw[fca] (g16) -- (gF);
+\end{tikzpicture}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia. Los nodos sombreados son de decisión y llevan el número de la instrucción de la Figura~\ref{fig:cod_cu25}. \textit{V} y \textit{F} indican el resultado verdadero o falso de la condición. $V(G)=A-N+2=24-18+2=8$ y $V(G)=P+1=7+1=8$.
+\end{figure}
+
+\refstepcounter{table}\label{tab:cb_cu25}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}Caminos básicos y casos de prueba de CU-25 (caja blanca)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{Caminos básicos y casos de prueba de CU-25 (caja blanca)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{2.3cm}}
+\toprule
+\textbf{Camino} & \textbf{Entrada} & \textbf{Salida} & \textbf{Resultado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Camino} & \textbf{Entrada} & \textbf{Salida} & \textbf{Resultado} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{4}{p{\dimexpr13.2cm+6\tabcolsep\relax}}{\textit{Nota.} Elaboración propia a partir de RF-20. $V(G)=8$: 7 caminos son factibles y 1 no. «?» indica que la variable no influye en el camino. Resultado: ejecución con JUnit y Mockito de \texttt{BitacoraConsultaServiceCajaBlancaTest} el 30 de noviembre de 2026; los caminos no factibles no se ejecutan.} \\
+\endlastfoot
+1, 2, F & page = 0 & Error \texttt{ERR\_SYS\_01}: la página debe ser mayor a cero. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 2, F & page = 1; pageSize = 0 & Error \texttt{ERR\_SYS\_01}. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 4, 6, 8, 9, 11, 12, 14, 16, F & sort = nulo & Orden por defecto: fecha descendente. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 4, 5, 6, 8, 9, 11, 12, 14, 16, F & sort = «   » & Orden por defecto: fecha descendente. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 4, 5, 7, 8, 10, 11, 13, 14, 16, F & sort = «accion» & Orden por acción ascendente. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 4, 5, 7, 8, 9, 11, 12, 14, 15, F & sort = «-hora» & Error \texttt{ERR\_BIT\_01}: no se puede ordenar por «hora». & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 4, 5, 7, 8, 10, 11, 13, 14, 15, F & sort = «hora» & Error \texttt{ERR\_BIT\_01}. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 4, 5, 7, 8, 9, 11, 13, 14, 16, F & --- & No factible: los nodos 8 y 11 evalúan la misma condición; si el 8 es verdadero, el 11 también. & No factible \\
 \end{longtable}
 \endgroup
 \addtocounter{table}{-1}
