@@ -3,9 +3,22 @@
 % ------------------------------------------------------------------------------
 \subsection{9.3. Pruebas Realizadas}\label{sec:cap9_pruebas_realizadas}
 
-% [REDACTAR]
+Las pruebas se ejecutaron entre el 24 y el 30 de noviembre de 2026 sobre el sistema completo, levantado con Docker Compose en un equipo local: el \textit{backend} en Spring Boot, el módulo de inteligencia artificial en Python, la base de datos PostgreSQL, el almacenamiento de archivos MinIO y el panel web en React. La base de datos se sembró con escenarios de prueba identificados con el prefijo «[PRUEBA]» (convocatorias abiertas, cerradas y publicadas, padrones de becados con distintos estados y registros de asistencia), de modo que cada caso de prueba parte de un estado conocido. Cuando un caso requería datos que la semilla no ofrecía, estos se prepararon por medio de la API antes de ejecutarlo.
+
+Se utilizaron las siguientes herramientas:
+
+\begin{itemize}
+    \item \textbf{Playwright}, para las pruebas de caja negra del panel web: cada caso de prueba es un guion que abre un navegador real (Chromium), recorre los pasos del caso de uso, captura la pantalla inicial y la final y registra el texto que muestra el sistema, que se transcribe como resultado obtenido.
+    \item \textbf{Flutter} y \textbf{Playwright}, para el único caso de uso exclusivo de la aplicación móvil (CU-10): la aplicación se compiló para web y se ejecutó en un navegador con las dimensiones de la pantalla de un teléfono Android.
+    \item \textbf{JUnit} y \textbf{Mockito}, para las pruebas de caja blanca: cada camino independiente es una prueba unitaria del método analizado.
+    \item \textbf{Playwright} (cliente HTTP) y consultas directas a la base de datos, para las pruebas de vulnerabilidad sobre la API.
+\end{itemize}
+
+Todas las pruebas quedaron automatizadas en el repositorio del software, por lo que pueden repetirse sobre una base de datos recién sembrada para verificar que un cambio posterior no introduce defectos.
 
 \subsubsection{9.3.1. Pruebas de Caja Negra}\label{sec:cap9_caja_negra}
+
+Se ejecutaron 84 casos de prueba de caja negra sobre los veintiséis casos de uso del sistema, con la estructura definida en el punto~9.2.1. La Tabla~\ref{tab:cn_resumen} resume la cantidad de casos y su resultado por caso de uso; a continuación se presenta el detalle de cada caso, con sus capturas de pantalla.
 
 \begin{table}[H]
 \caption{Resumen de resultados de las pruebas de caja negra por caso de uso}
@@ -52,12 +65,90 @@ CU-26 & Parametrizar modelo de preselección y reprocesar puntajes & 4 & 4 corre
 \noindent\raggedright\textit{Nota.} Elaboración propia a partir de la ejecución de las pruebas.
 \end{table}
 
+Los 84 casos obtuvieron el resultado esperado. Durante la ejecución se registraron dos observaciones menores de presentación, que no impiden cumplir el caso de uso y por eso no cambian el veredicto: en el CU-26, antes de guardar una nueva versión del modelo, la pantalla anuncia el número «v1.0» aunque la versión que se crea es la «v1.1», porque la v1.0 ya existía archivada; y en el CU-10, el aviso de una beca suspendida dice «La beca está beca suspendida», con la palabra «beca» repetida. Ambas se informaron para su corrección.
+
 \input{secciones/11_capitulo9_pruebas/03a_caja_negra.tex}
 
 \subsubsection{9.3.2. Pruebas de Caja Blanca}\label{sec:cap9_caja_blanca}
+
+Se aplicó el método del camino básico a un método del \textit{backend} por cada caso de uso, con el procedimiento descrito en el punto~9.2.1. Los métodos elegidos son los que concentran la lógica de negocio del caso de uso: validaciones, cambios de estado, cálculos y manejo de errores. En total se identificaron 178 caminos independientes, de los cuales 169 son factibles y 9 no factibles, porque una decisión repite la condición de otra anterior y ningún dato permite recorrerlos. Los 169 caminos factibles se automatizaron como pruebas unitarias con JUnit y Mockito y todos obtuvieron la salida esperada.
 
 \input{secciones/11_capitulo9_pruebas/03b_caja_blanca.tex}
 
 \subsubsection{9.3.3. Pruebas de Vulnerabilidad}\label{sec:cap9_vulnerabilidad}
 
-% [REDACTAR]
+Las pruebas de vulnerabilidad evaluaron los controles de seguridad enunciados en el punto~9.1.2. Por cada control se realizó un ataque o uso indebido concreto contra el sistema en ejecución, principalmente sobre la API, que es la puerta de entrada común del panel web y de la aplicación móvil, y se comparó la respuesta con la esperada. Antes de describir los resultados conviene resumir los mecanismos de seguridad implementados, que son los que estas pruebas ponen a prueba:
+
+\begin{itemize}
+    \item \textbf{Autenticación propia con JWT.} El \textit{backend} emite un token de acceso firmado (HS256) con una vigencia de 15 minutos y un \textit{refresh token} por dispositivo con una vigencia de 7 días, que se invalida al cerrar la sesión. La API no guarda estado de sesión.
+    \item \textbf{Control de acceso por rol.} Cada operación declara el rol que puede ejecutarla (Administrador DUBSS, Directivo, Personal del Comedor o Postulante); una petición de otro rol se rechaza con el código 403.
+    \item \textbf{Protección de credenciales.} Las contraseñas se guardan con BCrypt y, tras cinco intentos fallidos consecutivos, la cuenta se bloquea temporalmente, con una duración que crece si los bloqueos se repiten (5 minutos, 15 minutos, 1 hora y 24 horas).
+    \item \textbf{Validación de entradas y archivos.} Las consultas a la base de datos usan parámetros, y cada archivo adjunto se valida por su contenido real, no solo por su extensión o tipo declarado.
+    \item \textbf{Límite de peticiones y orígenes.} La API admite hasta 100 peticiones por minuto desde una misma dirección IP y solo responde a los orígenes web autorizados (CORS).
+\end{itemize}
+
+La Tabla~\ref{tab:vul_resumen} presenta las doce pruebas realizadas y su resultado.
+
+\refstepcounter{table}\label{tab:vul_resumen}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}Pruebas de vulnerabilidad realizadas}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{Pruebas de vulnerabilidad realizadas}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\tabcolsep}{3pt}
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{1.6cm}}
+\toprule
+\textbf{ID} & \textbf{Control evaluado} & \textbf{Ataque o uso indebido} & \textbf{Resultado esperado} & \textbf{Resultado obtenido} & \textbf{Veredicto} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Control evaluado} & \textbf{Ataque o uso indebido} & \textbf{Resultado esperado} & \textbf{Resultado obtenido} & \textbf{Veredicto} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{6}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{6}{p{14cm}}{\textit{Nota.} Elaboración propia a partir de la ejecución de las pruebas el 30 de noviembre de 2026 (guion \texttt{vulnerabilidad.\allowbreak{}spec.\allowbreak{}ts}). Las rutas son relativas a \texttt{/\allowbreak{}api/\allowbreak{}v1}.} \\
+\endlastfoot
+V-01 & Autenticación & Pedir la bitácora (\texttt{GET /\allowbreak{}bitacora}) sin token de acceso. & Rechazo con 401, sin datos. & 401 \texttt{ERR\_AUTH\_01} «Tu sesión no es válida. Inicia sesión de nuevo.» & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+V-02 & Integridad del token & Usar un token del Administrador con el usuario cambiado en su contenido sin volver a firmarlo, y otro con la firma alterada. & Rechazo de ambos tokens con 401. & 401 \texttt{ERR\_AUTH\_01} en ambos casos; el token original sin alterar respondió 200. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+V-03 & Control de acceso por rol & Con el token de un Postulante y con el del Personal del Comedor, pedir la bitácora; con el del Postulante, buscar un becado para registrar asistencia. & Rechazo con 403 en las tres peticiones. & 403 \texttt{ERR\_AUTH\_07} «No tienes permiso para realizar esta acción.» en las tres. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+V-04 & Manejo de sesiones & Cerrar la sesión y reutilizar después el \textit{refresh token} de esa sesión. & El \textit{refresh token} cerrado ya no renueva la sesión. & Cierre de sesión 200; renovación 401 \texttt{ERR\_AUTH\_06} «Tu sesión expiró. Inicia sesión de nuevo.» & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+V-05 & Inyección SQL (inicio de sesión) & Correo \texttt{' OR '1'='1' -{}-}, \texttt{admin@\allowbreak{}dubss.\allowbreak{}com' -{}-} y \texttt{admin@\allowbreak{}dubss.\allowbreak{}com'; DROP TABLE usuario; -{}-}, con la contraseña \texttt{' OR '1'='1}. & No se abre sesión y la base no se altera. & 401 \texttt{ERR\_AUTH\_04} «Correo o contraseña incorrectos.» en los tres; la tabla de usuarios siguió con sus 84 filas. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+V-06 & Inyección SQL (filtros) & Buscar en la bitácora con \texttt{' OR 1=1 -{}-} y con \texttt{\%' UNION SELECT password\_hash FROM usuario -{}-}. & El texto se trata como dato: sin registros extra ni error del servidor. & 200 con 0 resultados en ambas búsquedas (158 registros sin filtro); ningún error 500. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+V-07 & Secuencias de comandos (XSS) & Registrar un postulante con nombres \texttt{\textless{}img src=x onerror=alert(1)\textgreater{}} y apellidos \texttt{\textless{}script\textgreater{}alert(\textquotedbl{}xss\textquotedbl{})\textless{}/\allowbreak{}script\textgreater{}}, iniciar sesión y abrir su perfil. & El texto se muestra tal cual y no se ejecuta ningún código. & El registro se aceptó (201); el nombre se mostró literal en la cabecera y en el perfil y no se ejecutó ningún código (Figura~\ref{fig:vul_xss}). & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+V-08 & Archivos adjuntos & Adjuntar como certificado una imagen PNG renombrada \texttt{certificado-\allowbreak{}ingresos.\allowbreak{}pdf} y declarada como \texttt{application/\allowbreak{}pdf}. & Rechazo del archivo por su contenido real. & «El contenido del archivo no corresponde a su formato»; el documento no se adjuntó (Figura~\ref{fig:vul_archivo}). & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+V-09 & Fuerza bruta & Seis intentos de inicio de sesión con contraseñas incorrectas sobre una cuenta y luego uno con la contraseña correcta. & Bloqueo temporal de la cuenta al quinto fallo. & Intentos 1 a 5: 401 \texttt{ERR\_AUTH\_04}; intento 6 y el de la contraseña correcta: 403 \texttt{ERR\_AUTH\_05} «Tu cuenta está bloqueada temporalmente… Vuelve a intentarlo en 5 minutos.» & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+V-10 & Orígenes autorizados (CORS) & Consulta previa (\textit{preflight}) de inicio de sesión desde \texttt{http://\allowbreak{}sitio-\allowbreak{}malicioso.\allowbreak{}example} y desde el panel web. & Solo el origen autorizado recibe permiso. & Origen ajeno: 403 sin cabecera \texttt{Access-\allowbreak{}Control-\allowbreak{}Allow-\allowbreak{}Origin}; panel web: 200 con su origen autorizado. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+V-11 & Protección de contraseñas & Consultar en la base de datos cómo están guardadas las contraseñas. & Solo resúmenes BCrypt, ninguna en texto plano. & Resúmenes \texttt{\$2a\$10\$…} de 60 caracteres (BCrypt, costo 10); 0 contraseñas en texto plano. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+V-12 & Límite de peticiones & 130 peticiones seguidas a la lista de carreras desde la misma dirección IP. & Respuesta 429 al agotar el cupo de 100 por minuto. & 93 respuestas 200 y 37 respuestas 429 \texttt{ERR\_SYS\_02} desde la petición 94 (el cupo ya estaba en parte consumido por las pruebas anteriores). & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+
+\begin{figure}[H]
+\caption{Prueba V-07: el código insertado en el nombre se muestra como texto y no se ejecuta}
+\label{fig:vul_xss}
+\centering
+\fcolorbox{gray}{white}{\includegraphics[width=0.9\textwidth,keepaspectratio]{images/331_VUL_V07_xss.jpg}}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Captura del perfil del postulante registrado en la prueba V-07. Elaboración propia.
+\end{figure}
+
+\begin{figure}[H]
+\caption{Prueba V-08: rechazo de una imagen disfrazada de documento PDF}
+\label{fig:vul_archivo}
+\centering
+\fcolorbox{gray}{white}{\includegraphics[width=0.9\textwidth,keepaspectratio]{images/332_VUL_V08_archivo_disfrazado.jpg}}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Captura del paso 3 de la postulación al intentar adjuntar el archivo. Elaboración propia.
+\end{figure}
+
+Las doce pruebas obtuvieron el resultado esperado: el sistema rechazó los accesos sin autenticación, con tokens alterados o con un rol sin permiso; trató como datos los intentos de inyección; validó los archivos por su contenido; bloqueó la cuenta atacada por fuerza bruta; limitó las peticiones excesivas y solo respondió a los orígenes autorizados.
+
+Se registra, sin embargo, una observación de la prueba V-07. El sistema no ejecutó el código insertado porque el panel web muestra los datos como texto, pero el registro aceptó etiquetas HTML en los nombres y apellidos. Como esos datos también se imprimen en documentos (actas, planillas y listas exportadas) y se envían en notificaciones por correo, se recomienda validar en el registro que los nombres solo contengan letras, espacios y signos propios de los nombres, de modo que la protección no dependa únicamente de cómo cada salida presenta el dato.
+
+Estas pruebas verifican los controles implementados frente a los ataques más comunes, pero no sustituyen una auditoría de seguridad independiente, que se recomienda realizar antes del despliegue en producción.

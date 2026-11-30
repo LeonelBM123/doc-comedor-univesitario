@@ -3,7 +3,11 @@
 % ------------------------------------------------------------------------------
 \subsection{9.2. Diseño de Pruebas}\label{sec:cap9_diseno}
 
-% [REDACTAR]
+En el Proceso Unificado de Desarrollo, el flujo de trabajo de pruebas parte de los casos de uso: cada caso de uso da lugar a uno o más casos de prueba que verifican que el sistema hace lo que el caso de uso especifica \parencite{jacobson1999unified}. Siguiendo ese principio, el diseño de las pruebas del sistema se apoyó en dos fuentes: la especificación detallada de los veintiséis casos de uso del Capítulo~5, para las pruebas funcionales, y el código fuente del \textit{backend}, para las pruebas estructurales y de seguridad.
+
+Para cada caso de uso se diseñaron entre dos y cuatro casos de prueba de caja negra. El primero recorre el flujo principal con datos válidos y los demás ejercitan los flujos alternativos y de excepción más relevantes: datos obligatorios faltantes o inválidos, reglas de negocio que impiden la operación y restricciones de acceso por rol. Para las pruebas de caja blanca se eligió, en cada caso de uso, el método de servicio que concentra su lógica de negocio y se le aplicó el método del camino básico, que deriva del grafo de flujo un conjunto de caminos independientes cuyo número lo fija la complejidad ciclomática \parencite{pressman2010ingenieria}. Las pruebas de vulnerabilidad se diseñaron a partir de los controles de seguridad enunciados en el punto~9.1.2, con un ataque o uso indebido concreto por cada control.
+
+Antes de ejecutar las pruebas se preparó un entorno controlado: el sistema completo levantado con contenedores (\textit{backend}, módulo de IA, base de datos, almacenamiento de archivos y panel web) sobre una base de datos sembrada con escenarios de prueba conocidos, y cuentas de prueba para cada rol (Administrador DUBSS, Directivo, Personal del Comedor y Postulante). De este modo cada caso de prueba tiene una precondición reproducible.
 
 \subsubsection{9.2.1. Identificación y Estructura de Procedimientos}\label{sec:cap9_procedimientos}
 
@@ -52,3 +56,16 @@ Resultado de prueba & Correcto / Incorrecto \\
 \smallskip
 \noindent\raggedright\textit{Nota.} Elaboración propia.
 \end{table}
+
+Para las pruebas de caja blanca se definió un procedimiento de cuatro pasos, que se aplica a un método por caso de uso:
+
+\begin{enumerate}
+    \item \textbf{Código numerado.} Se transcribe el método analizado y se numera cada sentencia o condición que forma un nodo del grafo; las ayudas privadas que contienen decisiones se muestran en línea para que el grafo refleje toda la lógica.
+    \item \textbf{Grafo de flujo.} Se dibuja el grafo con un nodo de inicio, los nodos numerados y un nodo final F. Los nodos de decisión se sombrean y sus aristas se rotulan con V (verdadero) o F (falso).
+    \item \textbf{Complejidad ciclomática.} Se calcula $V(G) = A - N + 2$, donde $A$ es el número de aristas y $N$ el de nodos, y se comprueba con $V(G) = P + 1$, donde $P$ es el número de nodos de decisión. El valor obtenido es la cantidad de caminos independientes que deben probarse \parencite{pressman2010ingenieria}.
+    \item \textbf{Tabla de caminos.} Para cada camino independiente se registran la secuencia de nodos, los datos de entrada que obligan a recorrerlo, la salida esperada y el resultado de la prueba. Cuando un camino no puede recorrerse con ningún dato, porque dos decisiones evalúan la misma condición, se indica como «no factible» y no se prueba.
+\end{enumerate}
+
+Cada camino factible se automatizó como una prueba unitaria con JUnit y Mockito, en la que las dependencias del método (repositorios, servicios externos y reloj) se sustituyen por dobles de prueba para fijar los datos de entrada del camino.
+
+Las pruebas de vulnerabilidad se documentan en una tabla resumen con los campos: identificador de la prueba, control de seguridad evaluado, ataque o uso indebido realizado, resultado esperado, resultado obtenido y veredicto. Cuando la prueba se realiza sobre la interfaz se adjunta, además, la captura de pantalla del resultado.
