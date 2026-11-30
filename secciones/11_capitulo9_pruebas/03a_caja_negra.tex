@@ -1052,6 +1052,156 @@ Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
 \addtocounter{table}{-1}
 \vspace{-0.5\baselineskip}
 
+\paragraph{CU-10. Registrar asistencia digital.}\label{sec:cn_cu10} 
+
+\refstepcounter{table}\label{tab:cn_cu10_a}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-10. Registrar asistencia digital (becado vigente)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-10. Registrar asistencia digital (becado vigente)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-10. Registrar asistencia digital (becado vigente)} \\
+Descripción & {El personal del comedor registra la asistencia del día de un becado con beca vigente.} \\
+Precondición & {Carla Peña Suárez (CI P0000006) con beca vigente en «[PRUEBA] E08» y sin asistencia registrada hoy.} \\
+Datos de entrada & {CI P0000006.} \\
+Condición de ejecución & {La beca debe estar vigente.} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/325_CN_CU-10_A_inicial.jpg}}\vspace{2pt}\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/326_CN_CU-10_A_becado.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Iniciar sesión en la aplicación móvil como Personal del Comedor.\newline 2. Escribir el CI del becado y pulsar «Buscar».\newline 3. Revisar los datos del becado.\newline 4. Pulsar «Registrar asistencia».} \\
+Resultado esperado & {Se muestran los datos del becado con su beca vigente y, al registrar, se confirma la asistencia con la hora del registro.} \\
+Resultado obtenido & {Se mostró «Carla Peña Suárez, CI P0000006 · Economía», su convocatoria y «Beca vigente». Al registrar apareció «Asistencia registrada a las 15:34.» y el botón «Siguiente becado».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/327_CN_CU-10_A_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu10_b}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-10. Registrar asistencia digital (registro repetido el mismo día)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-10. Registrar asistencia digital (registro repetido el mismo día)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-10. Registrar asistencia digital (registro repetido el mismo día)} \\
+Descripción & {No se duplica la asistencia de un becado que ya comió hoy.} \\
+Precondición & {Asistencia de hoy de Carla Peña Suárez registrada en el caso A.} \\
+Datos de entrada & {CI P0000006.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {No aplica} \\
+Pasos & {1. Iniciar sesión en la aplicación móvil como Personal del Comedor.\newline 2. Escribir el mismo CI y pulsar «Buscar».} \\
+Resultado esperado & {El sistema informa que la asistencia ya fue registrada hoy, con su hora, y no ofrece registrarla de nuevo.} \\
+Resultado obtenido & {Se mostró «Asistencia ya registrada hoy a las 15:34.» sin el botón «Registrar asistencia»; la base conserva un solo registro del día.} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/328_CN_CU-10_B_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu10_c}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-10. Registrar asistencia digital (beca suspendida)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-10. Registrar asistencia digital (beca suspendida)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-10. Registrar asistencia digital (beca suspendida)} \\
+Descripción & {No se registra la asistencia de un becado con la beca suspendida.} \\
+Precondición & {Becado Suspendido Prueba (CI E-BECADO-02) con beca suspendida en «[PRUEBA] E07».} \\
+Datos de entrada & {CI E-BECADO-02.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {No aplica} \\
+Pasos & {1. Iniciar sesión en la aplicación móvil como Personal del Comedor.\newline 2. Escribir el CI y pulsar «Buscar».} \\
+Resultado esperado & {Se muestra el estado de la beca y el aviso de que no se puede registrar la asistencia (ERR\_ASI\_02), sin opción de registrar.} \\
+Resultado obtenido & {Se mostró «Beca suspendida» y el aviso «La beca está beca suspendida: no se puede registrar la asistencia.», sin el botón «Registrar asistencia». Observación: el aviso repite la palabra «beca».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/329_CN_CU-10_C_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu10_d}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-10. Registrar asistencia digital (CI fuera del padrón)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-10. Registrar asistencia digital (CI fuera del padrón)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-10. Registrar asistencia digital (CI fuera del padrón)} \\
+Descripción & {Un CI que no figura en el padrón no muestra datos de becado.} \\
+Precondición & {Ninguna beca con el CI 99999999.} \\
+Datos de entrada & {CI 99999999.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {No aplica} \\
+Pasos & {1. Iniciar sesión en la aplicación móvil como Personal del Comedor.\newline 2. Escribir el CI y pulsar «Buscar».} \\
+Resultado esperado & {El sistema informa que el estudiante no figura en el padrón (ERR\_ASI\_01).} \\
+Resultado obtenido & {Se mostró «El estudiante no figura en el padrón de becados.»} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/330_CN_CU-10_D_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
 \paragraph{CU-11. Cotejar registro contra respaldo físico.}\label{sec:cn_cu11} 
 
 \refstepcounter{table}\label{tab:cn_cu11_a}

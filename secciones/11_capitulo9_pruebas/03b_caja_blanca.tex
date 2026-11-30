@@ -5,7 +5,7 @@
 % Camino / Entrada / Salida. Macros y estilos: config/grafos_cb.tex (modelo SW2).
 % El nodo final se llama «F»; en Entrada, «?» indica que la variable no influye en el camino.
 % ARCHIVO GENERADO a partir del script de la sesión de trabajo; editar con cuidado.
-% Resultado: ejecutado con JUnit y Mockito (pruebas *CajaBlancaTest del backend, 165 caminos factibles, todos correctos).
+% Resultado: ejecutado con JUnit y Mockito (pruebas *CajaBlancaTest del backend, 169 caminos factibles, todos correctos).
 % ------------------------------------------------------------------------------
 
 % ==============================================================================
@@ -1218,9 +1218,108 @@ public ResultadoAuditado<PlanillaResponse> generar(UUID actorCodigo,
 \vspace{-0.5\baselineskip}
 
 % ==============================================================================
+% CU-10. REGISTRAR ASISTENCIA DIGITAL: AsistenciaService.registrar
+% ==============================================================================
+\paragraph{9.3.2.10. Caso de uso: Registrar asistencia digital (CU-10).}
+
+Método analizado: \texttt{AsistenciaService.registrar}. Registra la asistencia del día de una beca; es idempotente: un segundo registro el mismo día devuelve el existente. Sus tres decisiones son: (1) ¿la beca no existe?; (3) ¿la beca no está vigente?; y (5) ¿se creó un registro nuevo (la inserción afectó una fila)? Por tanto $V(G)=4$.
+
+\begin{figure}[H]
+\caption{Código de \texttt{AsistenciaService.registrar} y sus nodos (CU-10)}
+\label{fig:cod_cu10}
+\centering
+\begin{lstlisting}[language=Java, columns=fixed, basicstyle=\ttfamily\fontsize{6.8}{7.6}\selectfont, commentstyle=\bfseries\ttfamily\fontsize{6.8}{7.6}\selectfont, breaklines=false, xleftmargin=0pt]
+// Archivo: projects/backend/comedor-uagrm-core/src/main/java/com/comedoruagrm/
+//   backend/features/asistencias/service/AsistenciaService.java
+public AsistenciaResponse registrar(UUID actorCodigo, UUID becaCodigo) {
+    Usuario actor = usuarioService.obtenerPorCodigo(actorCodigo);             // 1
+    CabeceraBeca beca = consulta.cabeceraBeca(becaCodigo)                      // 1
+            .orElseThrow(() -> new NotFoundException(ERR_ASI_03, "..."));      // 2
+    if (!ESTADO_VIGENTE.equals(beca.estado())) {                               // 3
+        throw new ConflictException(ERR_ASI_02, "...");                       // 4
+    }
+    LocalDate hoy = hoy();                                                     // 5
+    boolean creada = asistenciaRepository                                      // 5
+            .insertarSiNoExiste(beca.id(), actor.getId(), hoy, ahora) == 1;    // 5
+    Asistencia asistencia = asistenciaRepository                               // 5
+            .findByBecaIdAndFecha(beca.id(), hoy).orElseThrow();               // 5
+    if (creada) {                                                              // 5
+        LOG.info("Asistencia registrada", ...);                                // 6
+    }
+    return new AsistenciaResponse(asistencia.getCodigo(), beca.codigo(), hoy,  // 7
+            asistencia.getHoraRegistro(), !creada);                            // 7
+}                                                                              // F
+\end{lstlisting}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia a partir del código del \textit{backend}, abreviado. Las dos primeras líneas son la ruta del archivo desde la raíz del repositorio y el número final de cada línea es su nodo en la Figura~\ref{fig:gf_cu10}; \textit{F} es el nodo final.
+\end{figure}
+
+\begin{figure}[H]
+\caption{Grafo de flujo del método \texttt{AsistenciaService.registrar} (CU-10)}
+\label{fig:gf_cu10}
+\centering
+\begin{tikzpicture}
+\node[cgi] (gI) at (0,0.0) {Inicio};
+\node[cgp] (g1) at (0,-1.1) {1};
+\node[cgs] (g2) at (2,-1.1) {2};
+\node[cgp] (g3) at (0,-2.2) {3};
+\node[cgs] (g4) at (2,-2.2) {4};
+\node[cgp] (g5) at (0,-3.3) {5};
+\node[cgs] (g6) at (1.5,-4.4) {6};
+\node[cgs] (g7) at (0,-5.5) {7};
+\node[cgf] (gF) at (0,-6.6) {F};
+\draw[fca] (gI) -- (g1);
+\draw[fca] (g1) -- node[above,font=\scriptsize]{V} (g2);
+\draw[fca] (g1) -- node[right,font=\scriptsize]{F} (g3);
+\draw[fca] (g2.east) -- (4.2,-1.1) |- (gF.east);
+\draw[fca] (g3) -- node[above,font=\scriptsize]{V} (g4);
+\draw[fca] (g3) -- node[right,font=\scriptsize]{F} (g5);
+\draw[fca] (g4.east) -- (3.8,-2.2) |- (gF.east);
+\draw[fca] (g5) -- node[above,font=\scriptsize]{V} (g6);
+\draw[fca] (g5) -- node[right,font=\scriptsize]{F} (g7);
+\draw[fca] (g6) -- (g7);
+\draw[fca] (g7) -- (gF);
+\end{tikzpicture}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia. Los nodos sombreados son de decisión y llevan el número de la instrucción de la Figura~\ref{fig:cod_cu10}. \textit{V} y \textit{F} indican el resultado verdadero o falso de la condición. $V(G)=A-N+2=11-9+2=4$ y $V(G)=P+1=3+1=4$.
+\end{figure}
+
+\refstepcounter{table}\label{tab:cb_cu10}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}Caminos básicos y casos de prueba de CU-10 (caja blanca)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{Caminos básicos y casos de prueba de CU-10 (caja blanca)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{2.3cm}}
+\toprule
+\textbf{Camino} & \textbf{Entrada} & \textbf{Salida} & \textbf{Resultado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Camino} & \textbf{Entrada} & \textbf{Salida} & \textbf{Resultado} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{4}{p{\dimexpr13.2cm+6\tabcolsep\relax}}{\textit{Nota.} Elaboración propia a partir de RF-05. $V(G)=4$: los 4 caminos son factibles. «?» indica que la variable no influye en el camino. Resultado: ejecución con JUnit y Mockito de \texttt{AsistenciaServiceCajaBlancaTest} el 30 de noviembre de 2026.} \\
+\endlastfoot
+1, 2, F & Beca inexistente & Error \texttt{ERR\_ASI\_03}: la beca no existe. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 4, F & Beca SUSPENDIDA & Error \texttt{ERR\_ASI\_02}: la beca no está vigente; no se inserta nada. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 5, 6, 7, F & Beca VIGENTE de Carla Peña Suárez; primer registro del día & Se crea la asistencia de hoy a las 15:34; yaRegistrada = falso. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 5, 7, F & La misma beca; segundo registro del día & Devuelve la asistencia existente; yaRegistrada = verdadero. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+% ==============================================================================
 % CU-11. COTEJAR REGISTRO CONTRA RESPALDO FÍSICO: CotejoAsistenciaService.registrar
 % ==============================================================================
-\paragraph{9.3.2.10. Caso de uso: Cotejar registro contra respaldo físico (CU-11).}
+\paragraph{9.3.2.11. Caso de uso: Cotejar registro contra respaldo físico (CU-11).}
 
 Método analizado: \texttt{CotejoAsistenciaService.registrar}. Registra el resultado del cotejo de una planilla. Se muestran en línea las ayudas \texttt{limpiar} y \texttt{validar}. Sus ocho decisiones son: (1) ¿la planilla no existe?; (3) ¿no llegaron observaciones?; (5) ¿quedaron vacías al recortarlas?; (8) ¿coincidencias más discrepancias no suman el total?; (10) ¿el resultado no corresponde a las discrepancias?; (11) ¿hay discrepancias? (elige el mensaje); (14) ¿hay discrepancias?; y (15) ¿faltan las observaciones? Por tanto $V(G)=9$.
 
@@ -1360,7 +1459,7 @@ public ResultadoAuditado<CotejoResponse> registrar(UUID actorCodigo,
 % ==============================================================================
 % CU-12. DASHBOARD DE INDICADORES BI: IndicadoresService.obtener
 % ==============================================================================
-\paragraph{9.3.2.11. Caso de uso: Visualizar dashboard de indicadores BI (CU-12).}
+\paragraph{9.3.2.12. Caso de uso: Visualizar dashboard de indicadores BI (CU-12).}
 
 Método analizado: \texttt{IndicadoresService.obtener}, que arma los indicadores de una gestión. Sus cinco decisiones son: (2) ¿no hay gestión?; (4) y (12) ¿no hay convocatoria? (operadores ternarios del identificador y del resumen); (8) ¿las postulaciones son cero?; y (9) ¿los finalistas son cero? Las dos últimas forman la expresión \texttt{\&\&} de «sin datos». Por tanto $V(G)=6$.
 
@@ -1480,7 +1579,7 @@ IndicadoresResponse obtener(UUID gestionCodigo, UUID convocatoriaCodigo) {
 % ==============================================================================
 % CU-13. GESTIONAR CONVOCATORIA: ConvocatoriaEstadoService.abrir y DocumentosConvocatoriaService.validar
 % ==============================================================================
-\paragraph{9.3.2.12. Caso de uso: Gestionar convocatoria y gestión académica (CU-13).}
+\paragraph{9.3.2.13. Caso de uso: Gestionar convocatoria y gestión académica (CU-13).}
 
 Primer método analizado: \texttt{ConvocatoriaEstadoService.abrir} (apertura de una convocatoria). Sus tres decisiones son: (2) ¿la convocatoria no está en borrador?; (4) ¿hay otra convocatoria abierta en la misma gestión académica?; y (7) ¿el guardado choca con el índice único parcial (\texttt{DataIntegrityViolationException}), por dos aperturas simultáneas? Por tanto $V(G)=4$.
 
@@ -1695,7 +1794,7 @@ public Map<TipoDocumento, Boolean> validar(List<DocumentoRequeridoRequest> docum
 % ==============================================================================
 % CU-14. GESTIONAR USUARIOS Y ROLES: UsuarioPersonalService.desactivar
 % ==============================================================================
-\paragraph{9.3.2.13. Caso de uso: Gestionar usuarios y roles (CU-14).}
+\paragraph{9.3.2.14. Caso de uso: Gestionar usuarios y roles (CU-14).}
 
 Método analizado: \texttt{UsuarioPersonalService.desactivar}. Sus tres decisiones son: (2) ¿es la propia cuenta?; (4) ¿la cuenta ya está desactivada?; y (6) ¿la cuenta es de un administrador? Por tanto $V(G)=4$.
 
@@ -1795,7 +1894,7 @@ public ResultadoAuditado<UsuarioPersonalResponse> desactivar(UUID actorCodigo, U
 % ==============================================================================
 % CU-15. RECUPERAR CONTRASEÑA Y GESTIONAR PERFIL: PerfilService.actualizar
 % ==============================================================================
-\paragraph{9.3.2.14. Caso de uso: Recuperar contraseña y gestionar perfil (CU-15).}
+\paragraph{9.3.2.15. Caso de uso: Recuperar contraseña y gestionar perfil (CU-15).}
 
 Método analizado: \texttt{PerfilService.actualizar} (gestión del perfil). Sus nueve decisiones son: (2) ¿se indicó un correo?; (3) ¿el correo es distinto del actual?; (4) ¿el correo ya existe?; (7) ¿se indicó un teléfono?; (8) ¿la cuenta no tiene postulante?; (10) ¿el teléfono es distinto del actual?; (12) ¿hay campos modificados?; (13) ¿existe el postulante?; y (15) ¿la base de datos rechaza el guardado? Por tanto $V(G)=10$.
 
@@ -1949,7 +2048,7 @@ public ResultadoAuditado<PerfilResponse> actualizar(UUID usuarioCodigo,
 % ==============================================================================
 % CU-16. DIGITALIZAR Y ADJUNTAR DOCUMENTOS: ReglasArchivoDocumento.validar
 % ==============================================================================
-\paragraph{9.3.2.15. Caso de uso: Digitalizar y adjuntar documentos (CU-16).}
+\paragraph{9.3.2.16. Caso de uso: Digitalizar y adjuntar documentos (CU-16).}
 
 Método analizado: \texttt{ReglasArchivoDocumento.validar}. Valida cada archivo antes de guardarlo. Sus ocho decisiones son: (1) ¿no llegó el archivo?; (4) ¿no tiene contenido?; (6) ¿el contenido está vacío?; (7) ¿supera el tamaño máximo?; (9) ¿el formato real no se reconoce?; (10) ¿el formato no está permitido?; (12) ¿el tipo declarado es uno conocido?; y (13) ¿no coincide con el contenido? Por tanto $V(G)=9$.
 
@@ -2079,7 +2178,7 @@ public Formato validar(ArchivoSubido archivo) {
 % ==============================================================================
 % CU-17. GUARDAR BORRADOR DE POSTULACIÓN: BorradorPostulacionService.guardar
 % ==============================================================================
-\paragraph{9.3.2.16. Caso de uso: Guardar borrador de postulación (CU-17).}
+\paragraph{9.3.2.17. Caso de uso: Guardar borrador de postulación (CU-17).}
 
 Método analizado: \texttt{BorradorPostulacionService.guardar}. Sus cuatro decisiones son: (2) ¿no está en borrador?; (3) ¿no está devuelta?; (5) ¿la petición llegó vacía?; y (8) ¿hay datos inválidos? Por tanto $V(G)=5$.
 
@@ -2189,7 +2288,7 @@ public BorradorGuardadoResponse guardar(UUID usuarioCodigo, UUID postulacionCodi
 % ==============================================================================
 % CU-18. VALIDAR ELEGIBILIDAD Y DUPLICADOS: ValidacionPostulacionService.verificarSinDuplicados
 % ==============================================================================
-\paragraph{9.3.2.17. Caso de uso: Validar elegibilidad y duplicados (CU-18).}
+\paragraph{9.3.2.18. Caso de uso: Validar elegibilidad y duplicados (CU-18).}
 
 Método analizado: \texttt{ValidacionPostulacionService.verificarSinDuplicados}. Es el método privado que \texttt{validar} invoca después de comprobar la elegibilidad y que la convocatoria esté abierta. Sus cuatro decisiones son: (2) ¿quedan postulaciones del postulante en la gestión por revisar?; (3) ¿es un borrador?; (4) ¿está devuelta?; y (5) ¿es de la misma convocatoria? Por tanto $V(G)=5$.
 
@@ -2290,7 +2389,7 @@ private UUID verificarSinDuplicados(DatosPostulante postulante, DatosConvocatori
 % ==============================================================================
 % CU-19. DEVOLVER POSTULACIÓN PARA CORRECCIÓN: DevolucionService.devolver
 % ==============================================================================
-\paragraph{9.3.2.18. Caso de uso: Devolver postulación para corrección (CU-19).}
+\paragraph{9.3.2.19. Caso de uso: Devolver postulación para corrección (CU-19).}
 
 Método analizado: \texttt{DevolucionService.devolver}. Sus cuatro decisiones son: (2) ¿la postulación ya no está «calificada»?; (4) ¿los resultados de la convocatoria ya fueron publicados?; (6) ¿falta una auditoría posterior a la última devolución?; y (9) ¿el historial no trae fecha de creación? (operador ternario de la fecha de respuesta). Por tanto $V(G)=5$.
 
@@ -2414,7 +2513,7 @@ public ResultadoAuditado<DevolucionResponse> devolver(UUID actorCodigo,
 % ==============================================================================
 % CU-20. ARCHIVAR O RECHAZAR POSTULACIÓN: CierrePostulacionService.cerrar
 % ==============================================================================
-\paragraph{9.3.2.19. Caso de uso: Archivar o rechazar postulación (CU-20).}
+\paragraph{9.3.2.20. Caso de uso: Archivar o rechazar postulación (CU-20).}
 
 Método analizado: \texttt{CierrePostulacionService.cerrar} (método privado que usan \texttt{archivar} y \texttt{rechazar}). Sus tres decisiones son: (2) ¿la postulación ya no está «calificada»?; (4) ¿los resultados de la convocatoria ya fueron publicados?; y (7) ¿el historial no trae fecha de creación? (operador ternario de la fecha de respuesta). Por tanto $V(G)=4$.
 
@@ -2524,7 +2623,7 @@ private ResultadoAuditado<CierrePostulacionResponse> cerrar(Accion accion,
 % ==============================================================================
 % CU-21. NOTIFICAR FINALISTAS Y PUBLICAR COMUNICADOS: FinalistaService.registrarEntrega
 % ==============================================================================
-\paragraph{9.3.2.20. Caso de uso: Notificar finalistas y publicar comunicados (CU-21).}
+\paragraph{9.3.2.21. Caso de uso: Notificar finalistas y publicar comunicados (CU-21).}
 
 Método analizado: \texttt{FinalistaService.registrarEntrega} (registro de la entrega de documentación física). Sus seis decisiones son: (2) ¿no se indicó fecha de recepción? (operador ternario); (5) ¿la fecha es futura?; (7) ¿no hay una entrega previa? (operador ternario); (11) ¿hay una fecha anterior?; (13) ¿hay observaciones?; y (14) ¿las observaciones no están en blanco? Por tanto $V(G)=7$.
 
@@ -2656,7 +2755,7 @@ public ResultadoAuditado<FinalistaResponse> registrarEntrega(UUID actorCodigo,
 % ==============================================================================
 % CU-22. PUBLICAR RESULTADOS DE ADJUDICACIÓN: PublicacionResultadosService.publicar
 % ==============================================================================
-\paragraph{9.3.2.21. Caso de uso: Publicar resultados de adjudicación (CU-22).}
+\paragraph{9.3.2.22. Caso de uso: Publicar resultados de adjudicación (CU-22).}
 
 Método analizado: \texttt{PublicacionResultadosService.publicar}. Sus tres decisiones son: (2) ¿los resultados ya fueron publicados?; (4) ¿la convocatoria no está cerrada?; y (7) ¿quedan postulaciones calificadas sin decidir? Por tanto $V(G)=4$.
 
@@ -2763,7 +2862,7 @@ public ResultadoAuditado<PublicacionResultadoResponse> publicar(UUID actorCodigo
 % ==============================================================================
 % CU-23. GESTIONAR PADRÓN DE BECADOS (BAJA, SUSPENSIÓN, REEMPLAZO): BecaEstadoService.reemplazar
 % ==============================================================================
-\paragraph{9.3.2.22. Caso de uso: Gestionar padrón de becados (baja, suspensión, reemplazo) (CU-23).}
+\paragraph{9.3.2.23. Caso de uso: Gestionar padrón de becados (baja, suspensión, reemplazo) (CU-23).}
 
 Método analizado: \texttt{BecaEstadoService.reemplazar}. Ocupa el cupo liberado por una baja con el siguiente postulante disponible de la lista priorizada. Se muestran en línea las ayudas \texttt{bloquear}, \texttt{exigirReemplazable} y \texttt{candidato}. Sus seis decisiones son: (1) ¿la beca no existe?; (3) ¿la beca desapareció al bloquearla?; (5) ¿la beca no está dada de baja?; (7) ¿ya fue reemplazada?; (9) ¿no hay un postulante disponible?; y (11) ¿el candidato actual no es el que confirmó el administrador? Por tanto $V(G)=7$.
 
@@ -2885,7 +2984,7 @@ public ResultadoAuditado<ReemplazoResponse> reemplazar(UUID actorCodigo,
 % ==============================================================================
 % CU-24. CONSULTAR HISTORIAL DE ASISTENCIA Y ESTADO DE BECA: MiBecaService.asistencias
 % ==============================================================================
-\paragraph{9.3.2.23. Caso de uso: Consultar historial de asistencia y estado de beca (CU-24).}
+\paragraph{9.3.2.24. Caso de uso: Consultar historial de asistencia y estado de beca (CU-24).}
 
 Método analizado: \texttt{MiBecaService.asistencias}. Devuelve una página del historial de asistencia del becado. Se muestran en línea las ayudas \texttt{descendente} y \texttt{beca}. Sus diez decisiones son: (1) ¿la página es menor que 1?; (3) ¿el tamaño de página es menor que 1?; (4) ¿hay fecha «desde»?; (5) ¿hay fecha «hasta»?; (6) ¿«desde» es posterior a «hasta»?; (8) ¿no se pidió orden?; (9) ¿el orden está en blanco?; (11) ¿el orden empieza con «-»?; (14) ¿el campo no es \texttt{fecha}?; y (16) ¿el usuario no tiene beca? Por tanto $V(G)=11$.
 
@@ -3031,7 +3130,7 @@ public PaginaAsistencias asistencias(UUID usuarioCodigo, int page, int pageSize,
 % ==============================================================================
 % CU-25. CONSULTAR BITÁCORA DE ACCIONES: BitacoraConsultaService.pagina
 % ==============================================================================
-\paragraph{9.3.2.24. Caso de uso: Consultar bitácora de acciones (CU-25).}
+\paragraph{9.3.2.25. Caso de uso: Consultar bitácora de acciones (CU-25).}
 
 Método analizado: \texttt{BitacoraConsultaService.pagina}. Ayuda privada de \texttt{listar} que valida la paginación y traduce el parámetro \texttt{sort} al orden de la consulta; se prueba a través de \texttt{listar}. Sus siete decisiones son: (1) ¿la página es menor que 1?; (3) ¿el tamaño de página es menor que 1?; (4) ¿no se pidió orden?; (5) ¿el orden está en blanco?; (8) ¿el orden empieza con «-»? (dirección); (11) ¿el orden empieza con «-»? (campo); y (14) ¿el campo no es ordenable? Por tanto $V(G)=8$.
 
@@ -3159,7 +3258,7 @@ private static Pageable pagina(int page, int pageSize, String sort) {
 % ==============================================================================
 % CU-26. PARAMETRIZAR MODELO DE PRESELECCIÓN Y REPROCESAR PUNTAJES: ReprocesamientoService.reprocesar
 % ==============================================================================
-\paragraph{9.3.2.25. Caso de uso: Parametrizar modelo de preselección y reprocesar puntajes (CU-26).}
+\paragraph{9.3.2.26. Caso de uso: Parametrizar modelo de preselección y reprocesar puntajes (CU-26).}
 
 Método analizado: \texttt{ReprocesamientoService.reprocesar}. Crea el lote de reprocesamiento de los puntajes de una convocatoria con la versión vigente del modelo. Se muestra en línea la ayuda \texttt{convocatoria}. Sus seis decisiones son: (1) ¿la convocatoria no existe?; (3) ¿ya publicó sus resultados?; (5) ¿no hay versión vigente del modelo?; (7) ¿hay un lote en curso?; (9) ¿no hay postulaciones por reprocesar?; y (11) ¿otro lote se creó al mismo tiempo (\texttt{DataIntegrityViolationException})? Por tanto $V(G)=7$.
 
