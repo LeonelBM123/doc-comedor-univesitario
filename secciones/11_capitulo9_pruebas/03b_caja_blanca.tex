@@ -5,7 +5,7 @@
 % Camino / Entrada / Salida. Macros y estilos: config/grafos_cb.tex (modelo SW2).
 % El nodo final se llama «F»; en Entrada, «?» indica que la variable no influye en el camino.
 % ARCHIVO GENERADO a partir del script de la sesión de trabajo; editar con cuidado.
-% Resultado: ejecutado con JUnit y Mockito (pruebas *CajaBlancaTest del backend, 117 caminos factibles, todos correctos).
+% Resultado: ejecutado con JUnit y Mockito (pruebas *CajaBlancaTest del backend, 124 caminos factibles, todos correctos).
 % ------------------------------------------------------------------------------
 
 % ==============================================================================
@@ -2494,6 +2494,128 @@ public ResultadoAuditado<PublicacionResultadoResponse> publicar(UUID actorCodigo
 1, 2, 4, 5, F & YaPublicada = F\newline NoCerrada = V\newline ConCalificadas = ? & Error \texttt{ERR\_PUB\_03}: la convocatoria debe estar cerrada para publicar sus resultados. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
 1, 2, 4, 6, 7, 8, F & YaPublicada = F\newline NoCerrada = F\newline ConCalificadas = V & Error \texttt{ERR\_PUB\_01}: faltan decisiones de adjudicación para publicar los resultados. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
 1, 2, 4, 6, 7, 9, F & YaPublicada = F\newline NoCerrada = F\newline ConCalificadas = F & Se guarda la publicación, se marca la convocatoria como publicada, se avisa a los postulantes y se devuelve el resumen. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+% ==============================================================================
+% CU-23. GESTIONAR PADRÓN DE BECADOS (BAJA, SUSPENSIÓN, REEMPLAZO): BecaEstadoService.reemplazar
+% ==============================================================================
+\paragraph{9.3.2.20. Caso de uso: Gestionar padrón de becados (baja, suspensión, reemplazo) (CU-23).}
+
+Método analizado: \texttt{BecaEstadoService.reemplazar}. Ocupa el cupo liberado por una baja con el siguiente postulante disponible de la lista priorizada. Se muestran en línea las ayudas \texttt{bloquear}, \texttt{exigirReemplazable} y \texttt{candidato}. Sus seis decisiones son: (1) ¿la beca no existe?; (3) ¿la beca desapareció al bloquearla?; (5) ¿la beca no está dada de baja?; (7) ¿ya fue reemplazada?; (9) ¿no hay un postulante disponible?; y (11) ¿el candidato actual no es el que confirmó el administrador? Por tanto $V(G)=7$.
+
+\begin{figure}[H]
+\caption{Código de \texttt{BecaEstadoService.reemplazar} y sus nodos (CU-23)}
+\label{fig:cod_cu23}
+\centering
+\begin{lstlisting}[language=Java, columns=fixed, basicstyle=\ttfamily\fontsize{6.8}{7.6}\selectfont, commentstyle=\bfseries\ttfamily\fontsize{6.8}{7.6}\selectfont, breaklines=false, xleftmargin=0pt]
+// Archivo: projects/backend/comedor-uagrm-core/src/main/java/com/comedoruagrm/
+//   backend/features/becas/service/BecaEstadoService.java
+public ResultadoAuditado<ReemplazoResponse> reemplazar(UUID actorCodigo,
+        UUID becaCodigo, UUID postulanteCodigo) {
+    Usuario actor = usuarioService.obtenerPorCodigo(actorCodigo);             // 1
+    CabeceraBeca previa = consulta.cabeceraBeca(becaCodigo)                    // 1
+            .orElseThrow(this::becaInexistente);          // ERR_BEC_01     // 2
+    consulta.bloquearConvocatoria(previa.convocatoriaId());                    // 3
+    CabeceraBeca cabecera = consulta.bloquearBeca(becaCodigo)                  // 3
+            .orElseThrow(this::becaInexistente);          // ERR_BEC_01     // 4
+    if (!EstadoBeca.BAJA.name().equals(cabecera.estado())) {                   // 5
+        throw new ConflictException(ERR_BEC_06, "...");                       // 6
+    }
+    if (consulta.yaReemplazada(cabecera.id())) {                               // 7
+        throw new ConflictException(ERR_BEC_09, "...");                       // 8
+    }
+    Candidato candidato = consulta.siguienteDisponible(cabecera.convocatoriaId()) // 9
+            .orElseThrow(() -> new ConflictException(ERR_BEC_07, "..."));       // 10
+    if (!candidato.postulanteCodigo().equals(postulanteCodigo)) {              // 11
+        throw new ConflictException(ERR_BEC_08, "...");                       // 12
+    }
+    Beca nueva = becaRepository.saveAndFlush(new Beca(...));                   // 13
+    movimientoRepository.saveAndFlush(new MovimientoBeca(..., REEMPLAZO, ...)); // 13
+    return new ResultadoAuditado<>(respuesta, ...);                            // 13
+}                                                                              // F
+\end{lstlisting}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia a partir del código del \textit{backend}, abreviado. Las dos primeras líneas son la ruta del archivo desde la raíz del repositorio y el número final de cada línea es su nodo en la Figura~\ref{fig:gf_cu23}; \textit{F} es el nodo final.
+\end{figure}
+
+\begin{figure}[H]
+\caption{Grafo de flujo del método \texttt{BecaEstadoService.reemplazar} (CU-23)}
+\label{fig:gf_cu23}
+\centering
+\begin{tikzpicture}
+\node[cgi] (gI) at (0,0.0) {Inicio};
+\node[cgp] (g1) at (0,-1.1) {1};
+\node[cgs] (g2) at (2,-1.1) {2};
+\node[cgp] (g3) at (0,-2.2) {3};
+\node[cgs] (g4) at (2,-2.2) {4};
+\node[cgp] (g5) at (0,-3.3) {5};
+\node[cgs] (g6) at (2,-3.3) {6};
+\node[cgp] (g7) at (0,-4.4) {7};
+\node[cgs] (g8) at (2,-4.4) {8};
+\node[cgp] (g9) at (0,-5.5) {9};
+\node[cgs] (g10) at (2,-5.5) {10};
+\node[cgp] (g11) at (0,-6.6) {11};
+\node[cgs] (g12) at (2,-6.6) {12};
+\node[cgs] (g13) at (0,-7.7) {13};
+\node[cgf] (gF) at (0,-8.8) {F};
+\draw[fca] (gI) -- (g1);
+\draw[fca] (g1) -- node[above,font=\scriptsize]{V} (g2);
+\draw[fca] (g1) -- node[right,font=\scriptsize]{F} (g3);
+\draw[fca] (g2.east) -- (5.0,-1.1) |- (gF.east);
+\draw[fca] (g3) -- node[above,font=\scriptsize]{V} (g4);
+\draw[fca] (g3) -- node[right,font=\scriptsize]{F} (g5);
+\draw[fca] (g4.east) -- (4.7,-2.2) |- (gF.east);
+\draw[fca] (g5) -- node[above,font=\scriptsize]{V} (g6);
+\draw[fca] (g5) -- node[right,font=\scriptsize]{F} (g7);
+\draw[fca] (g6.east) -- (4.4,-3.3) |- (gF.east);
+\draw[fca] (g7) -- node[above,font=\scriptsize]{V} (g8);
+\draw[fca] (g7) -- node[right,font=\scriptsize]{F} (g9);
+\draw[fca] (g8.east) -- (4.1,-4.4) |- (gF.east);
+\draw[fca] (g9) -- node[above,font=\scriptsize]{V} (g10);
+\draw[fca] (g9) -- node[right,font=\scriptsize]{F} (g11);
+\draw[fca] (g10.east) -- (3.8,-5.5) |- (gF.east);
+\draw[fca] (g11) -- node[above,font=\scriptsize]{V} (g12);
+\draw[fca] (g11) -- node[right,font=\scriptsize]{F} (g13);
+\draw[fca] (g12.east) -- (3.5,-6.6) |- (gF.east);
+\draw[fca] (g13) -- (gF);
+\end{tikzpicture}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia. Los nodos sombreados son de decisión y llevan el número de la instrucción de la Figura~\ref{fig:cod_cu23}. \textit{V} y \textit{F} indican el resultado verdadero o falso de la condición. $V(G)=A-N+2=20-15+2=7$ y $V(G)=P+1=6+1=7$.
+\end{figure}
+
+\refstepcounter{table}\label{tab:cb_cu23}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}Caminos básicos y casos de prueba de CU-23 (caja blanca)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{Caminos básicos y casos de prueba de CU-23 (caja blanca)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{2.3cm}}
+\toprule
+\textbf{Camino} & \textbf{Entrada} & \textbf{Salida} & \textbf{Resultado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Camino} & \textbf{Entrada} & \textbf{Salida} & \textbf{Resultado} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{4}{p{\dimexpr13.2cm+6\tabcolsep\relax}}{\textit{Nota.} Elaboración propia a partir de RF-18. $V(G)=7$: los 7 caminos son factibles. «?» indica que la variable no influye en el camino. Resultado: ejecución con JUnit y Mockito de \texttt{BecaEstadoServiceCajaBlancaTest} el 30 de noviembre de 2026.} \\
+\endlastfoot
+1, 2, F & Beca inexistente & Error \texttt{ERR\_BEC\_01}: la beca no existe; no se bloquea la convocatoria. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 4, F & Beca eliminada antes de bloquearla & Error \texttt{ERR\_BEC\_01}. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 5, 6, F & Beca en estado VIGENTE & Error \texttt{ERR\_BEC\_06}: solo una beca dada de baja se puede reemplazar. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 5, 7, 8, F & Beca en BAJA ya reemplazada & Error \texttt{ERR\_BEC\_09}: la beca ya fue reemplazada. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 5, 7, 9, 10, F & Beca en BAJA sin postulantes disponibles & Error \texttt{ERR\_BEC\_07}: no hay un postulante disponible. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 5, 7, 9, 11, 12, F & Confirmado un postulante distinto del siguiente & Error \texttt{ERR\_BEC\_08}: el postulante confirmado ya no es el siguiente; no se crea la beca. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 5, 7, 9, 11, 13, F & Confirmado Mario Cuéllar Soliz (siguiente disponible) & Se crea su beca vigente y el movimiento REEMPLAZO; la beca liberada queda en BAJA. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
 \end{longtable}
 \endgroup
 \addtocounter{table}{-1}

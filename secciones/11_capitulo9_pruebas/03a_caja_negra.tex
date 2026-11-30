@@ -2107,3 +2107,153 @@ Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
 \endgroup
 \addtocounter{table}{-1}
 \vspace{-0.5\baselineskip}
+
+\paragraph{CU-23. Gestionar padrón de becados.}\label{sec:cn_cu23} 
+
+\refstepcounter{table}\label{tab:cn_cu23_a}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-23. Gestionar padrón de becados (dar de alta a los adjudicados)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-23. Gestionar padrón de becados (dar de alta a los adjudicados)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-23. Gestionar padrón de becados (dar de alta a los adjudicados)} \\
+Descripción & {El administrador incorpora al padrón a los adjudicados de una convocatoria publicada que todavía no tienen beca.} \\
+Precondición & {Convocatoria «[PRUEBA] E06» publicada con 3 postulaciones adjudicadas sin beca.} \\
+Datos de entrada & {Convocatoria «[PRUEBA] E06».} \\
+Condición de ejecución & {La convocatoria debe tener sus resultados publicados.} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/282_CN_CU-23_A_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Abrir «Padrón de becados» y elegir la convocatoria «[PRUEBA] E06».\newline 2. Pulsar «Dar de alta (3)».\newline 3. Confirmar con «Dar de alta» en el diálogo.} \\
+Resultado esperado & {Los adjudicados pasan a ser becados vigentes y el resumen del padrón se actualiza.} \\
+Resultado obtenido & {El diálogo indicó «3 adjudicados todavía no figuran en el padrón. Al confirmar pasan a ser becados vigentes». Tras confirmar, el resumen mostró «Adjudicados: 3 Vigentes: 3 Suspendidas: 0 Bajas: 0» y las tres becas con inicio el 29/11/2026.} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/283_CN_CU-23_A_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu23_b}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-23. Gestionar padrón de becados (suspender una beca con su motivo)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-23. Gestionar padrón de becados (suspender una beca con su motivo)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-23. Gestionar padrón de becados (suspender una beca con su motivo)} \\
+Descripción & {El administrador suspende una beca vigente registrando el motivo.} \\
+Precondición & {Convocatoria «[PRUEBA] E07»; beca de Ana Zambrana Heredia vigente.} \\
+Datos de entrada & {Motivo: «Inasistencia reiterada sin justificación (prueba)».} \\
+Condición de ejecución & {La beca debe estar vigente.} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/284_CN_CU-23_B_inicial.jpg}}\vspace{2pt}\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/285_CN_CU-23_B_dialogo.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Elegir la convocatoria «[PRUEBA] E07».\newline 2. Pulsar «Suspender» en la fila de Ana Zambrana Heredia.\newline 3. Escribir el motivo y confirmar con «Suspender».} \\
+Resultado esperado & {La beca pasa a «Suspendida», se registra el movimiento con el motivo y el resumen se actualiza.} \\
+Resultado obtenido & {La fila de Ana Zambrana Heredia mostró el estado «Suspendida» y el resumen pasó a «Adjudicados: 5 Vigentes: 2 Suspendidas: 2 Bajas: 1».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/286_CN_CU-23_B_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu23_c}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-23. Gestionar padrón de becados (reemplazar el cupo de una baja)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-23. Gestionar padrón de becados (reemplazar el cupo de una baja)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-23. Gestionar padrón de becados (reemplazar el cupo de una baja)} \\
+Descripción & {El administrador ocupa el cupo liberado por una baja con el siguiente postulante disponible de la lista priorizada.} \\
+Precondición & {Convocatoria «[PRUEBA] E07»; beca de Becado De Baja Prueba en «Baja» sin reemplazo; un no adjudicado disponible.} \\
+Datos de entrada & {Beca liberada: Becado De Baja Prueba (E-BECADO-03).} \\
+Condición de ejecución & {La beca debe estar dada de baja y no haber sido reemplazada.} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/287_CN_CU-23_C_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Pulsar «Reemplazar» en la fila de Becado De Baja Prueba.\newline 2. Revisar el candidato propuesto.\newline 3. Confirmar con «Reemplazar».} \\
+Resultado esperado & {El sistema propone al siguiente postulante disponible; al confirmar se crea su beca vigente y el cupo queda reemplazado.} \\
+Resultado obtenido & {El diálogo propuso a «Mario Cuéllar Soliz (CI P0000004, Ingeniería Electromecánica), puesto 6 de la lista priorizada, con 80 puntos». Tras confirmar, Mario Cuéllar Soliz figuró como «Vigente» desde el 30/11/2026 y el resumen pasó a «Vigentes: 3».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/288_CN_CU-23_C_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu23_d}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-23. Gestionar padrón de becados (dar de baja sin motivo)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-23. Gestionar padrón de becados (dar de baja sin motivo)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-23. Gestionar padrón de becados (dar de baja sin motivo)} \\
+Descripción & {No se da de baja una beca si no se escribe el motivo.} \\
+Precondición & {Convocatoria «[PRUEBA] E07»; beca de Elena Suárez Molina vigente.} \\
+Datos de entrada & {Motivo vacío.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/289_CN_CU-23_D_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Pulsar «Dar de baja» en la fila de Elena Suárez Molina.\newline 2. Dejar el motivo vacío y pulsar «Dar de baja».} \\
+Resultado esperado & {El sistema no registra la baja y señala que el motivo es obligatorio.} \\
+Resultado obtenido & {El diálogo siguió abierto con el aviso «El motivo es obligatorio» bajo el campo «Motivo»; la beca siguió vigente.} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/290_CN_CU-23_D_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
