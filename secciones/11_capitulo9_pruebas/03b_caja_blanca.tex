@@ -5,7 +5,7 @@
 % Camino / Entrada / Salida. Macros y estilos: config/grafos_cb.tex (modelo SW2).
 % El nodo final se llama «F»; en Entrada, «?» indica que la variable no influye en el camino.
 % ARCHIVO GENERADO a partir del script de la sesión de trabajo; editar con cuidado.
-% Resultado: ejecutado con JUnit y Mockito (pruebas *CajaBlancaTest del backend, 78 caminos factibles, todos correctos).
+% Resultado: ejecutado con JUnit y Mockito (pruebas *CajaBlancaTest del backend, 87 caminos factibles, todos correctos).
 % ------------------------------------------------------------------------------
 
 % ==============================================================================
@@ -983,9 +983,224 @@ IndicadoresResponse obtener(UUID gestionCodigo, UUID convocatoriaCodigo) {
 \vspace{-0.5\baselineskip}
 
 % ==============================================================================
+% CU-13. GESTIONAR CONVOCATORIA: ConvocatoriaEstadoService.abrir y DocumentosConvocatoriaService.validar
+% ==============================================================================
+\paragraph{9.3.2.8. Caso de uso: Gestionar convocatoria y gestión académica (CU-13).}
+
+Primer método analizado: \texttt{ConvocatoriaEstadoService.abrir} (apertura de una convocatoria). Sus tres decisiones son: (2) ¿la convocatoria no está en borrador?; (4) ¿hay otra convocatoria abierta en la misma gestión académica?; y (7) ¿el guardado choca con el índice único parcial (\texttt{DataIntegrityViolationException}), por dos aperturas simultáneas? Por tanto $V(G)=4$.
+
+\begin{figure}[H]
+\caption{Código de \texttt{ConvocatoriaEstadoService.abrir} y sus nodos (CU-13)}
+\label{fig:cod_cu13a}
+\centering
+\begin{lstlisting}[language=Java, columns=fixed, basicstyle=\ttfamily\scriptsize, commentstyle=\bfseries\ttfamily\scriptsize, breaklines=false, xleftmargin=0pt]
+// Archivo: projects/backend/comedor-uagrm-core/src/main/java/com/comedoruagrm/
+//   backend/features/convocatorias/service/ConvocatoriaEstadoService.java
+public ResultadoAuditado<ConvocatoriaResponse> abrir(UUID actorCodigo, UUID codigo) {
+    Usuario actor = actor(actorCodigo);                                   // 1
+    Convocatoria convocatoria = buscar(codigo);                           // 1
+    if (convocatoria.getEstado() != EstadoConvocatoria.BORRADOR) {        // 2
+        throw rechazar("...", new ConflictException(ERR_CV_08, "..."));   // 3
+    }
+    if (convocatoriaRepository.existsByGestionIdAndEstadoAndIdNot(       // 4
+            convocatoria.getGestion().getId(), ABIERTA, convocatoria.getId())) {
+        throw rechazar("...", otraAbierta());                             // 5
+    }
+    convocatoria.setEstado(EstadoConvocatoria.ABIERTA);                   // 6
+    try {                                                                 // 6
+        convocatoriaRepository.saveAndFlush(convocatoria);                // 6
+    } catch (DataIntegrityViolationException e) {                         // 7
+        throw traducirConflicto(e);                                       // 8
+    }
+    LOG.info("Convocatoria abierta", ...);                                // 9
+    return new ResultadoAuditado<>(mapper.detalle(convocatoria), ...);    // 9
+}                                                                         // F
+\end{lstlisting}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia a partir del código del \textit{backend}, abreviado. Las dos primeras líneas son la ruta del archivo desde la raíz del repositorio y el número final de cada línea es su nodo en la Figura~\ref{fig:gf_cu13a}; \textit{F} es el nodo final.
+\end{figure}
+
+\begin{figure}[H]
+\caption{Grafo de flujo del método \texttt{ConvocatoriaEstadoService.abrir} (CU-13)}
+\label{fig:gf_cu13a}
+\centering
+\begin{tikzpicture}
+\node[cgi] (gI) at (0,0) {Inicio};
+\node[cgs] (g1) at (0,-1.1) {1};
+\node[cgp] (g2) at (0,-2.2) {2};
+\node[cgs] (g3) at (2,-2.2) {3};
+\node[cgp] (g4) at (0,-3.3) {4};
+\node[cgs] (g5) at (2,-3.3) {5};
+\node[cgs] (g6) at (0,-4.4) {6};
+\node[cgp] (g7) at (0,-5.5) {7};
+\node[cgs] (g8) at (2,-5.5) {8};
+\node[cgs] (g9) at (0,-6.6) {9};
+\node[cgf] (gF) at (0,-7.7) {F};
+\draw[fca] (gI) -- (g1);
+\draw[fca] (g1) -- (g2);
+\draw[fca] (g2) -- node[above,font=\scriptsize]{V} (g3);
+\draw[fca] (g2) -- node[right,font=\scriptsize]{F} (g4);
+\draw[fca] (g3.east) -- (3.8,-2.2) |- (gF.east);
+\draw[fca] (g4) -- node[above,font=\scriptsize]{V} (g5);
+\draw[fca] (g4) -- node[right,font=\scriptsize]{F} (g6);
+\draw[fca] (g5.east) -- (3.4,-3.3) |- (gF.east);
+\draw[fca] (g6) -- (g7);
+\draw[fca] (g7) -- node[above,font=\scriptsize]{V} (g8);
+\draw[fca] (g7) -- node[right,font=\scriptsize]{F} (g9);
+\draw[fca] (g8.east) -- (3,-5.5) |- (gF.east);
+\draw[fca] (g9) -- (gF);
+\end{tikzpicture}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia. Los nodos sombreados son de decisión y llevan el número de la instrucción de la Figura~\ref{fig:cod_cu13a}. \textit{V} y \textit{F} indican el resultado verdadero o falso de la condición. $V(G)=A-N+2=13-11+2=4$ y $V(G)=P+1=3+1=4$.
+\end{figure}
+
+\refstepcounter{table}\label{tab:cb_cu13a}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}Caminos básicos y casos de prueba de CU-13, abrir convocatoria (caja blanca)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{Caminos básicos y casos de prueba de CU-13, abrir convocatoria (caja blanca)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{2.3cm}}
+\toprule
+\textbf{Camino} & \textbf{Entrada} & \textbf{Salida} & \textbf{Resultado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Camino} & \textbf{Entrada} & \textbf{Salida} & \textbf{Resultado} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{4}{p{\dimexpr13.2cm+6\tabcolsep\relax}}{\textit{Nota.} Elaboración propia a partir de RF-08. $V(G)=4$: los cuatro caminos son factibles. «?» indica que la variable no influye en el camino. Resultado: ejecución con JUnit y Mockito de \texttt{ConvocatoriaEstadoServiceCajaBlancaTest} el 30 de noviembre de 2026.} \\
+\endlastfoot
+1, 2, 3, F & NoBorrador = V\newline OtraAbierta = ?\newline ChoqueIndice = ? & Error \texttt{ERR\_CV\_08}: solo se puede abrir una convocatoria en borrador. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 2, 4, 5, F & NoBorrador = F\newline OtraAbierta = V\newline ChoqueIndice = ? & Error \texttt{ERR\_CV\_07}: ya hay otra convocatoria abierta en esa gestión académica; no se guarda nada. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 2, 4, 6, 7, 8, F & NoBorrador = F\newline OtraAbierta = F\newline ChoqueIndice = V & La violación del índice único parcial se traduce al mismo error \texttt{ERR\_CV\_07}. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 2, 4, 6, 7, 9, F & NoBorrador = F\newline OtraAbierta = F\newline ChoqueIndice = F & La convocatoria pasa a «abierta» y se devuelve el detalle para la bitácora (estado anterior BORRADOR, nuevo ABIERTA). & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+Segundo método analizado: \texttt{DocumentosConvocatoriaService.validar} (lista de documentos requeridos al crear o editar). Sus cinco decisiones son: (2) ¿quedan documentos por revisar en el primer ciclo?; (3) ¿el tipo de documento ya estaba en la lista?; (5) ¿ningún documento es obligatorio?; (8) ¿quedan documentos por resolver en el segundo ciclo?; y (9) ¿el tipo de documento no existe en el catálogo? Por tanto $V(G)=6$.
+
+\begin{figure}[H]
+\caption{Código de \texttt{DocumentosConvocatoriaService.validar} y sus nodos (CU-13)}
+\label{fig:cod_cu13b}
+\centering
+\begin{lstlisting}[language=Java, columns=fixed, basicstyle=\ttfamily\fontsize{6.8}{7.6}\selectfont, commentstyle=\bfseries\ttfamily\fontsize{6.8}{7.6}\selectfont, breaklines=false, xleftmargin=0pt]
+// Archivo: projects/backend/comedor-uagrm-core/src/main/java/com/comedoruagrm/
+//   backend/features/convocatorias/service/DocumentosConvocatoriaService.java
+public Map<TipoDocumento, Boolean> validar(List<DocumentoRequeridoRequest> documentos) {
+    Set<UUID> codigos = new HashSet<>();                                         // 1
+    for (DocumentoRequeridoRequest documento : documentos) {                     // 2
+        if (!codigos.add(documento.tipoDocumentoCodigo())) {                     // 3
+            throw rechazar(new ValidationException(ERR_CV_06, "..."));           // 4
+        }
+    }
+    if (documentos.stream().noneMatch(DocumentoRequeridoRequest::obligatorio)) { // 5
+        throw rechazar(new ValidationException(ERR_CV_05, "..."));               // 6
+    }
+    Map<UUID, TipoDocumento> tipos = ... tipoDocumentoRepository.findByCodigoIn(codigos) ...; // 7
+    Map<TipoDocumento, Boolean> resultado = new LinkedHashMap<>();               // 7
+    for (DocumentoRequeridoRequest documento : documentos) {                     // 8
+        TipoDocumento tipo = tipos.get(documento.tipoDocumentoCodigo());         // 9
+        if (tipo == null) {                                                      // 9
+            throw rechazar(new NotFoundException(ERR_CV_03, "..."));             // 10
+        }
+        resultado.put(tipo, documento.obligatorio());                            // 11
+    }
+    return resultado;                                                            // 12
+}                                                                                // F
+\end{lstlisting}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia a partir del código del \textit{backend}, abreviado. Las dos primeras líneas son la ruta del archivo desde la raíz del repositorio y el número final de cada línea es su nodo en la Figura~\ref{fig:gf_cu13b}; \textit{F} es el nodo final.
+\end{figure}
+
+\begin{figure}[H]
+\caption{Grafo de flujo del método \texttt{DocumentosConvocatoriaService.validar} (CU-13)}
+\label{fig:gf_cu13b}
+\centering
+\begin{tikzpicture}
+\node[cgi] (gI) at (0,0) {Inicio};
+\node[cgs] (g1) at (0,-1.1) {1};
+\node[cgp] (g2) at (0,-2.2) {2};
+\node[cgp] (g3) at (2,-2.2) {3};
+\node[cgs] (g4) at (4,-2.2) {4};
+\node[cgp] (g5) at (0,-3.5) {5};
+\node[cgs] (g6) at (-2,-3.5) {6};
+\node[cgs] (g7) at (0,-4.6) {7};
+\node[cgp] (g8) at (0,-5.7) {8};
+\node[cgp] (g9) at (2,-5.7) {9};
+\node[cgs] (g10) at (4,-5.7) {10};
+\node[cgs] (g11) at (2,-6.9) {11};
+\node[cgs] (g12) at (0,-8) {12};
+\node[cgf] (gF) at (0,-9.1) {F};
+\draw[fca] (gI) -- (g1);
+\draw[fca] (g1) -- (g2);
+\draw[fca] (g2) -- node[above,font=\scriptsize]{V} (g3);
+\draw[fca] (g2) -- node[right,font=\scriptsize]{F} (g5);
+\draw[fca] (g3) -- node[above,font=\scriptsize]{V} (g4);
+\draw[fca] (g3) to[bend left=35] node[below,font=\scriptsize]{F} (g2);
+\draw[fca] (g4.east) -- (5.4,-2.2) |- (gF.east);
+\draw[fca] (g5) -- node[above,font=\scriptsize]{V} (g6);
+\draw[fca] (g5) -- node[right,font=\scriptsize]{F} (g7);
+\draw[fca] (g6.west) -- (-3,-3.5) |- (gF.west);
+\draw[fca] (g7) -- (g8);
+\draw[fca] (g8) -- node[above,font=\scriptsize]{V} (g9);
+\draw[fca] (g8) -- node[right,font=\scriptsize]{F} (g12);
+\draw[fca] (g9) -- node[above,font=\scriptsize]{V} (g10);
+\draw[fca] (g9) -- node[right,font=\scriptsize]{F} (g11);
+\draw[fca] (g10.east) -- (5,-5.7) |- (gF.east);
+\draw[fca] (g11) -- (g8);
+\draw[fca] (g12) -- (gF);
+\end{tikzpicture}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia. Los nodos sombreados son de decisión y llevan el número de la instrucción de la Figura~\ref{fig:cod_cu13b}. \textit{V} y \textit{F} indican el resultado verdadero o falso de la condición; en los ciclos (nodos 2 y 8), \textit{V} indica que queda un documento por recorrer. $V(G)=A-N+2=18-14+2=6$ y $V(G)=P+1=5+1=6$.
+\end{figure}
+
+\refstepcounter{table}\label{tab:cb_cu13b}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}Caminos básicos y casos de prueba de CU-13, documentos requeridos (caja blanca)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{Caminos básicos y casos de prueba de CU-13, documentos requeridos (caja blanca)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{2.3cm}}
+\toprule
+\textbf{Camino} & \textbf{Entrada} & \textbf{Salida} & \textbf{Resultado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Camino} & \textbf{Entrada} & \textbf{Salida} & \textbf{Resultado} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{4}{p{\dimexpr13.2cm+6\tabcolsep\relax}}{\textit{Nota.} Elaboración propia a partir de RF-08. $V(G)=6$: los cinco primeros caminos son factibles; el sexto no, porque con la lista vacía el nodo 5 siempre es verdadero (no hay ningún documento obligatorio). Resultado: ejecución con JUnit y Mockito de \texttt{DocumentosConvocatoriaServiceCajaBlancaTest} el 30 de noviembre de 2026; los caminos no factibles no se ejecutan.} \\
+\endlastfoot
+1, 2, 5, 6, F & Documentos = lista vacía & Error \texttt{ERR\_CV\_05}: indica al menos un documento obligatorio. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 2, 3, 2, 3, 4, F & Documentos = carnet (obligatorio) y carnet otra vez & Error \texttt{ERR\_CV\_06}: un tipo de documento no puede repetirse en la lista. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 2, 3, 2, 5, 6, F & Documentos = carnet (no obligatorio) & Error \texttt{ERR\_CV\_05}: indica al menos un documento obligatorio. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 2, 3, 2, 5, 7, 8, 9, 10, F & Documentos = un tipo que no existe en el catálogo (obligatorio) & Error \texttt{ERR\_CV\_03}: alguno de los tipos de documento indicados no existe. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 2, 3, 2, 3, 2, 5, 7, 8, 9, 11, 8, 9, 11, 8, 12, F & Documentos = carnet (obligatorio) y certificado de ingresos (opcional), ambos en el catálogo & Devuelve los dos tipos con su obligatoriedad (carnet = verdadero, certificado = falso). & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 2, 5, 7, 8, 12, F & --- & No factible: con la lista vacía el nodo 5 es siempre verdadero. & No factible \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+% ==============================================================================
 % CU-14. GESTIONAR USUARIOS Y ROLES: UsuarioPersonalService.desactivar
 % ==============================================================================
-\paragraph{9.3.2.8. Caso de uso: Gestionar usuarios y roles (CU-14).}
+\paragraph{9.3.2.9. Caso de uso: Gestionar usuarios y roles (CU-14).}
 
 Método analizado: \texttt{UsuarioPersonalService.desactivar}. Sus tres decisiones son: (2) ¿es la propia cuenta?; (4) ¿la cuenta ya está desactivada?; y (6) ¿la cuenta es de un administrador? Por tanto $V(G)=4$.
 
@@ -1085,7 +1300,7 @@ public ResultadoAuditado<UsuarioPersonalResponse> desactivar(UUID actorCodigo, U
 % ==============================================================================
 % CU-15. RECUPERAR CONTRASEÑA Y GESTIONAR PERFIL: PerfilService.actualizar
 % ==============================================================================
-\paragraph{9.3.2.9. Caso de uso: Recuperar contraseña y gestionar perfil (CU-15).}
+\paragraph{9.3.2.10. Caso de uso: Recuperar contraseña y gestionar perfil (CU-15).}
 
 Método analizado: \texttt{PerfilService.actualizar} (gestión del perfil). Sus nueve decisiones son: (2) ¿se indicó un correo?; (3) ¿el correo es distinto del actual?; (4) ¿el correo ya existe?; (7) ¿se indicó un teléfono?; (8) ¿la cuenta no tiene postulante?; (10) ¿el teléfono es distinto del actual?; (12) ¿hay campos modificados?; (13) ¿existe el postulante?; y (15) ¿la base de datos rechaza el guardado? Por tanto $V(G)=10$.
 
@@ -1239,7 +1454,7 @@ public ResultadoAuditado<PerfilResponse> actualizar(UUID usuarioCodigo,
 % ==============================================================================
 % CU-19. DEVOLVER POSTULACIÓN PARA CORRECCIÓN: DevolucionService.devolver
 % ==============================================================================
-\paragraph{9.3.2.10. Caso de uso: Devolver postulación para corrección (CU-19).}
+\paragraph{9.3.2.11. Caso de uso: Devolver postulación para corrección (CU-19).}
 
 Método analizado: \texttt{DevolucionService.devolver}. Sus cuatro decisiones son: (2) ¿la postulación ya no está «calificada»?; (4) ¿los resultados de la convocatoria ya fueron publicados?; (6) ¿falta una auditoría posterior a la última devolución?; y (9) ¿el historial no trae fecha de creación? (operador ternario de la fecha de respuesta). Por tanto $V(G)=5$.
 
@@ -1363,7 +1578,7 @@ public ResultadoAuditado<DevolucionResponse> devolver(UUID actorCodigo,
 % ==============================================================================
 % CU-20. ARCHIVAR O RECHAZAR POSTULACIÓN: CierrePostulacionService.cerrar
 % ==============================================================================
-\paragraph{9.3.2.11. Caso de uso: Archivar o rechazar postulación (CU-20).}
+\paragraph{9.3.2.12. Caso de uso: Archivar o rechazar postulación (CU-20).}
 
 Método analizado: \texttt{CierrePostulacionService.cerrar} (método privado que usan \texttt{archivar} y \texttt{rechazar}). Sus tres decisiones son: (2) ¿la postulación ya no está «calificada»?; (4) ¿los resultados de la convocatoria ya fueron publicados?; y (7) ¿el historial no trae fecha de creación? (operador ternario de la fecha de respuesta). Por tanto $V(G)=4$.
 
@@ -1473,7 +1688,7 @@ private ResultadoAuditado<CierrePostulacionResponse> cerrar(Accion accion,
 % ==============================================================================
 % CU-21. NOTIFICAR FINALISTAS Y PUBLICAR COMUNICADOS: FinalistaService.registrarEntrega
 % ==============================================================================
-\paragraph{9.3.2.12. Caso de uso: Notificar finalistas y publicar comunicados (CU-21).}
+\paragraph{9.3.2.13. Caso de uso: Notificar finalistas y publicar comunicados (CU-21).}
 
 Método analizado: \texttt{FinalistaService.registrarEntrega} (registro de la entrega de documentación física). Sus seis decisiones son: (2) ¿no se indicó fecha de recepción? (operador ternario); (5) ¿la fecha es futura?; (7) ¿no hay una entrega previa? (operador ternario); (11) ¿hay una fecha anterior?; (13) ¿hay observaciones?; y (14) ¿las observaciones no están en blanco? Por tanto $V(G)=7$.
 
@@ -1605,7 +1820,7 @@ public ResultadoAuditado<FinalistaResponse> registrarEntrega(UUID actorCodigo,
 % ==============================================================================
 % CU-22. PUBLICAR RESULTADOS DE ADJUDICACIÓN: PublicacionResultadosService.publicar
 % ==============================================================================
-\paragraph{9.3.2.13. Caso de uso: Publicar resultados de adjudicación (CU-22).}
+\paragraph{9.3.2.14. Caso de uso: Publicar resultados de adjudicación (CU-22).}
 
 Método analizado: \texttt{PublicacionResultadosService.publicar}. Sus tres decisiones son: (2) ¿los resultados ya fueron publicados?; (4) ¿la convocatoria no está cerrada?; y (7) ¿quedan postulaciones calificadas sin decidir? Por tanto $V(G)=4$.
 
