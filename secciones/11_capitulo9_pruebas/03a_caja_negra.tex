@@ -1052,6 +1052,156 @@ Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
 \addtocounter{table}{-1}
 \vspace{-0.5\baselineskip}
 
+\paragraph{CU-11. Cotejar registro contra respaldo físico.}\label{sec:cn_cu11} 
+
+\refstepcounter{table}\label{tab:cn_cu11_a}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-11. Cotejar registro contra respaldo físico (cotejo conforme)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-11. Cotejar registro contra respaldo físico (cotejo conforme)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-11. Cotejar registro contra respaldo físico (cotejo conforme)} \\
+Descripción & {El administrador registra que todos los registros digitales coinciden con la planilla firmada.} \\
+Precondición & {Planilla de octubre sin cotejos.} \\
+Datos de entrada & {Total de registros 60; coincidencias 60.} \\
+Condición de ejecución & {La planilla debe existir.} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/304_CN_CU-11_A_inicial.jpg}}\vspace{2pt}\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/305_CN_CU-11_A_datos.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Elegir la convocatoria «[PRUEBA] E08» y la planilla del 01/10/2026 al 31/10/2026.\newline 2. Revisar los registros digitales del periodo.\newline 3. Escribir el total y las coincidencias.\newline 4. Pulsar «Guardar cotejo».} \\
+Resultado esperado & {El sistema calcula 0 discrepancias y el resultado «Conforme», y registra el cotejo.} \\
+Resultado obtenido & {La pantalla mostró «60 Registros digitales en el periodo» y, al escribir los datos, «Discrepancias 0» y «Resultado Conforme». Tras guardar, «Cotejos registrados» listó el cotejo «Conforme» con 60 registros, 60 coincidencias y 0 discrepancias, realizado por «Administrador DUBSS».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/306_CN_CU-11_A_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu11_b}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-11. Cotejar registro contra respaldo físico (cotejo con discrepancias)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-11. Cotejar registro contra respaldo físico (cotejo con discrepancias)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-11. Cotejar registro contra respaldo físico (cotejo con discrepancias)} \\
+Descripción & {El administrador registra discrepancias con sus observaciones.} \\
+Precondición & {Planilla de octubre.} \\
+Datos de entrada & {Total 60; coincidencias 58; observaciones «Dos firmas de la planilla física no coinciden con el registro digital (prueba)».} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/307_CN_CU-11_B_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Elegir la convocatoria «[PRUEBA] E08» y la planilla del 01/10/2026 al 31/10/2026.\newline 2. Escribir el total, las coincidencias y las observaciones.\newline 3. Pulsar «Guardar cotejo».} \\
+Resultado esperado & {El sistema calcula 2 discrepancias y el resultado «Con discrepancias», y registra el cotejo con las observaciones.} \\
+Resultado obtenido & {El formulario mostró «Discrepancias 2», «Resultado Con discrepancias» y «Observaciones (obligatorias)». Tras guardar, la lista mostró el cotejo «Con discrepancias» con 60, 58 y 2, y las observaciones escritas.} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/308_CN_CU-11_B_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu11_c}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-11. Cotejar registro contra respaldo físico (discrepancias sin observaciones)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-11. Cotejar registro contra respaldo físico (discrepancias sin observaciones)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-11. Cotejar registro contra respaldo físico (discrepancias sin observaciones)} \\
+Descripción & {No se registra un cotejo con discrepancias sin observaciones.} \\
+Precondición & {Planilla de octubre.} \\
+Datos de entrada & {Total 60; coincidencias 57; observaciones vacías.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/309_CN_CU-11_C_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Elegir la convocatoria «[PRUEBA] E08» y la planilla del 01/10/2026 al 31/10/2026.\newline 2. Escribir el total y las coincidencias, sin observaciones.\newline 3. Pulsar «Guardar cotejo».} \\
+Resultado esperado & {El sistema no registra el cotejo y exige las observaciones (ERR\_COT\_04).} \\
+Resultado obtenido & {Se mostró «Con discrepancias, las observaciones son obligatorias» bajo el campo y la lista siguió con los mismos cotejos.} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/310_CN_CU-11_C_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu11_d}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-11. Cotejar registro contra respaldo físico (coincidencias mayores que el total)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-11. Cotejar registro contra respaldo físico (coincidencias mayores que el total)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-11. Cotejar registro contra respaldo físico (coincidencias mayores que el total)} \\
+Descripción & {No se registra un cotejo con más coincidencias que registros.} \\
+Precondición & {Planilla de octubre.} \\
+Datos de entrada & {Total 60; coincidencias 65.} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/311_CN_CU-11_D_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Elegir la convocatoria «[PRUEBA] E08» y la planilla del 01/10/2026 al 31/10/2026.\newline 2. Escribir el total y las coincidencias.\newline 3. Pulsar «Guardar cotejo».} \\
+Resultado esperado & {El sistema no registra el cotejo e indica que las coincidencias no pueden superar el total (ERR\_COT\_02).} \\
+Resultado obtenido & {Se mostró «Las coincidencias no pueden superar el total de registros»; las discrepancias y el resultado quedaron en «—» y no se registró el cotejo.} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/312_CN_CU-11_D_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
 \paragraph{CU-12. Visualizar dashboard de indicadores BI.}\label{sec:cn_cu12} 
 
 \refstepcounter{table}\label{tab:cn_cu12_a}
