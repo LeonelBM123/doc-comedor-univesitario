@@ -5,7 +5,7 @@
 % Camino / Entrada / Salida. Macros y estilos: config/grafos_cb.tex (modelo SW2).
 % El nodo final se llama «F»; en Entrada, «?» indica que la variable no influye en el camino.
 % ARCHIVO GENERADO a partir del script de la sesión de trabajo; editar con cuidado.
-% Resultado: ejecutado con JUnit y Mockito (pruebas *CajaBlancaTest del backend, 158 caminos factibles, todos correctos).
+% Resultado: ejecutado con JUnit y Mockito (pruebas *CajaBlancaTest del backend, 165 caminos factibles, todos correctos).
 % ------------------------------------------------------------------------------
 
 % ==============================================================================
@@ -3151,6 +3151,131 @@ private static Pageable pagina(int page, int pageSize, String sort) {
 1, 3, 4, 5, 7, 8, 9, 11, 12, 14, 15, F & sort = «-hora» & Error \texttt{ERR\_BIT\_01}: no se puede ordenar por «hora». & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
 1, 3, 4, 5, 7, 8, 10, 11, 13, 14, 15, F & sort = «hora» & Error \texttt{ERR\_BIT\_01}. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
 1, 3, 4, 5, 7, 8, 9, 11, 13, 14, 16, F & --- & No factible: los nodos 8 y 11 evalúan la misma condición; si el 8 es verdadero, el 11 también. & No factible \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+% ==============================================================================
+% CU-26. PARAMETRIZAR MODELO DE PRESELECCIÓN Y REPROCESAR PUNTAJES: ReprocesamientoService.reprocesar
+% ==============================================================================
+\paragraph{9.3.2.25. Caso de uso: Parametrizar modelo de preselección y reprocesar puntajes (CU-26).}
+
+Método analizado: \texttt{ReprocesamientoService.reprocesar}. Crea el lote de reprocesamiento de los puntajes de una convocatoria con la versión vigente del modelo. Se muestra en línea la ayuda \texttt{convocatoria}. Sus seis decisiones son: (1) ¿la convocatoria no existe?; (3) ¿ya publicó sus resultados?; (5) ¿no hay versión vigente del modelo?; (7) ¿hay un lote en curso?; (9) ¿no hay postulaciones por reprocesar?; y (11) ¿otro lote se creó al mismo tiempo (\texttt{DataIntegrityViolationException})? Por tanto $V(G)=7$.
+
+\begin{figure}[H]
+\caption{Código de \texttt{ReprocesamientoService.reprocesar} y sus nodos (CU-26)}
+\label{fig:cod_cu26}
+\centering
+\begin{lstlisting}[language=Java, columns=fixed, basicstyle=\ttfamily\fontsize{6.8}{7.6}\selectfont, commentstyle=\bfseries\ttfamily\fontsize{6.8}{7.6}\selectfont, breaklines=false, xleftmargin=0pt]
+// Archivo: projects/backend/comedor-uagrm-core/src/main/java/com/comedoruagrm/
+//   backend/features/preseleccion/service/ReprocesamientoService.java
+public ResultadoAuditado<LoteReprocesamientoResponse> reprocesar(UUID actorCodigo,
+        UUID convocatoriaCodigo) {
+    Usuario actor = usuarioService.obtenerPorCodigo(actorCodigo);             // 1
+    ConvocatoriaDatos c = consulta.convocatoria(convocatoriaCodigo)            // 1
+            .orElseThrow(() -> new NotFoundException(ERR_CV_01, "..."));        // 2
+    if (consulta.resultadosPublicados(c.id())) {                               // 3
+        throw new ConflictException(ERR_MOD_04, "...");                       // 4
+    }
+    ModeloFila vigente = modelos.vigente()                                     // 5
+            .orElseThrow(() -> new ConflictException(ERR_MOD_02, "..."));       // 6
+    if (consulta.loteEnCurso(c.id()).isPresent()) {                            // 7
+        throw enCurso();                                  // ERR_MOD_03     // 8
+    }
+    int total = consulta.porReprocesar(c.id(), vigente.id()).size();           // 9
+    if (total == 0) {                                                          // 9
+        throw new ConflictException(ERR_MOD_06, "...");                       // 10
+    }
+    LoteFila lote;
+    try {
+        lote = consulta.crearLote(c.id(), vigente.id(), actor.getId(), total); // 11
+    } catch (DataIntegrityViolationException e) {                              // 11
+        throw enCurso();                                  // ERR_MOD_03     // 12
+    }
+    eventos.publishEvent(new LoteReprocesamientoCreado(lote.id()));            // 13
+    return new ResultadoAuditado<>(aResponse(lote), ...);                      // 13
+}                                                                              // F
+\end{lstlisting}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia a partir del código del \textit{backend}, abreviado. Las dos primeras líneas son la ruta del archivo desde la raíz del repositorio y el número final de cada línea es su nodo en la Figura~\ref{fig:gf_cu26}; \textit{F} es el nodo final.
+\end{figure}
+
+\begin{figure}[H]
+\caption{Grafo de flujo del método \texttt{ReprocesamientoService.reprocesar} (CU-26)}
+\label{fig:gf_cu26}
+\centering
+\begin{tikzpicture}
+\node[cgi] (gI) at (0,0.0) {Inicio};
+\node[cgp] (g1) at (0,-1.1) {1};
+\node[cgs] (g2) at (2,-1.1) {2};
+\node[cgp] (g3) at (0,-2.2) {3};
+\node[cgs] (g4) at (2,-2.2) {4};
+\node[cgp] (g5) at (0,-3.3) {5};
+\node[cgs] (g6) at (2,-3.3) {6};
+\node[cgp] (g7) at (0,-4.4) {7};
+\node[cgs] (g8) at (2,-4.4) {8};
+\node[cgp] (g9) at (0,-5.5) {9};
+\node[cgs] (g10) at (2,-5.5) {10};
+\node[cgp] (g11) at (0,-6.6) {11};
+\node[cgs] (g12) at (2,-6.6) {12};
+\node[cgs] (g13) at (0,-7.7) {13};
+\node[cgf] (gF) at (0,-8.8) {F};
+\draw[fca] (gI) -- (g1);
+\draw[fca] (g1) -- node[above,font=\scriptsize]{V} (g2);
+\draw[fca] (g1) -- node[right,font=\scriptsize]{F} (g3);
+\draw[fca] (g2.east) -- (5.0,-1.1) |- (gF.east);
+\draw[fca] (g3) -- node[above,font=\scriptsize]{V} (g4);
+\draw[fca] (g3) -- node[right,font=\scriptsize]{F} (g5);
+\draw[fca] (g4.east) -- (4.7,-2.2) |- (gF.east);
+\draw[fca] (g5) -- node[above,font=\scriptsize]{V} (g6);
+\draw[fca] (g5) -- node[right,font=\scriptsize]{F} (g7);
+\draw[fca] (g6.east) -- (4.4,-3.3) |- (gF.east);
+\draw[fca] (g7) -- node[above,font=\scriptsize]{V} (g8);
+\draw[fca] (g7) -- node[right,font=\scriptsize]{F} (g9);
+\draw[fca] (g8.east) -- (4.1,-4.4) |- (gF.east);
+\draw[fca] (g9) -- node[above,font=\scriptsize]{V} (g10);
+\draw[fca] (g9) -- node[right,font=\scriptsize]{F} (g11);
+\draw[fca] (g10.east) -- (3.8,-5.5) |- (gF.east);
+\draw[fca] (g11) -- node[above,font=\scriptsize]{V} (g12);
+\draw[fca] (g11) -- node[right,font=\scriptsize]{F} (g13);
+\draw[fca] (g12.east) -- (3.5,-6.6) |- (gF.east);
+\draw[fca] (g13) -- (gF);
+\end{tikzpicture}
+
+\smallskip
+\noindent\raggedright\textit{Nota.} Elaboración propia. Los nodos sombreados son de decisión y llevan el número de la instrucción de la Figura~\ref{fig:cod_cu26}. \textit{V} y \textit{F} indican el resultado verdadero o falso de la condición. $V(G)=A-N+2=20-15+2=7$ y $V(G)=P+1=6+1=7$.
+\end{figure}
+
+\refstepcounter{table}\label{tab:cb_cu26}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}Caminos básicos y casos de prueba de CU-26 (caja blanca)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{Caminos básicos y casos de prueba de CU-26 (caja blanca)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{2.3cm}}
+\toprule
+\textbf{Camino} & \textbf{Entrada} & \textbf{Salida} & \textbf{Resultado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Camino} & \textbf{Entrada} & \textbf{Salida} & \textbf{Resultado} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{4}{p{\dimexpr13.2cm+6\tabcolsep\relax}}{\textit{Nota.} Elaboración propia a partir de RF-21. $V(G)=7$: los 7 caminos son factibles. «?» indica que la variable no influye en el camino. Resultado: ejecución con JUnit y Mockito de \texttt{ReprocesamientoServiceCajaBlancaTest} el 30 de noviembre de 2026.} \\
+\endlastfoot
+1, 2, F & Convocatoria inexistente & Error \texttt{ERR\_CV\_01}: la convocatoria no existe. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 4, F & Convocatoria con resultados publicados (E06) & Error \texttt{ERR\_MOD\_04}: no se pueden reprocesar los puntajes. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 5, 6, F & Sin versión vigente del modelo & Error \texttt{ERR\_MOD\_02}: guarde los parámetros primero. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 5, 7, 8, F & Lote EN\_PROCESO en la convocatoria & Error \texttt{ERR\_MOD\_03}: ya hay un reprocesamiento en curso. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 5, 7, 9, 10, F & Versión v1.1; 0 postulaciones por reprocesar & Error \texttt{ERR\_MOD\_06}: no hay postulaciones por reprocesar. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 5, 7, 9, 11, 12, F & 3 por reprocesar; otro lote creado al mismo tiempo & Error \texttt{ERR\_MOD\_03}. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
+1, 3, 5, 7, 9, 11, 13, F & «[CN] Convocatoria de postulación», v1.1, 3 por reprocesar & Se crea el lote PENDIENTE de 3 postulaciones y se publica el evento que lo ejecuta. & \textcolor{green!45!black}{\textbf{CORRECTO}} \\
 \end{longtable}
 \endgroup
 \addtocounter{table}{-1}

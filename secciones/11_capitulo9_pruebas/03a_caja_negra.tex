@@ -2857,3 +2857,153 @@ Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
 \endgroup
 \addtocounter{table}{-1}
 \vspace{-0.5\baselineskip}
+
+\paragraph{CU-26. Parametrizar modelo de preselección y reprocesar puntajes.}\label{sec:cn_cu26} 
+
+\refstepcounter{table}\label{tab:cn_cu26_a}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-26. Parametrizar modelo de preselección y reprocesar puntajes (guardar una nueva versión)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-26. Parametrizar modelo de preselección y reprocesar puntajes (guardar una nueva versión)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-26. Parametrizar modelo de preselección y reprocesar puntajes (guardar una nueva versión)} \\
+Descripción & {El administrador define nuevas ponderaciones y las guarda como una nueva versión vigente del modelo.} \\
+Precondición & {Versión vigente «[PRUEBA] v2».} \\
+Datos de entrada & {Ingresos 20; dependientes 15; procedencia 10; patrimonio 10; estado de vulnerabilidad 15; promedio 10; dependencia económica 5; ocupación de quien sostiene 5; discapacidad 5; hijos 5 (suma 100); descripción de la versión.} \\
+Condición de ejecución & {Las ponderaciones deben sumar 100.} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/318_CN_CU-26_A_inicial.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Abrir «Parámetros del modelo».\newline 2. Escribir los nuevos pesos y la descripción.\newline 3. Pulsar «Guardar versión».} \\
+Resultado esperado & {Se crea una nueva versión vigente con esos pesos y la anterior pasa a «Archivada» en el historial.} \\
+Resultado obtenido & {La suma mostró «100 (válido)». Tras guardar, la versión vigente pasó a «v1.1» con los pesos escritos y el historial listó «v1.1 Vigente» y «[PRUEBA] v2 Archivada». Observación: antes de guardar, el botón y la columna anunciaban «v1.0», pero se creó la v1.1 (la v1.0 ya existía archivada).} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/319_CN_CU-26_A_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu26_b}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-26. Parametrizar modelo de preselección y reprocesar puntajes (ponderaciones que no suman 100)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-26. Parametrizar modelo de preselección y reprocesar puntajes (ponderaciones que no suman 100)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-26. Parametrizar modelo de preselección y reprocesar puntajes (ponderaciones que no suman 100)} \\
+Descripción & {No se guarda una versión cuyas ponderaciones no suman 100.} \\
+Precondición & {Versión vigente v1.1.} \\
+Datos de entrada & {Los mismos pesos con dependencia económica 10 y ocupación 10 (suma 110).} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {No aplica} \\
+Pasos & {1. Abrir «Parámetros del modelo».\newline 2. Escribir los pesos.} \\
+Resultado esperado & {El sistema indica que deben sumar 100 y no permite guardar (ERR\_MOD\_01).} \\
+Resultado obtenido & {La suma mostró «110» con «Deben sumar 100» y el botón «Guardar versión» quedó deshabilitado.} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/320_CN_CU-26_B_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu26_c}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-26. Parametrizar modelo de preselección y reprocesar puntajes (reprocesar puntajes)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-26. Parametrizar modelo de preselección y reprocesar puntajes (reprocesar puntajes)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-26. Parametrizar modelo de preselección y reprocesar puntajes (reprocesar puntajes)} \\
+Descripción & {El administrador recalcula con la versión vigente los puntajes de las postulaciones calificadas de una convocatoria.} \\
+Precondición & {Versión vigente v1.1; «[CN] Convocatoria de postulación» con 3 calificadas.} \\
+Datos de entrada & {Convocatoria «[CN] Convocatoria de postulación».} \\
+Condición de ejecución & {La convocatoria no debe tener resultados publicados ni otro reprocesamiento en curso.} \\
+Captura de imagen inicial & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/321_CN_CU-26_C_inicial.jpg}}\vspace{2pt}\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/322_CN_CU-26_C_dialogo.jpg}}\vspace{2pt}\end{minipage}} \\
+Pasos & {1. Abrir «Parámetros del modelo».\newline 2. En «Reprocesar puntajes», elegir la convocatoria.\newline 3. Pulsar «Reprocesar puntajes».\newline 4. Pulsar «Confirmar reprocesamiento».} \\
+Resultado esperado & {Se reprocesan las postulaciones calificadas con la versión vigente y se informa el avance hasta terminar.} \\
+Resultado obtenido & {La pantalla mostró «Calificadas: 3 Por recalcular: 3». El diálogo indicó «Se recalcularán 3 postulaciones…». Al terminar se mostró «3 de 3 procesadas. Reprocesamiento terminado con la versión v1.1» y «Por recalcular: 0».} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/323_CN_CU-26_C_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
+
+\refstepcounter{table}\label{tab:cn_cu26_d}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}CU-26. Parametrizar modelo de preselección y reprocesar puntajes (convocatoria con resultados publicados)}
+\noindent\textbf{Tabla~\thetable}\par\nopagebreak
+\noindent\textit{CU-26. Parametrizar modelo de preselección y reprocesar puntajes (convocatoria con resultados publicados)}\par\nopagebreak
+\begingroup\footnotesize\linespread{1}\selectfont
+\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\textit{Continúa en la siguiente página}} \\
+\endfoot
+\bottomrule
+\multicolumn{2}{l}{\textit{Nota.} Elaboración propia a partir de la ejecución de la prueba.} \\
+\endlastfoot
+Nombre del caso de prueba & {CU-26. Parametrizar modelo de preselección y reprocesar puntajes (convocatoria con resultados publicados)} \\
+Descripción & {No se reprocesan los puntajes de una convocatoria cuyos resultados ya se publicaron.} \\
+Precondición & {Convocatoria «[PRUEBA] E06» publicada.} \\
+Datos de entrada & {Convocatoria «[PRUEBA] E06».} \\
+Condición de ejecución & {No aplica} \\
+Captura de imagen inicial & {No aplica} \\
+Pasos & {1. Abrir «Parámetros del modelo».\newline 2. En «Reprocesar puntajes», elegir la convocatoria E06.} \\
+Resultado esperado & {El sistema informa que no se pueden reprocesar los puntajes (ERR\_MOD\_04) y no permite iniciar el reprocesamiento.} \\
+Resultado obtenido & {Se mostró «Los resultados de esta convocatoria ya fueron publicados: no se pueden reprocesar los puntajes» y el botón «Reprocesar puntajes» quedó deshabilitado.} \\
+Captura de imagen final & {\begin{minipage}[t]{\linewidth}\strut\par\vspace{3pt}\fcolorbox{gray}{white}{\includegraphics[width=0.93\linewidth,height=4.8cm,keepaspectratio]{images/324_CN_CU-26_D_final.jpg}}\vspace{2pt}\end{minipage}} \\
+Resultado de prueba & {\textcolor{green!45!black}{\textbf{CORRECTO}}} \\
+\end{longtable}
+\endgroup
+\addtocounter{table}{-1}
+\vspace{-0.5\baselineskip}
