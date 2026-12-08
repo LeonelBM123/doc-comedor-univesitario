@@ -8,7 +8,7 @@
 
 Documento académico (LaTeX, APA 7, español) del **Taller de Grado I (INF511-SS)**, FICCT–UAGRM. Autores: Carlos Leonel Barrios Mayorga y Mauro Boris Gutierrez Primintela. Docente: Ing. José Junior Villagómez Melgar. Metodología: **PUDS** (dirigido por casos de uso), modelado **UML**, especificación **IEEE 830**.
 
-El documento describe (y especifica) el **Sistema de Información Web y Móvil para la Postulación y Preselección Automatizada de la Beca Comedor mediante IA, con reportes de Business Intelligence** para la **DUBSS** (Dirección Universitaria de Bienestar Social y Salud) de la **UAGRM**.
+El documento describe (y especifica) el **Sistema de Información Web y Móvil para la Postulación y Preselección Automatizada de la Beca Comedor mediante Machine Learning, con Reportes** para la **DUBSS** (Dirección Universitaria de Bienestar Social y Salud) de la **UAGRM**.
 
 Periodo de desarrollo: 24-ago-2026 a 30-nov-2026.
 
